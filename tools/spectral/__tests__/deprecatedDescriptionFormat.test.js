@@ -46,6 +46,59 @@ describe('deprecated-description-format', () => {
     expect(result).toBeUndefined();
   });
 
+  it('valid: deprecated description is only the "Deprecated: " paragraph', () => {
+    const result = deprecatedDescriptionFormat({ description: 'Deprecated: lorem ipsum.', deprecated: true });
+    expect(result).toBeUndefined();
+  });
+
+  it('valid: "Deprecated: " paragraph follows the original description after a blank line', () => {
+    const result = deprecatedDescriptionFormat({
+      description: 'Lorem ipsum.\n\nDeprecated: dolor sit amet.',
+      deprecated: true,
+    });
+    expect(result).toBeUndefined();
+  });
+
+  it('valid: "Deprecated: " paragraph after a blank line with CRLF line endings', () => {
+    const result = deprecatedDescriptionFormat({
+      description: 'Lorem ipsum.\r\n\r\nDeprecated: dolor sit amet.',
+      deprecated: true,
+    });
+    expect(result).toBeUndefined();
+  });
+
+  it('valid: "Deprecated: " paragraph in the middle of the description', () => {
+    const result = deprecatedDescriptionFormat({
+      description: 'Lorem ipsum.\n\nDeprecated: dolor sit amet.\n\nConsectetur adipiscing.',
+      deprecated: true,
+    });
+    expect(result).toBeUndefined();
+  });
+
+  it('invalid: "Deprecated: " on the line right after the description (no blank line)', () => {
+    const result = deprecatedDescriptionFormat({
+      description: 'Lorem ipsum.\nDeprecated: dolor sit amet.',
+      deprecated: true,
+    });
+    expect(result).toEqual([{ message: expect.stringMatching(/must have a paragraph starting with "Deprecated: "/) }]);
+  });
+
+  it('invalid: "Deprecated: " in the middle of a paragraph', () => {
+    const result = deprecatedDescriptionFormat({
+      description: 'Lorem ipsum. Deprecated: dolor sit amet.',
+      deprecated: true,
+    });
+    expect(result).toEqual([{ message: expect.stringMatching(/must have a paragraph starting with "Deprecated: "/) }]);
+  });
+
+  it('invalid: paragraph after a blank line uses "Deprecated." instead of "Deprecated: "', () => {
+    const result = deprecatedDescriptionFormat({
+      description: 'Lorem ipsum.\n\nDeprecated. dolor sit amet.',
+      deprecated: true,
+    });
+    expect(result).toEqual([{ message: expect.stringMatching(/must have a paragraph starting with "Deprecated: "/) }]);
+  });
+
   it('invalid: deprecated description starts with "Deprecated."', () => {
     const parameter = {
       name: 'specs',
@@ -57,7 +110,7 @@ describe('deprecated-description-format', () => {
     const result = deprecatedDescriptionFormat(parameter);
     expect(result).toEqual([
       {
-        message: expect.stringMatching(/must start with "Deprecated: "/),
+        message: expect.stringMatching(/must have a paragraph starting with "Deprecated: "/),
       },
     ]);
   });
@@ -89,7 +142,7 @@ describe('deprecated-description-format', () => {
     const result = deprecatedDescriptionFormat(parameter);
     expect(result).toEqual([
       {
-        message: expect.stringMatching(/must start with "Deprecated: "/),
+        message: expect.stringMatching(/must have a paragraph starting with "Deprecated: "/),
       },
     ]);
   });
