@@ -573,6 +573,44 @@
         },
         "type": "object"
       },
+      "AtlasOrgBackupPolicyPreview": {
+        "properties": {
+          "orgId": {
+            "description": "Unique identifier of the organization.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pitEnabled": {
+            "description": "Flag that indicates whether continuous cloud backup is enabled.",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "policies": {
+            "description": "Rules that make up the backup policy.",
+            "items": {
+              "$ref": "#/components/schemas/AdvancedDiskBackupSnapshotSchedulePolicy"
+            },
+            "maxItems": 1,
+            "readOnly": true,
+            "type": "array"
+          },
+          "referenceTimeInMins": {
+            "description": "Reference time for scheduled snapshots, in minutes after midnight UTC.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "restoreWindowDays": {
+            "description": "Number of days that continuous cloud backups are retained.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "AutoExportPolicyView": {
         "description": "Policy for automatically exporting Cloud Backup Snapshots.",
         "properties": {
@@ -1135,7 +1173,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "0f21fbe2d8acdd1a07704bf3bbc75b67f1ab4fe4"
+    "x-xgen-sha": "85ad321c885177a0383a58f0575c7e762a84b7c8"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -1326,6 +1364,93 @@
           "verb": "get"
         },
         "x-xgen-operation-id-override": "getBackupSchedule"
+      }
+    },
+    "/api/atlas/v2/orgs/{orgId}/backup/schedule": {
+      "get": {
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Returns the cascading backup policy configured for the specified organization.",
+        "operationId": "listOrgBackupSchedule",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasOrgBackupPolicyPreview"
+                },
+                "x-xgen-preview": {
+                  "name": "org-level-cascading-backup-policies",
+                  "public": "false"
+                },
+                "x-xgen-version": "private-preview-org-level-cascading-backup-policies"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return the Organization Backup Policy",
+        "tags": [
+          "Cloud Backups"
+        ],
+        "x-beta": true,
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Atlas CLI",
+            "source": "atlas api cloudBackups listOrgBackupSchedule --help"
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Service Accounts)",
+            "source": "curl --include --header \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --header \"Accept: application/vnd.atlas.preview+json\" \\\n  -X GET \"https://cloud.mongodb.com/api/atlas/v2/orgs/{orgId}/backup/schedule?pretty=true\""
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Digest)",
+            "source": "curl --user \"${PUBLIC_KEY}:${PRIVATE_KEY}\" \\\n  --digest --include \\\n  --header \"Accept: application/vnd.atlas.preview+json\" \\\n  -X GET \"https://cloud.mongodb.com/api/atlas/v2/orgs/{orgId}/backup/schedule?pretty=true\""
+          }
+        ],
+        "x-rolesRequirements": [
+          "Organization Read Only"
+        ],
+        "x-state": {
+          "label": "PREVIEW",
+          "color": "#B89D09"
+        },
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Cloud-Backups/operation/listOrgBackupSchedule"
       }
     }
   },

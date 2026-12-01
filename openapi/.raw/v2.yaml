@@ -6246,6 +6246,36 @@ components:
                     readOnly: true
                     type: integer
             type: object
+        AtlasOrgBackupPolicyPreview:
+            properties:
+                orgId:
+                    description: Unique identifier of the organization.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                pitEnabled:
+                    description: Flag that indicates whether continuous cloud backup is enabled.
+                    readOnly: true
+                    type: boolean
+                policies:
+                    description: Rules that make up the backup policy.
+                    items:
+                        $ref: '#/components/schemas/AdvancedDiskBackupSnapshotSchedulePolicy'
+                    maxItems: 1
+                    readOnly: true
+                    type: array
+                referenceTimeInMins:
+                    description: Reference time for scheduled snapshots, in minutes after midnight UTC.
+                    format: int32
+                    readOnly: true
+                    type: integer
+                restoreWindowDays:
+                    description: Number of days that continuous cloud backups are retained.
+                    format: int32
+                    readOnly: true
+                    type: integer
+            type: object
         AtlasOrganization:
             description: Details that describe the organization.
             properties:
@@ -15045,6 +15075,8 @@ components:
                     atlas.project.security.networkAccess.crossRegionEntries: '#/components/schemas/DefaultLimit'
                     atlas.project.security.networkAccess.entries: '#/components/schemas/DefaultLimit'
                 propertyName: name
+            oneOf:
+                - $ref: '#/components/schemas/DefaultLimit'
             properties:
                 currentUsage:
                     description: Amount that indicates the current usage of the limit.
@@ -15074,8 +15106,6 @@ components:
                 - value
             title: Limits
             type: object
-            x-xgen-IPA-exception:
-                xgen-IPA-125-discriminator-must-accompany-oneOf-anyOf-allOf: Schema predates IPA validation.
         DataFederationTenantQueryLimit:
             description: Details of a tenant-level query limit for Data Federation. Query limit is the limit on the amount of usage during a time period based on cost.
             properties:
@@ -19363,6 +19393,10 @@ components:
                     AZURE: '#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse'
                     GCP: '#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/DiskBackupSnapshotAWSExportBucketResponse'
+                - $ref: '#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse'
+                - $ref: '#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse'
             properties:
                 _id:
                     description: Unique 24-hexadecimal character string that identifies the Export Bucket.
@@ -19398,8 +19432,6 @@ components:
                 - bucketName
                 - cloudProvider
             type: object
-            x-xgen-IPA-exception:
-                xgen-IPA-125-discriminator-must-accompany-oneOf-anyOf-allOf: Schema predates IPA validation.
         DiskBackupSnapshotGCPExportBucketRequest:
             allOf:
                 - $ref: '#/components/schemas/DiskBackupSnapshotExportBucketRequest'
@@ -27774,6 +27806,11 @@ components:
                     TICKETS_AVAILABLE_READS: '#/components/schemas/RawMetricAlertView'
                     TICKETS_AVAILABLE_WRITES: '#/components/schemas/RawMetricAlertView'
                 propertyName: metricName
+            oneOf:
+                - $ref: '#/components/schemas/RawMetricAlertView'
+                - $ref: '#/components/schemas/TimeMetricAlertView'
+                - $ref: '#/components/schemas/DataMetricAlertView'
+                - $ref: '#/components/schemas/NumberMetricAlertView'
             properties:
                 acknowledgedUntil:
                     description: |-
@@ -27923,7 +27960,7 @@ components:
             title: Host Metric Alerts
             type: object
             x-xgen-IPA-exception:
-                xgen-IPA-125-discriminator-must-accompany-oneOf-anyOf-allOf: Schema predates IPA validation.
+                xgen-IPA-125-oneOf-schema-property-same-type: 'Variants carry genuinely different value shapes by design: currentValue is a raw value, duration, data size, or number depending on the metric kind.'
         HostMetricAlertConfigViewForNdsGroup:
             description: Host metric alert configuration allows to select which mongod host metrics trigger alerts and how users are notified.
             properties:
@@ -40682,6 +40719,10 @@ components:
                     AZURE: '#/components/schemas/AzurePrivateEndpoint'
                     GCP: '#/components/schemas/PrivateGCPEndpointGroup'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/AWSInterfaceEndpoint'
+                - $ref: '#/components/schemas/PrivateGCPEndpointGroup'
+                - $ref: '#/components/schemas/AzurePrivateEndpoint'
             properties:
                 cloudProvider:
                     description: Cloud service provider that serves the requested endpoint.
@@ -40719,8 +40760,6 @@ components:
             required:
                 - cloudProvider
             type: object
-            x-xgen-IPA-exception:
-                xgen-IPA-125-discriminator-must-accompany-oneOf-anyOf-allOf: Schema predates IPA validation.
         PrivateNetworkEndpointIdEntry:
             properties:
                 azureLinkId:
@@ -52210,7 +52249,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: 0f21fbe2d8acdd1a07704bf3bbc75b67f1ab4fe4
+    x-xgen-sha: 85ad321c885177a0383a58f0575c7e762a84b7c8
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -62482,6 +62521,8 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
+                "503":
+                    $ref: '#/components/responses/serviceUnavailable'
             summary: Return All Suggested Indexes to Drop
             tags:
                 - Performance Advisor
@@ -73811,8 +73852,6 @@ paths:
                     application/vnd.atlas.2023-01-01+json:
                         schema:
                             $ref: '#/components/schemas/CreateEndpointRequest'
-                        x-xgen-IPA-exception:
-                            xgen-IPA-106-create-method-request-body-is-get-method-response: Content predates IPA validation.
                 description: Creates one private endpoint for the specified cloud service provider.
                 required: true
             responses:
@@ -82827,6 +82866,49 @@ paths:
                 - Organization Billing Viewer
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Invoices/operation/getOrgAssociatedInvoices
             x-xgen-owner-team: Billing Platform
+    /api/atlas/v2/orgs/{orgId}/backup/schedule:
+        get:
+            description: Returns the cascading backup policy configured for the specified organization.
+            operationId: listOrgBackupSchedule
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/pretty'
+                - $ref: '#/components/parameters/orgId'
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            schema:
+                                $ref: '#/components/schemas/AtlasOrgBackupPolicyPreview'
+                            x-xgen-preview:
+                                name: org-level-cascading-backup-policies
+                                public: "false"
+                            x-xgen-version: preview
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return the Organization Backup Policy
+            tags:
+                - Cloud Backups
+            x-rolesRequirements:
+                - Organization Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Cloud-Backups/operation/listOrgBackupSchedule
+            x-xgen-owner-team: Backup - Atlas
+        x-xgen-IPA-exception:
+            xgen-IPA-102-path-alternate-resource-name-path-param: The backup policy endpoint follows the approved API contract.
     /api/atlas/v2/orgs/{orgId}/billing/costExplorer/usage:
         post:
             description: Creates a query process within the Cost Explorer for the given parameters. A token is returned that can be used to poll the status of the query and eventually retrieve the results.

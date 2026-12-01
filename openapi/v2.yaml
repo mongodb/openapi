@@ -5420,6 +5420,36 @@ components:
                     readOnly: true
                     type: integer
             type: object
+        AtlasOrgBackupPolicyPreview:
+            properties:
+                orgId:
+                    description: Unique identifier of the organization.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                pitEnabled:
+                    description: Flag that indicates whether continuous cloud backup is enabled.
+                    readOnly: true
+                    type: boolean
+                policies:
+                    description: Rules that make up the backup policy.
+                    items:
+                        $ref: '#/components/schemas/AdvancedDiskBackupSnapshotSchedulePolicy'
+                    maxItems: 1
+                    readOnly: true
+                    type: array
+                referenceTimeInMins:
+                    description: Reference time for scheduled snapshots, in minutes after midnight UTC.
+                    format: int32
+                    readOnly: true
+                    type: integer
+                restoreWindowDays:
+                    description: Number of days that continuous cloud backups are retained.
+                    format: int32
+                    readOnly: true
+                    type: integer
+            type: object
         AtlasOrganization:
             description: Details that describe the organization.
             properties:
@@ -13816,6 +13846,8 @@ components:
                     atlas.project.security.networkAccess.crossRegionEntries: '#/components/schemas/DefaultLimit'
                     atlas.project.security.networkAccess.entries: '#/components/schemas/DefaultLimit'
                 propertyName: name
+            oneOf:
+                - $ref: '#/components/schemas/DefaultLimit'
             properties:
                 currentUsage:
                     description: Amount that indicates the current usage of the limit.
@@ -18028,6 +18060,10 @@ components:
                     AZURE: '#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse'
                     GCP: '#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/DiskBackupSnapshotAWSExportBucketResponse'
+                - $ref: '#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse'
+                - $ref: '#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse'
             properties:
                 _id:
                     description: Unique 24-hexadecimal character string that identifies the Export Bucket.
@@ -26165,6 +26201,11 @@ components:
                     TICKETS_AVAILABLE_READS: '#/components/schemas/RawMetricAlertView'
                     TICKETS_AVAILABLE_WRITES: '#/components/schemas/RawMetricAlertView'
                 propertyName: metricName
+            oneOf:
+                - $ref: '#/components/schemas/RawMetricAlertView'
+                - $ref: '#/components/schemas/TimeMetricAlertView'
+                - $ref: '#/components/schemas/DataMetricAlertView'
+                - $ref: '#/components/schemas/NumberMetricAlertView'
             properties:
                 acknowledgedUntil:
                     description: |-
@@ -38728,6 +38769,10 @@ components:
                     AZURE: '#/components/schemas/AzurePrivateEndpoint'
                     GCP: '#/components/schemas/PrivateGCPEndpointGroup'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/AWSInterfaceEndpoint'
+                - $ref: '#/components/schemas/PrivateGCPEndpointGroup'
+                - $ref: '#/components/schemas/AzurePrivateEndpoint'
             properties:
                 cloudProvider:
                     description: Cloud service provider that serves the requested endpoint.
@@ -49862,7 +49907,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: 0f21fbe2d8acdd1a07704bf3bbc75b67f1ab4fe4
+    x-xgen-sha: 85ad321c885177a0383a58f0575c7e762a84b7c8
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -59278,6 +59323,8 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
+                "503":
+                    $ref: '#/components/responses/serviceUnavailable'
             summary: Return All Suggested Indexes to Drop
             tags:
                 - Performance Advisor
@@ -78491,6 +78538,46 @@ paths:
             x-rolesRequirements:
                 - Organization Billing Viewer
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Invoices/operation/getOrgAssociatedInvoices
+    /api/atlas/v2/orgs/{orgId}/backup/schedule:
+        get:
+            description: Returns the cascading backup policy configured for the specified organization.
+            operationId: listOrgBackupSchedule
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/pretty'
+                - $ref: '#/components/parameters/orgId'
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            schema:
+                                $ref: '#/components/schemas/AtlasOrgBackupPolicyPreview'
+                            x-xgen-preview:
+                                name: org-level-cascading-backup-policies
+                                public: "false"
+                            x-xgen-version: preview
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return the Organization Backup Policy
+            tags:
+                - Cloud Backups
+            x-rolesRequirements:
+                - Organization Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Cloud-Backups/operation/listOrgBackupSchedule
     /api/atlas/v2/orgs/{orgId}/billing/costExplorer/usage:
         post:
             description: Creates a query process within the Cost Explorer for the given parameters. A token is returned that can be used to poll the status of the query and eventually retrieve the results.
