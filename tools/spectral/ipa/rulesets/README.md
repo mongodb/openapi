@@ -919,6 +919,21 @@ Rule checks for the following conditions:
 
 Rules are based on [https://mongodb.github.io/ipa/113](https://mongodb.github.io/ipa/113).
 
+#### xgen-IPA-113-singleton-extension-is-valid
+
+ ![error](https://img.shields.io/badge/error-red) 
+The x-xgen-IPA-singleton extension marks a top-level resource, such as /me, as a singleton resource. It must be
+used correctly. The extension has no effect on, and is not needed for, singleton resources that have a parent.
+
+##### Implementation details
+Rule checks for the following conditions:
+  - The extension value is true
+  - The extension is on a top-level resource collection path, not on a path with a parent or a custom method path
+  - The resource does not define a POST method
+  - The resource has no instance path such as /me/{id}, only custom method paths
+  - The Get method does not have the pageNum or itemsPerPage query parameters
+  - The Get response is not an array or a paginated list (an object with a results array)
+
 #### xgen-IPA-113-singleton-must-not-have-id
 
  ![error](https://img.shields.io/badge/error-red) 

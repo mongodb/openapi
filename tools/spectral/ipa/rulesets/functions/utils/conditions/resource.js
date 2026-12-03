@@ -32,7 +32,7 @@ export const hasSingletonShape = defineCondition({
   label: 'the resource has the singleton shape',
   subject: 'resource',
   definition:
-    "The resource's path items contain exactly one collection path, that path belongs to a parent resource (`/parent/{id}/child`), it has no Create (POST) method, and every other path is a custom method. The current path is not required to be the collection path; see `resource.isSingleton`.",
+    "The resource's path items contain exactly one collection path, that path belongs to a parent resource (`/parent/{id}/child`), it has no Create (POST) method, and every other path is a custom method. A top-level collection path (`/me`) has no parent, so it only counts if it opts in with `x-xgen-IPA-singleton: true`. The current path is not required to be the collection path; see `resource.isSingleton`.",
   fn: (ctx) => isSingletonResource(ctx.resourcePathItems),
   examples: {
     match: [
@@ -40,6 +40,11 @@ export const hasSingletonShape = defineCondition({
         '/groups/{groupId}/settings',
         { '/groups/{groupId}/settings': { get: {}, patch: {} } },
         'Get and Patch only'
+      ),
+      example(
+        '/me',
+        { '/me': { 'x-xgen-IPA-singleton': true, get: {} } },
+        'top-level singleton that opts in with x-xgen-IPA-singleton: true'
       ),
     ],
     noMatch: [
@@ -51,7 +56,12 @@ export const hasSingletonShape = defineCondition({
         },
         'has Create and an instance path'
       ),
-      example('/settings', { '/settings': { get: {} } }, 'no parent resource'),
+      example('/settings', { '/settings': { get: {} } }, 'no parent resource and no x-xgen-IPA-singleton extension'),
+      example(
+        '/settings',
+        { '/settings': { 'x-xgen-IPA-singleton': true, get: {}, post: {} } },
+        'opts in as a top-level singleton but has Create'
+      ),
     ],
   },
 });

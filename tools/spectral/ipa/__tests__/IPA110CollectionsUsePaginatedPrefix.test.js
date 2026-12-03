@@ -259,4 +259,16 @@ testRule('xgen-IPA-110-collections-use-paginated-prefix', [
     },
     errors: [],
   },
+  {
+    name: 'top-level singleton marked with x-xgen-IPA-singleton needs no exception',
+    document: {
+      paths: {
+        '/me': {
+          'x-xgen-IPA-singleton': true,
+          get: { responses: { 200: { content: { 'application/json': { schema: { type: 'object' } } } } } },
+        },
+      },
+    },
+    errors: [],
+  },
 ]);

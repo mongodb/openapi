@@ -95,4 +95,13 @@ testRule('xgen-IPA-105-resource-has-list', [
     },
     errors: [],
   },
+  {
+    name: 'top-level singleton marked with x-xgen-IPA-singleton needs no exception',
+    document: {
+      paths: {
+        '/me': { 'x-xgen-IPA-singleton': true, get: {} },
+      },
+    },
+    errors: [],
+  },
 ]);
