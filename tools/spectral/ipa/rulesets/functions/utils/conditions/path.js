@@ -70,3 +70,29 @@ export const isReset = defineCondition({
     noMatch: [at('/api/atlas/v2/groups/{groupId}/settings'), at('/api/atlas/v2/groups/{groupId}/settings:restart')],
   },
 });
+
+export const hasSingletonMarker = defineCondition({
+  id: 'path.hasSingletonExtension',
+  label: 'the path item sets `x-xgen-IPA-singleton`',
+  subject: 'path',
+  definition:
+    'The path item has the `x-xgen-IPA-singleton` extension, whatever its value. The extension marks a top-level resource as a singleton resource when it is `true`; see `resource.hasSingletonShape`.',
+  fn: (ctx) => ctx.pathItem !== null && typeof ctx.pathItem === 'object' && 'x-xgen-IPA-singleton' in ctx.pathItem,
+  examples: {
+    match: [
+      {
+        path: ['paths', '/api/atlas/v2/me'],
+        paths: { '/api/atlas/v2/me': { 'x-xgen-IPA-singleton': true, get: {} } },
+        note: 'the extension is true',
+      },
+      {
+        path: ['paths', '/api/atlas/v2/me'],
+        paths: { '/api/atlas/v2/me': { 'x-xgen-IPA-singleton': 'yes', get: {} } },
+        note: 'the extension is set to another value, which the rule reports',
+      },
+    ],
+    noMatch: [
+      { path: ['paths', '/api/atlas/v2/me'], paths: { '/api/atlas/v2/me': { get: {} } }, note: 'no extension' },
+    ],
+  },
+});

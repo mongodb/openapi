@@ -923,7 +923,7 @@ Rules are based on [https://mongodb.github.io/ipa/113](https://mongodb.github.io
 
  ![error](https://img.shields.io/badge/error-red) 
 The x-xgen-IPA-singleton extension marks a top-level resource, such as /me, as a singleton resource. It must be
-used correctly. The extension has no effect on, and is not needed for, singleton resources that have a parent.
+used correctly. The extension is not allowed on, and is not needed for, singleton resources that have a parent.
 
 ##### Implementation details
 Rule checks for the following conditions:
@@ -933,6 +933,10 @@ Rule checks for the following conditions:
   - The resource has no instance path such as /me/{id}, only custom method paths
   - The Get method does not have the pageNum or itemsPerPage query parameters
   - The Get response is not an array or a paginated list (an object with a results array)
+
+##### Applies to
+Each path item, when:
+  - the path item sets `x-xgen-IPA-singleton` ([`path.hasSingletonExtension`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#pathhassingletonextension))
 
 #### xgen-IPA-113-singleton-must-not-have-id
 

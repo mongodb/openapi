@@ -89,6 +89,21 @@ Does not match:
 
 Used by: [xgen-IPA-104-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-operation-id-length), [xgen-IPA-104-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-valid-operation-id)
 
+### path.hasSingletonExtension
+
+Evaluated on: path
+
+The path item has the `x-xgen-IPA-singleton` extension, whatever its value. The extension marks a top-level resource as a singleton resource when it is `true`; see `resource.hasSingletonShape`.
+
+Matches:
+- `/api/atlas/v2/me` (the extension is true)
+- `/api/atlas/v2/me` (the extension is set to another value, which the rule reports)
+
+Does not match:
+- `/api/atlas/v2/me` (no extension)
+
+Used by: [xgen-IPA-113-singleton-extension-is-valid](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-extension-is-valid)
+
 ### path.isCollection
 
 Evaluated on: path
