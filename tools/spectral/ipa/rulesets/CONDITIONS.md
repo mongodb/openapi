@@ -89,6 +89,21 @@ Does not match:
 
 Used by: [xgen-IPA-104-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-operation-id-length), [xgen-IPA-104-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-valid-operation-id)
 
+### path.hasSingletonExtension
+
+Evaluated on: path
+
+The path item has the `x-xgen-IPA-singleton` extension, whatever its value. The extension marks a top-level resource as a singleton resource when it is `true`; see `resource.hasSingletonShape`.
+
+Matches:
+- `/api/atlas/v2/me` (the extension is true)
+- `/api/atlas/v2/me` (the extension is set to another value, which the rule reports)
+
+Does not match:
+- `/api/atlas/v2/me` (no extension)
+
+Used by: [xgen-IPA-113-singleton-extension-is-valid](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-extension-is-valid)
+
 ### path.isCollection
 
 Evaluated on: path
@@ -219,14 +234,16 @@ Used by: [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/
 
 Evaluated on: resource
 
-The resource's path items contain exactly one collection path, that path belongs to a parent resource (`/parent/{id}/child`), it has no Create (POST) method, and every other path is a custom method. The current path is not required to be the collection path; see `resource.isSingleton`.
+The resource's path items contain exactly one collection path, that path belongs to a parent resource (`/parent/{id}/child`), it has no Create (POST) method, and every other path is a custom method. A top-level collection path (`/me`) has no parent, so it only counts if it opts in with `x-xgen-IPA-singleton: true`. The current path is not required to be the collection path; see `resource.isSingleton`.
 
 Matches:
 - `/groups/{groupId}/settings` (Get and Patch only)
+- `/me` (top-level singleton that opts in with x-xgen-IPA-singleton: true)
 
 Does not match:
 - `/groups/{groupId}/clusters` (has Create and an instance path)
-- `/settings` (no parent resource)
+- `/settings` (no parent resource and no x-xgen-IPA-singleton extension)
+- `/settings` (opts in as a top-level singleton but has Create)
 
 Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-104-resource-has-GET](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-resource-has-GET), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
 

@@ -141,4 +141,13 @@ testRule('xgen-IPA-104-resource-has-GET', [
     },
     errors: [],
   },
+  {
+    name: 'top-level singleton marked with x-xgen-IPA-singleton needs no exception',
+    document: {
+      paths: {
+        '/me': { 'x-xgen-IPA-singleton': true, get: {} },
+      },
+    },
+    errors: [],
+  },
 ]);
