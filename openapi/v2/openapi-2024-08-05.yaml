@@ -1480,6 +1480,8 @@ components:
                 - ALERT_CONFIG_ADDED_AUDIT
                 - ALERT_CONFIG_DELETED_AUDIT
                 - ALERT_CONFIG_CHANGED_AUDIT
+                - ALERT_CONFIG_SNOOZED_AUDIT
+                - ALERT_CONFIG_UNSNOOZED_AUDIT
             example: ALERT_CONFIG_ADDED_AUDIT
             title: Alert Audit Types
             type: string
@@ -1723,7 +1725,7 @@ components:
                 - SINGAPORE_SGP
             type: string
         ApiAtlasFTSAnalyzersViewManual:
-            description: Settings that describe one Atlas Search custom analyzer.
+            description: Settings that describe one MongoDB Search custom analyzer.
             properties:
                 charFilters:
                     description: Filters that examine text one character at a time and perform filtering operations.
@@ -1774,7 +1776,7 @@ components:
                             - $ref: '#/components/schemas/TokenFilterWordDelimiterGraph'
                     type: array
                 tokenizer:
-                    description: Tokenizer that you want to use to create tokens. Tokens determine how Atlas Search splits up text into discrete chunks for indexing.
+                    description: Tokenizer that you want to use to create tokens. Tokens determine how MongoDB Search splits up text into discrete chunks for indexing.
                     discriminator:
                         mapping:
                             edgeGram: '#/components/schemas/tokenizeredgeGram'
@@ -1814,12 +1816,12 @@ components:
                 fields:
                     additionalProperties:
                         externalDocs:
-                            description: Atlas Search Field Mappings
+                            description: MongoDB Search Field Mappings
                             url: https://dochub.mongodb.org/core/field-mapping-definition-fts#define-field-mappings
                         type: object
-                    description: One or more field specifications for the Atlas Search index. Required if `mappings.dynamic` is omitted or set to `false`.
+                    description: One or more field specifications for the MongoDB Search index. Required if `mappings.dynamic` is omitted or set to `false`.
                     externalDocs:
-                        description: Atlas Search Index
+                        description: MongoDB Search Index
                         url: https://dochub.mongodb.org/core/index-definitions-fts
                     type: object
             title: mappings
@@ -2029,45 +2031,37 @@ components:
                 createdDate:
                     description: Date and time in UTC when the atlas resource policy was created.
                     format: date-time
-                    readOnly: true
                     type: string
                 description:
                     description: Description of the atlas resource policy.
-                    readOnly: true
                     type: string
                 id:
                     description: Unique 24-hexadecimal character string that identifies the atlas resource policy.
                     example: 32b6e34b3d91647abb20e7b8
                     pattern: ^([a-f0-9]{24})$
-                    readOnly: true
                     type: string
                 lastUpdatedByUser:
                     $ref: '#/components/schemas/ApiAtlasUserMetadataView'
                 lastUpdatedDate:
                     description: Date and time in UTC when the atlas resource policy was last updated.
                     format: date-time
-                    readOnly: true
                     type: string
                 name:
                     description: Human-readable label that describes the atlas resource policy.
-                    readOnly: true
                     type: string
                 orgId:
                     description: Unique 24-hexadecimal character string that identifies the organization the atlas resource policy belongs to.
                     example: 32b6e34b3d91647abb20e7b8
                     pattern: ^([a-f0-9]{24})$
-                    readOnly: true
                     type: string
                 policies:
                     description: List of policies that make up the atlas resource policy.
                     items:
                         $ref: '#/components/schemas/ApiAtlasPolicyView'
-                    readOnly: true
                     type: array
                 version:
                     description: A string that identifies the version of the atlas resource policy.
                     example: v1
-                    readOnly: true
                     type: string
             type: object
         ApiAtlasSnapshotScheduleView:
@@ -2205,7 +2199,6 @@ components:
                     description: Human-readable label that describes a user.
                     readOnly: true
                     type: string
-            readOnly: true
             type: object
         ApiBSONTimestampView:
             description: BSON timestamp that indicates when the checkpoint token entry in the oplog occurred.
@@ -2789,12 +2782,6 @@ components:
                         - $ref: '#/components/schemas/ApiSearchAutoScalingView'
                     description: Autoscaling settings configured for this Search deployment.
                     readOnly: true
-                baselineSpecs:
-                    description: List of starting settings for the Search Nodes in each cluster region.
-                    items:
-                        $ref: '#/components/schemas/ApiSearchDeploymentEffectiveSpecView'
-                    readOnly: true
-                    type: array
                 effectiveSpecs:
                     description: List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region.
                     items:
@@ -2827,8 +2814,7 @@ components:
                     readOnly: true
                     type: string
                 specs:
-                    deprecated: true
-                    description: 'Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead.'
+                    description: Resolved baseline settings for the Search Nodes in each cluster region. Autoscaling changes are reflected in `effectiveSpecs`.
                     items:
                         $ref: '#/components/schemas/ApiSearchDeploymentSpecView'
                     readOnly: true
@@ -4054,14 +4040,14 @@ components:
                     type: array
                 tokenizer:
                     additionalProperties:
-                        description: Tokenizer that you want to use to create tokens. Tokens determine how Atlas Search splits up text into discrete chunks for indexing.
+                        description: Tokenizer that you want to use to create tokens. Tokens determine how MongoDB Search splits up text into discrete chunks for indexing.
                         type: object
-                    description: Tokenizer that you want to use to create tokens. Tokens determine how Atlas Search splits up text into discrete chunks for indexing.
+                    description: Tokenizer that you want to use to create tokens. Tokens determine how MongoDB Search splits up text into discrete chunks for indexing.
                     type: object
             required:
                 - name
                 - tokenizer
-            title: Atlas Search Analyzer
+            title: MongoDB Search Analyzer
             type: object
         AuditLog:
             properties:
@@ -6289,6 +6275,10 @@ components:
                 - PAYMENT_METHOD_UNFLAGGED
                 - MARKETPLACE_REFUND_ISSUED
                 - PAYMENT_DUE_DATE_EXTENDED
+                - CREDIT_LINE_ITEMS_DELETED
+                - CREDIT_APPLIED_RETROACTIVELY
+                - PAYMENT_CANCELLED
+                - CREDIT_BACKFILLED
             example: CHARGE_SUCCEEDED
             title: Billing Event Types
             type: string
@@ -8041,6 +8031,10 @@ components:
                     AZURE: '#/components/schemas/CloudProviderAccessAzureServicePrincipalRequestUpdate'
                     GCP: '#/components/schemas/CloudProviderAccessGCPServiceAccountRequestUpdate'
                 propertyName: providerName
+            oneOf:
+                - $ref: '#/components/schemas/CloudProviderAccessAWSIAMRoleRequestUpdate'
+                - $ref: '#/components/schemas/CloudProviderAccessAzureServicePrincipalRequestUpdate'
+                - $ref: '#/components/schemas/CloudProviderAccessGCPServiceAccountRequestUpdate'
             properties:
                 providerName:
                     description: Human-readable label that identifies the cloud provider of the role.
@@ -8370,13 +8364,13 @@ components:
                     readOnly: true
                     type: string
                 hardwareMetrics:
-                    description: List that contains all host compute, memory, and storage utilization dedicated to Atlas Search when MongoDB Atlas received this request.
+                    description: List that contains all host compute, memory, and storage utilization dedicated to MongoDB Search when MongoDB Atlas received this request.
                     items:
                         $ref: '#/components/schemas/FTSMetric'
                     readOnly: true
                     type: array
                 indexMetrics:
-                    description: List that contains all performance and utilization measurements that Atlas Search index performed by the time MongoDB Atlas received this request.
+                    description: List that contains all performance and utilization measurements that MongoDB Search index performed by the time MongoDB Atlas received this request.
                     items:
                         $ref: '#/components/schemas/FTSMetric'
                     readOnly: true
@@ -8397,7 +8391,7 @@ components:
                     readOnly: true
                     type: string
                 statusMetrics:
-                    description: List that contains all available Atlas Search status metrics when MongoDB Atlas received this request.
+                    description: List that contains all available MongoDB Search status metrics when MongoDB Atlas received this request.
                     items:
                         $ref: '#/components/schemas/FTSMetric'
                     type: array
@@ -9491,13 +9485,13 @@ components:
                 propertyName: type
             properties:
                 collectionName:
-                    description: Human-readable label that identifies the collection that contains one or more Atlas Search indexes.
+                    description: Human-readable label that identifies the collection that contains one or more MongoDB Search indexes.
                     type: string
                 database:
-                    description: Human-readable label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                    description: Human-readable label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                     type: string
                 indexID:
-                    description: Unique 24-hexadecimal digit string that identifies this Atlas Search index.
+                    description: Unique 24-hexadecimal digit string that identifies this MongoDB Search index.
                     example: 32b6e34b3d91647abb20e7b8
                     pattern: ^([a-f0-9]{24})$
                     readOnly: true
@@ -9529,7 +9523,7 @@ components:
                     readOnly: true
                     type: string
                 storedSource:
-                    description: Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see documentation.
+                    description: Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see documentation.
                     example:
                         include | exclude:
                             - field1
@@ -10516,6 +10510,9 @@ components:
                     CUSTOM: '#/components/schemas/CustomCriteriaView'
                     DATE: '#/components/schemas/DateCriteriaView'
                 propertyName: type
+            oneOf:
+                - $ref: '#/components/schemas/DateCriteriaView'
+                - $ref: '#/components/schemas/CustomCriteriaView'
             properties:
                 type:
                     description: |-
@@ -11010,6 +11007,8 @@ components:
                     atlas.project.security.networkAccess.crossRegionEntries: '#/components/schemas/DefaultLimit'
                     atlas.project.security.networkAccess.entries: '#/components/schemas/DefaultLimit'
                 propertyName: name
+            oneOf:
+                - $ref: '#/components/schemas/DefaultLimit'
             properties:
                 currentUsage:
                     description: Amount that indicates the current usage of the limit.
@@ -12130,6 +12129,10 @@ components:
                     AZURE: '#/components/schemas/AzureDataProcessRegionView'
                     GCP: '#/components/schemas/GCPDataProcessRegionView'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/AWSDataProcessRegionView'
+                - $ref: '#/components/schemas/AzureDataProcessRegionView'
+                - $ref: '#/components/schemas/GCPDataProcessRegionView'
             properties:
                 cloudProvider:
                     description: Human-readable label that identifies the Cloud service provider where you store your archived data.
@@ -12775,6 +12778,12 @@ components:
                           title: Search Auto Migration Event Types
                           type: string
                         - enum:
+                            - SEARCH_COMPUTE_AUTO_SCALE_INITIATED
+                            - SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL
+                            - SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED
+                          title: Search Auto Scaling Audit Types
+                          type: string
+                        - enum:
                             - USERS_WITHOUT_MULTI_FACTOR_AUTH
                             - ENCRYPTION_AT_REST_KMS_NETWORK_ACCESS_DENIED
                             - ENCRYPTION_AT_REST_CONFIG_NO_LONGER_VALID
@@ -12804,6 +12813,8 @@ components:
                             - LOG_STREAMING_EXPORT_FAILED_NONRETRYABLE
                             - LOG_STREAMING_EXPORT_FAILED_RETRIES_EXHAUSTED
                             - LOG_STREAMING_REPLAY_FAILED
+                            - LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED
+                            - LOG_STREAMING_EVENT_BACKFILL_FAILED
                           title: Atlas Audit Types
                           type: string
                         - enum:
@@ -13056,6 +13067,12 @@ components:
                           title: Search Auto Migration Event Types
                           type: string
                         - enum:
+                            - SEARCH_COMPUTE_AUTO_SCALE_INITIATED
+                            - SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL
+                            - SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED
+                          title: Search Auto Scaling Audit Types
+                          type: string
+                        - enum:
                             - USERS_WITHOUT_MULTI_FACTOR_AUTH
                             - ENCRYPTION_AT_REST_KMS_NETWORK_ACCESS_DENIED
                             - ENCRYPTION_AT_REST_CONFIG_NO_LONGER_VALID
@@ -13085,6 +13102,8 @@ components:
                             - LOG_STREAMING_EXPORT_FAILED_NONRETRYABLE
                             - LOG_STREAMING_EXPORT_FAILED_RETRIES_EXHAUSTED
                             - LOG_STREAMING_REPLAY_FAILED
+                            - LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED
+                            - LOG_STREAMING_EVENT_BACKFILL_FAILED
                           title: Atlas Audit Types
                           type: string
                         - enum:
@@ -13388,6 +13407,7 @@ components:
                         - enum:
                             - CPS_RESTORE_REQUESTED_AUDIT
                             - CPS_RESTORE_AUTH_AUDIT
+                            - CPS_RESTORE_ADMIN_FAILED_AUDIT
                             - CPS_SNAPSHOT_SCHEDULE_UPDATED_AUDIT
                             - CPS_SNAPSHOT_FASTER_RESTORES_START_AUDIT
                             - CPS_SNAPSHOT_FASTER_RESTORES_SUCCESS_AUDIT
@@ -13419,6 +13439,7 @@ components:
                         - enum:
                             - BUCKET_CREATED_AUDIT
                             - BUCKET_DELETED_AUDIT
+                            - BUCKET_PRIVATE_NETWORKING_TOGGLED_AUDIT
                           title: Export Bucket Audit Types
                           type: string
                         - enum:
@@ -13451,6 +13472,8 @@ components:
                             - PROJECT_OPERATIONS_CONTACT_ALERTS_ENABLED
                             - PROJECT_OPERATIONS_CONTACT_ALERTS_DISABLED
                             - GROUP_DEFAULT_ALERTS_SETTINGS_CHANGED
+                            - PROJECT_ALERTS_SNOOZED
+                            - PROJECT_ALERTS_UNSNOOZED
                           title: Group Audit Types
                           type: string
                         - enum:
@@ -13702,6 +13725,13 @@ components:
                             - SEARCH_AUTO_MIGRATION_STARTED
                             - SEARCH_AUTO_MIGRATION_FAILED
                           title: Search Auto Migration Event Types
+                          type: string
+                        - enum:
+                            - SEARCH_COMPUTE_AUTO_SCALE_INITIATED
+                            - SEARCH_COMPUTE_AUTO_SCALE_COMPLETED
+                            - SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL
+                            - SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED
+                          title: Search Auto Scaling Audit Types
                           type: string
                     type: object
                 groupId:
@@ -14650,6 +14680,9 @@ components:
                     replicaSet: '#/components/schemas/DiskBackupReplicaSet'
                     shardedCluster: '#/components/schemas/DiskBackupShardedClusterSnapshot'
                 propertyName: type
+            oneOf:
+                - $ref: '#/components/schemas/DiskBackupReplicaSet'
+                - $ref: '#/components/schemas/DiskBackupShardedClusterSnapshot'
             properties:
                 createdAt:
                     description: Date and time when MongoDB Cloud took the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
@@ -14767,50 +14800,27 @@ components:
                 - iamRoleId
             type: object
         DiskBackupSnapshotAWSExportBucketResponse:
-            properties:
-                _id:
-                    description: Unique 24-hexadecimal character string that identifies the Export Bucket.
-                    example: 32b6e34b3d91647abb20e7b8
-                    pattern: ^([a-f0-9]{24})$
-                    type: string
-                bucketName:
-                    description: The name of the AWS S3 Bucket, Azure Storage Container, or Google Cloud Storage Bucket that Snapshots are exported to.
-                    example: export-bucket
-                    maxLength: 63
-                    minLength: 3
-                    type: string
-                cloudProvider:
-                    description: Human-readable label that identifies the cloud provider.
-                    enum:
-                        - AWS
-                        - AZURE
-                        - GCP
-                    type: string
-                iamRoleId:
-                    description: Unique 24-hexadecimal character string that identifies the Unified AWS Access role ID that MongoDB Cloud uses to access the AWS S3 bucket.
-                    example: 32b6e34b3d91647abb20e7b8
-                    externalDocs:
-                        description: Unified AWS Access role ID
-                        url: https://www.mongodb.com/docs/atlas/security/set-up-unified-aws-access/
-                    pattern: ^([a-f0-9]{24})$
-                    type: string
-                links:
-                    description: List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.
-                    externalDocs:
-                        description: Web Linking Specification (RFC 5988)
-                        url: https://datatracker.ietf.org/doc/html/rfc5988
-                    items:
-                        $ref: '#/components/schemas/Link'
-                    readOnly: true
-                    type: array
-                region:
-                    description: AWS region for the export bucket. This is set by Atlas and is never user-supplied.
-                    example: us-east-1
-                    readOnly: true
-                    type: string
-                requirePrivateNetworking:
-                    description: Indicates whether to use private link. User supplied.
-                    type: boolean
+            allOf:
+                - $ref: '#/components/schemas/DiskBackupSnapshotExportBucketResponse'
+                - properties:
+                    iamRoleId:
+                        description: Unique 24-hexadecimal character string that identifies the Unified AWS Access role ID that MongoDB Cloud uses to access the AWS S3 bucket.
+                        example: 32b6e34b3d91647abb20e7b8
+                        externalDocs:
+                            description: Unified AWS Access role ID
+                            url: https://www.mongodb.com/docs/atlas/security/set-up-unified-aws-access/
+                        pattern: ^([a-f0-9]{24})$
+                        type: string
+                    region:
+                        description: AWS region for the export bucket. This is set by Atlas and is never user-supplied.
+                        example: us-east-1
+                        readOnly: true
+                        type: string
+                    requirePrivateNetworking:
+                        description: Indicates whether to use private link. User supplied.
+                        type: boolean
+                  type: object
+            description: Disk backup snapshot Export Bucket.
             required:
                 - _id
                 - bucketName
@@ -14827,6 +14837,9 @@ components:
                         maxLength: 63
                         minLength: 3
                         type: string
+                    requirePrivateNetworking:
+                        description: Indicates whether to do exports over PrivateLink as opposed to public IPs. Defaults to False.
+                        type: boolean
                     roleId:
                         description: Unique 24-hexadecimal digit string that identifies the Azure Cloud Provider Access Role that MongoDB Cloud uses to access the Azure Blob Storage Container.
                         example: 32b6e34b3d91647abb20e7b8
@@ -14853,6 +14866,9 @@ components:
             allOf:
                 - $ref: '#/components/schemas/DiskBackupSnapshotExportBucketResponse'
                 - properties:
+                    requirePrivateNetworking:
+                        description: Indicates whether to use private link.
+                        type: boolean
                     roleId:
                         description: Unique 24-hexadecimal digit string that identifies the Azure Cloud Provider Access Role that MongoDB Cloud uses to access the Azure Blob Storage Container.
                         example: 32b6e34b3d91647abb20e7b8
@@ -14913,6 +14929,10 @@ components:
                     AZURE: '#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse'
                     GCP: '#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/DiskBackupSnapshotAWSExportBucketResponse'
+                - $ref: '#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse'
+                - $ref: '#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse'
             properties:
                 _id:
                     description: Unique 24-hexadecimal character string that identifies the Export Bucket.
@@ -16216,6 +16236,10 @@ components:
                     AZURE: '#/components/schemas/AzurePrivateLinkConnection'
                     GCP: '#/components/schemas/GCPEndpointService'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/AWSPrivateLinkConnection'
+                - $ref: '#/components/schemas/AzurePrivateLinkConnection'
+                - $ref: '#/components/schemas/GCPEndpointService'
             properties:
                 cloudProvider:
                     description: Cloud service provider that serves the requested endpoint service.
@@ -16386,6 +16410,8 @@ components:
                     - ALERT_CONFIG_ADDED_AUDIT
                     - ALERT_CONFIG_DELETED_AUDIT
                     - ALERT_CONFIG_CHANGED_AUDIT
+                    - ALERT_CONFIG_SNOOZED_AUDIT
+                    - ALERT_CONFIG_UNSNOOZED_AUDIT
                   title: Alert Audit Types
                   type: string
                 - enum:
@@ -16544,6 +16570,7 @@ components:
                 - enum:
                     - CPS_RESTORE_REQUESTED_AUDIT
                     - CPS_RESTORE_AUTH_AUDIT
+                    - CPS_RESTORE_ADMIN_FAILED_AUDIT
                     - CPS_SNAPSHOT_SCHEDULE_UPDATED_AUDIT
                     - CPS_SNAPSHOT_FASTER_RESTORES_START_AUDIT
                     - CPS_SNAPSHOT_FASTER_RESTORES_SUCCESS_AUDIT
@@ -16575,6 +16602,7 @@ components:
                 - enum:
                     - BUCKET_CREATED_AUDIT
                     - BUCKET_DELETED_AUDIT
+                    - BUCKET_PRIVATE_NETWORKING_TOGGLED_AUDIT
                   title: Export Bucket Audit Types
                   type: string
                 - enum:
@@ -16624,6 +16652,8 @@ components:
                     - PROJECT_OPERATIONS_CONTACT_ALERTS_ENABLED
                     - PROJECT_OPERATIONS_CONTACT_ALERTS_DISABLED
                     - GROUP_DEFAULT_ALERTS_SETTINGS_CHANGED
+                    - PROJECT_ALERTS_SNOOZED
+                    - PROJECT_ALERTS_UNSNOOZED
                   title: Group Audit Types
                   type: string
                 - enum:
@@ -16948,6 +16978,9 @@ components:
                     - LOG_STREAMING_REPLAY_STARTED
                     - LOG_STREAMING_REPLAY_COMPLETE
                     - LOG_STREAMING_REPLAY_FAILED
+                    - LOG_STREAMING_EVENT_BACKFILL_STARTED
+                    - LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED
+                    - LOG_STREAMING_EVENT_BACKFILL_FAILED
                     - OTEL_METRIC_INTEGRATION_ENABLED
                     - OTEL_METRIC_INTEGRATION_CONFIGURATION_UPDATED
                     - OTEL_METRIC_INTEGRATION_DISABLED
@@ -16980,7 +17013,9 @@ components:
                     - SEARCH_HOST_DISABLE_FTS
                     - SEARCH_HOST_PAUSE_INITIAL_SYNC_ON_INDEX_IDS
                     - SEARCH_AUTOSCALING_ADMIN_OVERRIDES_UPDATED
+                    - SEARCH_AUTOSCALING_EVALUATION_UPDATED
                     - SEARCH_CLUSTER_MONGOT_VERSION_OVERRIDE_UPDATED
+                    - HOST_SEARCH_CONFIG_OVERRIDES_UPDATED
                     - CLUSTER_BLOCK_WRITE
                     - CLUSTER_UNBLOCK_WRITE
                     - KMIP_KEY_ROTATION_SCHEDULED
@@ -17030,6 +17065,8 @@ components:
                     - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START
                     - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_END_REQUESTED
                     - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_ENDED
+                    - MONGOS_TOPOLOGY_STAGED
+                    - STAGED_MONGOS_TOPOLOGY_REMOVED
                   title: Atlas Audit Types
                   type: string
                 - enum:
@@ -17341,6 +17378,13 @@ components:
                     - SEARCH_AUTO_MIGRATION_FAILED
                   title: Search Auto Migration Event Types
                   type: string
+                - enum:
+                    - SEARCH_COMPUTE_AUTO_SCALE_INITIATED
+                    - SEARCH_COMPUTE_AUTO_SCALE_COMPLETED
+                    - SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL
+                    - SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED
+                  title: Search Auto Scaling Audit Types
+                  type: string
             type: object
         EventTypeForOrg:
             oneOf:
@@ -17355,6 +17399,8 @@ components:
                     - ALERT_CONFIG_ADDED_AUDIT
                     - ALERT_CONFIG_DELETED_AUDIT
                     - ALERT_CONFIG_CHANGED_AUDIT
+                    - ALERT_CONFIG_SNOOZED_AUDIT
+                    - ALERT_CONFIG_UNSNOOZED_AUDIT
                   title: Alert Audit Types
                   type: string
                 - enum:
@@ -17467,6 +17513,10 @@ components:
                     - PAYMENT_METHOD_UNFLAGGED
                     - MARKETPLACE_REFUND_ISSUED
                     - PAYMENT_DUE_DATE_EXTENDED
+                    - CREDIT_LINE_ITEMS_DELETED
+                    - CREDIT_APPLIED_RETROACTIVELY
+                    - PAYMENT_CANCELLED
+                    - CREDIT_BACKFILLED
                   title: Billing Event Types
                   type: string
                 - enum:
@@ -17539,6 +17589,9 @@ components:
                     - MAINTENANCE_WAVE_ASSIGNMENT_ADDED
                     - MAINTENANCE_WAVE_ASSIGNMENT_MODIFIED
                     - MAINTENANCE_WAVE_ASSIGNMENT_REMOVED
+                    - LOG_STREAMING_EVENT_BACKFILL_STARTED
+                    - LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED
+                    - LOG_STREAMING_EVENT_BACKFILL_FAILED
                   title: Atlas Audit Types
                   type: string
                 - enum:
@@ -17921,10 +17974,10 @@ components:
             title: FTS Index Audits
             type: object
         FTSMetric:
-            description: Measurement of one Atlas Search status when MongoDB Atlas received this request.
+            description: Measurement of one MongoDB Search status when MongoDB Atlas received this request.
             properties:
                 metricName:
-                    description: Human-readable label that identifies this Atlas Search hardware, status, or index measurement.
+                    description: Human-readable label that identifies this MongoDB Search hardware, status, or index measurement.
                     enum:
                         - INDEX_SIZE_ON_DISK
                         - NUMBER_OF_DELETES
@@ -17951,7 +18004,7 @@ components:
                     readOnly: true
                     type: string
                 units:
-                    description: Unit of measurement that applies to this Atlas Search metric.
+                    description: Unit of measurement that applies to this MongoDB Search metric.
                     enum:
                         - BYTES
                         - BYTES_PER_SECOND
@@ -18667,7 +18720,7 @@ components:
             type: object
         Fields:
             externalDocs:
-                description: Atlas Search Field Mappings
+                description: MongoDB Search Field Mappings
                 url: https://dochub.mongodb.org/core/field-mapping-definition-fts#define-field-mappings
             type: object
         FlexAVGCommandExecutionTimeMetricThresholdView:
@@ -21580,6 +21633,11 @@ components:
                     TICKETS_AVAILABLE_READS: '#/components/schemas/RawMetricAlertView'
                     TICKETS_AVAILABLE_WRITES: '#/components/schemas/RawMetricAlertView'
                 propertyName: metricName
+            oneOf:
+                - $ref: '#/components/schemas/RawMetricAlertView'
+                - $ref: '#/components/schemas/TimeMetricAlertView'
+                - $ref: '#/components/schemas/DataMetricAlertView'
+                - $ref: '#/components/schemas/NumberMetricAlertView'
             properties:
                 acknowledgedUntil:
                     description: |-
@@ -24123,13 +24181,11 @@ components:
                     description: Unique 24-hexadecimal digit string that identifies the migration job.
                     example: 32b6e34b3d91647abb20e7b8
                     pattern: ^([a-f0-9]{24})$
-                    readOnly: true
                     type: string
                 lagTimeSeconds:
                     description: Replication lag between the source and destination clusters. Atlas returns this setting only during an active migration, before the cutover phase.
                     format: int64
                     nullable: true
-                    readOnly: true
                     type: integer
                 migrationHosts:
                     description: List of hosts running MongoDB Agents. These Agents can transfer your MongoDB data between one source and one destination cluster.
@@ -24138,11 +24194,9 @@ components:
                         example: vm001.example.com
                         pattern: ^([0-9]{1,3}\.){3}[0-9]{1,3}|([0-9a-f]{1,4}:){7}([0-9a-f]{1,4})|(([a-z0-9]+\.){1,10}[a-z]+)?$
                         type: string
-                    readOnly: true
                     type: array
                 readyForCutover:
                     description: Flag that indicates the migrated cluster can be cut over to MongoDB Atlas.
-                    readOnly: true
                     type: boolean
                 status:
                     description: |-
@@ -24169,7 +24223,6 @@ components:
                         - COMPLETE
                         - EXPIRED
                     nullable: true
-                    readOnly: true
                     type: string
             type: object
         LogicalSizeDataMetricThresholdView:
@@ -25177,7 +25230,7 @@ components:
                     readOnly: true
                     type: string
                 indexIds:
-                    description: List that contains the Atlas Search index identifiers.
+                    description: List that contains the MongoDB Search index identifiers.
                     items:
                         description: Unique 24-hexadecimal digit string that identifies the index.
                         nullable: true
@@ -25185,7 +25238,7 @@ components:
                     readOnly: true
                     type: array
                 indexStatsMeasurements:
-                    description: List that contains the Atlas Search index stats measurements.
+                    description: List that contains the MongoDB Search index stats measurements.
                     items:
                         $ref: '#/components/schemas/MetricsMeasurement'
                     readOnly: true
@@ -25234,7 +25287,7 @@ components:
                     readOnly: true
                     type: string
                 hardwareMeasurements:
-                    description: List that contains the Atlas Search hardware measurements.
+                    description: List that contains the MongoDB Search hardware measurements.
                     items:
                         $ref: '#/components/schemas/MetricsMeasurement'
                     readOnly: true
@@ -25260,7 +25313,7 @@ components:
                     readOnly: true
                     type: string
                 statusMeasurements:
-                    description: List that contains the Atlas Search status measurements.
+                    description: List that contains the MongoDB Search status measurements.
                     items:
                         $ref: '#/components/schemas/MetricsMeasurement'
                     readOnly: true
@@ -26080,6 +26133,9 @@ components:
                 - LOG_STREAMING_REPLAY_STARTED
                 - LOG_STREAMING_REPLAY_COMPLETE
                 - LOG_STREAMING_REPLAY_FAILED
+                - LOG_STREAMING_EVENT_BACKFILL_STARTED
+                - LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED
+                - LOG_STREAMING_EVENT_BACKFILL_FAILED
                 - OTEL_METRIC_INTEGRATION_ENABLED
                 - OTEL_METRIC_INTEGRATION_CONFIGURATION_UPDATED
                 - OTEL_METRIC_INTEGRATION_DISABLED
@@ -26112,7 +26168,9 @@ components:
                 - SEARCH_HOST_DISABLE_FTS
                 - SEARCH_HOST_PAUSE_INITIAL_SYNC_ON_INDEX_IDS
                 - SEARCH_AUTOSCALING_ADMIN_OVERRIDES_UPDATED
+                - SEARCH_AUTOSCALING_EVALUATION_UPDATED
                 - SEARCH_CLUSTER_MONGOT_VERSION_OVERRIDE_UPDATED
+                - HOST_SEARCH_CONFIG_OVERRIDES_UPDATED
                 - CLUSTER_BLOCK_WRITE
                 - CLUSTER_UNBLOCK_WRITE
                 - KMIP_KEY_ROTATION_SCHEDULED
@@ -26162,6 +26220,8 @@ components:
                 - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START
                 - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_END_REQUESTED
                 - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_ENDED
+                - MONGOS_TOPOLOGY_STAGED
+                - STAGED_MONGOS_TOPOLOGY_REMOVED
             example: CLUSTER_CREATED
             title: Atlas Audit Types
             type: string
@@ -26176,6 +26236,9 @@ components:
                 - MAINTENANCE_WAVE_ASSIGNMENT_ADDED
                 - MAINTENANCE_WAVE_ASSIGNMENT_MODIFIED
                 - MAINTENANCE_WAVE_ASSIGNMENT_REMOVED
+                - LOG_STREAMING_EVENT_BACKFILL_STARTED
+                - LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED
+                - LOG_STREAMING_EVENT_BACKFILL_FAILED
             example: ORG_LIMIT_UPDATED
             title: Atlas Audit Types
             type: string
@@ -30770,6 +30833,10 @@ components:
                     AZURE: '#/components/schemas/AzurePrivateEndpoint'
                     GCP: '#/components/schemas/PrivateGCPEndpointGroup'
                 propertyName: cloudProvider
+            oneOf:
+                - $ref: '#/components/schemas/AWSInterfaceEndpoint'
+                - $ref: '#/components/schemas/PrivateGCPEndpointGroup'
+                - $ref: '#/components/schemas/AzurePrivateEndpoint'
             properties:
                 cloudProvider:
                     description: Cloud service provider that serves the requested endpoint.
@@ -30815,7 +30882,7 @@ components:
                     description: Human-readable label to identify customer's VPC endpoint DNS name. If defined, you must also specify a value for `region`.
                     type: string
                 customerEndpointIPAddress:
-                    description: IP address used to connect to the Azure private endpoint.
+                    description: IP address used to connect to the Azure private endpoint. Required for Azure private endpoints.
                     pattern: ^((25[0-5]|(2[0-4]|1\d|[1-9]|)\d)(\.(?!$)|$)){4}|([0-9a-f]{1,4}:){7}[0-9a-f]{1,4}$
                     type: string
                 endpointId:
@@ -30835,11 +30902,11 @@ components:
                         - AZURE
                     type: string
                 region:
-                    description: Human-readable label to identify the region of customer's VPC endpoint. If defined, you must also specify a value for `customerEndpointDNSName`.
+                    description: Human-readable label to identify the region of customer's VPC endpoint. For AWS, if defined, you must also specify a value for `customerEndpointDNSName`. Required for Azure private endpoints.
                     example: US_EAST_1
                     type: string
                 status:
-                    description: Status of the private endpoint connection request.
+                    description: Status of the private endpoint connection request. Azure private endpoints are created in the `PENDING` status, then move to `OK`, or to `FAILED` with an `errorMessage`.
                     enum:
                         - PENDING
                         - OK
@@ -32519,7 +32586,7 @@ components:
                             - removing common words
                             - reducing words to their root form (stemming)
                             - changing words to their base form (lemmatization)
-                             MongoDB Cloud uses the selected process to build the Atlas Search index.
+                             MongoDB Cloud uses the selected process to build the MongoDB Search index.
                         enum:
                             - lucene.standard
                             - lucene.simple
@@ -32568,13 +32635,13 @@ components:
                             - lucene.turkish
                             - lucene.ukrainian
                         externalDocs:
-                            description: Atlas Search Analyzers
+                            description: MongoDB Search Analyzers
                             url: https://dochub.mongodb.org/core/analyzers--fts
                         type: string
                     analyzers:
                         description: List of user-defined methods to convert database field text into searchable words.
                         externalDocs:
-                            description: Custom Atlas Search Analyzers
+                            description: Custom MongoDB Search Analyzers
                             url: https://dochub.mongodb.org/core/custom-fts
                         items:
                             $ref: '#/components/schemas/ApiAtlasFTSAnalyzersViewManual'
@@ -32654,10 +32721,10 @@ components:
                 propertyName: type
             properties:
                 collectionName:
-                    description: Label that identifies the collection to create an Atlas Search index in.
+                    description: Label that identifies the collection to create a MongoDB Search index in.
                     type: string
                 database:
-                    description: Label that identifies the database that contains the collection to create an Atlas Search index in.
+                    description: Label that identifies the database that contains the collection to create a MongoDB Search index in.
                     type: string
                 name:
                     description: Label that identifies this index. Within each namespace, names of all indexes in the namespace must be unique.
@@ -32682,7 +32749,7 @@ components:
                     format: int32
                     type: integer
                 storedSource:
-                    description: Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.
+                    description: Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.
                     example:
                         include | exclude:
                             - field1
@@ -32712,15 +32779,23 @@ components:
                     search: '#/components/schemas/TextSearchIndexResponse'
                     vectorSearch: '#/components/schemas/VectorSearchIndexResponse'
                 propertyName: type
+            oneOf:
+                - $ref: '#/components/schemas/TextSearchIndexResponse'
+                - $ref: '#/components/schemas/VectorSearchIndexResponse'
             properties:
                 collectionName:
-                    description: Label that identifies the collection that contains one or more Atlas Search indexes.
+                    description: Label that identifies the collection that contains one or more MongoDB Search indexes.
                     type: string
                 database:
-                    description: Label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                    description: Label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                     type: string
+                effectiveNumPartitions:
+                    description: Number of partitions the index is configured to use.
+                    format: int32
+                    readOnly: true
+                    type: integer
                 indexID:
-                    description: Unique 24-hexadecimal digit string that identifies this Atlas Search index.
+                    description: Unique 24-hexadecimal digit string that identifies this MongoDB Search index.
                     example: 32b6e34b3d91647abb20e7b8
                     pattern: ^([a-f0-9]{24})$
                     type: string
@@ -32764,6 +32839,8 @@ components:
                         - search
                         - vectorSearch
                     type: string
+            required:
+                - effectiveNumPartitions
             title: Search Index Response
             type: object
         SearchIndexSizeDataMetricThresholdView:
@@ -32851,9 +32928,9 @@ components:
                 fields:
                     additionalProperties:
                         $ref: '#/components/schemas/Fields'
-                    description: One or more field specifications for the Atlas Search index. Required if `mappings.dynamic` is omitted or set to `false`.
+                    description: One or more field specifications for the MongoDB Search index. Required if `mappings.dynamic` is omitted or set to `false`.
                     externalDocs:
-                        description: Atlas Search Index
+                        description: MongoDB Search Index
                         url: https://dochub.mongodb.org/core/index-definitions-fts
                     type: object
                     x-additionalPropertiesName: Field Name
@@ -33258,7 +33335,7 @@ components:
             title: Synonym Mapping Definition
             type: object
         SearchTypeSets:
-            description: Type sets for an Atlas Search index definition.
+            description: Type sets for a MongoDB Search index definition.
             externalDocs:
                 description: Type Sets
                 url: https://dochub.mongodb.org/core/atlas-search-configure-dynamic-indexing
@@ -37270,7 +37347,7 @@ components:
                         - removing common words
                         - reducing words to their root form (stemming)
                         - changing words to their base form (lemmatization)
-                         MongoDB Cloud uses the process you select to build the Atlas Search index.
+                         MongoDB Cloud uses the process you select to build the MongoDB Search index.
                     enum:
                         - lucene.standard
                         - lucene.simple
@@ -37319,13 +37396,13 @@ components:
                         - lucene.turkish
                         - lucene.ukrainian
                     externalDocs:
-                        description: Atlas Search Analyzers
+                        description: MongoDB Search Analyzers
                         url: https://dochub.mongodb.org/core/analyzers--fts
                     type: string
                 analyzers:
                     description: List of user-defined methods to convert database field text into searchable words.
                     externalDocs:
-                        description: Custom Atlas Search Analyzers
+                        description: Custom MongoDB Search Analyzers
                         url: https://dochub.mongodb.org/core/custom-fts
                     items:
                         $ref: '#/components/schemas/AtlasSearchAnalyzer'
@@ -37397,7 +37474,7 @@ components:
                         fieldName: 1
                     type: object
                 storedSource:
-                    description: Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.
+                    description: Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.
                     example:
                         include | exclude:
                             - field1
@@ -37450,6 +37527,8 @@ components:
                             type: object
                         type: array
                   type: object
+            required:
+                - effectiveNumPartitions
             title: Text Search Index Response
             type: object
         TextSearchIndexStatusDetail:
@@ -38840,7 +38919,7 @@ components:
                     format: int32
                     type: integer
                 storedSource:
-                    description: Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.
+                    description: Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.
                     example:
                         include | exclude:
                             - field1
@@ -38865,6 +38944,8 @@ components:
                             $ref: '#/components/schemas/VectorSearchHostStatusDetail'
                         type: array
                   type: object
+            required:
+                - effectiveNumPartitions
             title: Vector Search Index Response
             type: object
         VectorSearchIndexStatusDetail:
@@ -39334,7 +39415,7 @@ components:
                 **NOTE**: Don't use the `daitchMokotoffSoundex` token filter in:
 
                 -Synonym or autocomplete mapping definitions
-                - Operators where **fuzzy** is enabled. Atlas Search supports the **fuzzy** option only for the **autocomplete**, **term**, and **text** operators.
+                - Operators where **fuzzy** is enabled. MongoDB Search supports the **fuzzy** option only for the **autocomplete**, **term**, and **text** operators.
             externalDocs:
                 description: Daitch-Mokotoff Soundex phonetic algorithm
                 url: https://en.wikipedia.org/wiki/Daitch%E2%80%93Mokotoff_Soundex
@@ -39627,10 +39708,10 @@ components:
             description: Tokenizer that splits input from the left side, or "edge", of a text input into n-grams of given sizes. You can't use the edgeGram tokenizer in synonym or autocomplete mapping definitions.
             properties:
                 maxGram:
-                    description: Characters to include in the longest token that Atlas Search creates.
+                    description: Characters to include in the longest token that MongoDB Search creates.
                     type: integer
                 minGram:
-                    description: Characters to include in the shortest token that Atlas Search creates.
+                    description: Characters to include in the shortest token that MongoDB Search creates.
                     type: integer
                 type:
                     description: Human-readable label that identifies this tokenizer type.
@@ -39659,10 +39740,10 @@ components:
             description: Tokenizer that splits input into text chunks, or "n-grams", of into given sizes. You can't use the nGram tokenizer in synonym or autocomplete mapping definitions.
             properties:
                 maxGram:
-                    description: Characters to include in the longest token that Atlas Search creates.
+                    description: Characters to include in the longest token that MongoDB Search creates.
                     type: integer
                 minGram:
-                    description: Characters to include in the shortest token that Atlas Search creates.
+                    description: Characters to include in the shortest token that MongoDB Search creates.
                     type: integer
                 type:
                     description: Human-readable label that identifies this tokenizer type.
@@ -39809,7 +39890,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: c2e362b7c7b3947712e37f1b5029955db061ef4d
+    x-xgen-sha: c07ade9f0579d20a3314a29e74e918e03d4bd4f0
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -44812,6 +44893,7 @@ paths:
                                         links:
                                             - href: https://cloud.mongodb.com/api/atlas
                                               rel: self
+                                        requirePrivateNetworking: true
                                         roleId: 668c5f0ed436263134491592
                                         serviceUrl: https://examplestorageaccount.blob.core.windows.net/examplecontainer
                                         tenantId: 4297fc77-1592-4de8-a6d5-a8c32401df87
@@ -45030,6 +45112,7 @@ paths:
                                         links:
                                             - href: https://cloud.mongodb.com/api/atlas
                                               rel: self
+                                        requirePrivateNetworking: true
                                         roleId: 668c5f0ed436263134491592
                                         serviceUrl: https://examplestorageaccount.blob.core.windows.net/examplecontainer
                                         tenantId: 4297fc77-1592-4de8-a6d5-a8c32401df87
@@ -45114,7 +45197,7 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Cloud-Backups/operation/getGroupBackupExportBucket
             x-xgen-operation-id-override: getExportBucket
         patch:
-            description: Updates the private networking settings for one snapshot export bucket in the specified project.
+            description: 'Updates the private networking settings for one snapshot export bucket in the specified project. The AZURE value is in limited early access: the capability is enabled per project via a feature flag and is not generally available. Contact MongoDB to become an early adopter.'
             operationId: updateGroupBackupExportBucket
             parameters:
                 - $ref: '#/components/parameters/envelope'
@@ -45140,8 +45223,34 @@ paths:
                 "200":
                     content:
                         application/vnd.atlas.2024-05-30+json:
+                            examples:
+                                AWS:
+                                    description: AWS
+                                    value:
+                                        _id: 32b6e34b3d91647abb20e7b8
+                                        bucketName: export-bucket
+                                        cloudProvider: AWS
+                                        iamRoleId: 668c5f0ed436263134491592
+                                        links:
+                                            - href: https://cloud.mongodb.com/api/atlas
+                                              rel: self
+                                        region: us-east-1
+                                        requirePrivateNetworking: true
+                                Azure:
+                                    description: Azure
+                                    value:
+                                        _id: 32b6e34b3d91647abb20e7b8
+                                        bucketName: examplecontainer
+                                        cloudProvider: AZURE
+                                        links:
+                                            - href: https://cloud.mongodb.com/api/atlas
+                                              rel: self
+                                        requirePrivateNetworking: true
+                                        roleId: 668c5f0ed436263134491592
+                                        serviceUrl: https://examplestorageaccount.blob.core.windows.net/examplecontainer
+                                        tenantId: 4297fc77-1592-4de8-a6d5-a8c32401df87
                             schema:
-                                $ref: '#/components/schemas/DiskBackupSnapshotAWSExportBucketResponse'
+                                $ref: '#/components/schemas/DiskBackupSnapshotExportBucketResponse'
                             x-xgen-version: "2024-05-30"
                     description: OK
                     headers:
@@ -49328,16 +49437,16 @@ paths:
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/fts/indexes:
         post:
             deprecated: true
-            description: Creates one Atlas Search index on the specified collection. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use Atlas Search.
+            description: Creates one MongoDB Search index on the specified collection. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use MongoDB Search.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: createGroupClusterFtsIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection on which to create an Atlas Search index.
+                - description: Name of the cluster that contains the collection on which to create a MongoDB Search index.
                   in: path
                   name: clusterName
                   required: true
@@ -49349,7 +49458,7 @@ paths:
                     application/vnd.atlas.2023-01-01+json:
                         schema:
                             $ref: '#/components/schemas/ClusterSearchIndex'
-                description: Creates one Atlas Search index on the specified collection.
+                description: Creates one MongoDB Search index on the specified collection.
                 required: true
             responses:
                 "200":
@@ -49378,7 +49487,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Create One Atlas Search Index
+            summary: Create One MongoDB Search Index
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -49437,29 +49546,29 @@ paths:
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/fts/indexes/{databaseName}/{collectionName}:
         get:
             deprecated: true
-            description: Returns all Atlas Search indexes on the specified collection. Atlas Search indexes contain the indexed fields and the analyzers used to create the indexes.
+            description: Returns all MongoDB Search indexes on the specified collection. MongoDB Search indexes contain the indexed fields and the analyzers used to create the indexes.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: listGroupClusterFtsIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection with one or more Atlas Search indexes.
+                - description: Name of the cluster that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: clusterName
                   required: true
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Name of the collection that contains one or more Atlas Search indexes.
+                - description: Name of the collection that contains one or more MongoDB Search indexes.
                   in: path
                   name: collectionName
                   required: true
                   schema:
                     type: string
-                - description: Human-readable label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                - description: Human-readable label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: databaseName
                   required: true
@@ -49470,7 +49579,7 @@ paths:
                     content:
                         application/vnd.atlas.2023-01-01+json:
                             schema:
-                                description: List of Atlas Search indexes that MongoDB Cloud returns for this request.
+                                description: List of MongoDB Search indexes that MongoDB Cloud returns for this request.
                                 items:
                                     $ref: '#/components/schemas/ClusterSearchIndex'
                                 type: array
@@ -49491,7 +49600,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return All Atlas Search Indexes for One Collection
+            summary: Return All MongoDB Search Indexes for One Collection
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -49552,9 +49661,9 @@ paths:
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/fts/indexes/{indexId}:
         delete:
             deprecated: true
-            description: Removes one Atlas Search index that you identified with its unique ID.
+            description: Removes one MongoDB Search index that you identified with its unique ID.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: deleteGroupClusterFtsIndex
             parameters:
@@ -49568,7 +49677,7 @@ paths:
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Unique 24-hexadecimal digit string that identifies the Atlas Search index. Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.
+                - description: Unique 24-hexadecimal digit string that identifies the MongoDB Search index. Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.
                   in: path
                   name: indexId
                   required: true
@@ -49598,7 +49707,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Remove One Atlas Search Index
+            summary: Remove One MongoDB Search Index
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -49652,16 +49761,16 @@ paths:
             x-xgen-operation-id-override: deleteClusterFtsIndex
         get:
             deprecated: true
-            description: Returns one Atlas Search index in the specified project. You identify this index using its unique ID. Atlas Search index contains the indexed fields and the analyzers used to create the index.
+            description: Returns one MongoDB Search index in the specified project. You identify this index using its unique ID. MongoDB Search index contains the indexed fields and the analyzers used to create the index.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: getGroupClusterFtsIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection with one or more Atlas Search indexes.
+                - description: Name of the cluster that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: clusterName
                   required: true
@@ -49698,7 +49807,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return One Atlas Search Index
+            summary: Return One MongoDB Search Index
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -49755,23 +49864,23 @@ paths:
             x-xgen-operation-id-override: getClusterFtsIndex
         patch:
             deprecated: true
-            description: Updates one Atlas Search index that you identified with its unique ID. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index.
+            description: Updates one MongoDB Search index that you identified with its unique ID. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: updateGroupClusterFtsIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection whose Atlas Search index to update.
+                - description: Name of the cluster that contains the collection whose MongoDB Search index to update.
                   in: path
                   name: clusterName
                   required: true
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Unique 24-hexadecimal digit string that identifies the Atlas Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.
+                - description: Unique 24-hexadecimal digit string that identifies the MongoDB Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.
                   in: path
                   name: indexId
                   required: true
@@ -49783,7 +49892,7 @@ paths:
                     application/vnd.atlas.2023-01-01+json:
                         schema:
                             $ref: '#/components/schemas/ClusterSearchIndex'
-                description: Details to update on the Atlas Search index.
+                description: Details to update on the MongoDB Search index.
                 required: true
             responses:
                 "200":
@@ -49812,7 +49921,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Update One Atlas Search Index
+            summary: Update One MongoDB Search Index
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -51617,6 +51726,8 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
+                "503":
+                    $ref: '#/components/responses/serviceUnavailable'
             summary: Return All Suggested Indexes to Drop
             tags:
                 - Performance Advisor
@@ -52508,6 +52619,7 @@ paths:
             x-xgen-operation-id-override: getClusterRestoreJob
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/deployment:
         delete:
+            deprecated: true
             description: Deletes the Search Nodes for the specified cluster.
             operationId: deleteGroupClusterSearchDeployment
             parameters:
@@ -52595,6 +52707,7 @@ paths:
                       -X DELETE "https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/deployment"
             x-rolesRequirements:
                 - Project Cluster Manager
+            x-sunset: "2027-12-09"
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Atlas-Search/operation/deleteGroupClusterSearchDeployment
             x-xgen-operation-id-override: deleteClusterSearchDeployment
         get:
@@ -52695,6 +52808,7 @@ paths:
                 verb: get
             x-xgen-operation-id-override: getClusterSearchDeployment
         patch:
+            deprecated: true
             description: 'Updates the Search Nodes for the specified cluster. Deprecated versions: v2-{2023-01-01}'
             operationId: updateGroupClusterSearchDeployment
             parameters:
@@ -52795,9 +52909,11 @@ paths:
                       -d '{ <Payload> }'
             x-rolesRequirements:
                 - Project Cluster Manager
+            x-sunset: "2027-12-09"
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Atlas-Search/operation/updateGroupClusterSearchDeployment
             x-xgen-operation-id-override: updateClusterSearchDeployment
         post:
+            deprecated: true
             description: Creates Search Nodes for the specified cluster.
             operationId: createGroupClusterSearchDeployment
             parameters:
@@ -52898,20 +53014,21 @@ paths:
                       -d '{ <Payload> }'
             x-rolesRequirements:
                 - Project Owner
+            x-sunset: "2027-12-09"
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Atlas-Search/operation/createGroupClusterSearchDeployment
             x-xgen-operation-id-override: createClusterSearchDeployment
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes:
         get:
-            description: Returns all Atlas Search indexes on the specified cluster. Atlas Search indexes contain the indexed fields and the analyzers used to create the indexes.
+            description: Returns all MongoDB Search indexes on the specified cluster. MongoDB Search indexes contain the indexed fields and the analyzers used to create the indexes.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: listGroupClusterSearchIndexes
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection with one or more Atlas Search indexes.
+                - description: Name of the cluster that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: clusterName
                   required: true
@@ -52923,7 +53040,7 @@ paths:
                     content:
                         application/vnd.atlas.2024-05-30+json:
                             schema:
-                                description: List of Atlas Search indexes that MongoDB Cloud returns for this request.
+                                description: List of MongoDB Search indexes that MongoDB Cloud returns for this request.
                                 items:
                                     $ref: '#/components/schemas/SearchIndexResponse'
                                 type: array
@@ -52948,7 +53065,7 @@ paths:
                     $ref: '#/components/responses/internalServerError'
                 "503":
                     $ref: '#/components/responses/serviceUnavailable'
-            summary: Return All Atlas Search Indexes for One Cluster
+            summary: Return All MongoDB Search Indexes for One Cluster
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53003,16 +53120,16 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Atlas-Search/operation/listGroupClusterSearchIndexes
             x-xgen-operation-id-override: listClusterSearchIndexes
         post:
-            description: Creates one Atlas Search index on the specified collection. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use Atlas Search.
+            description: Creates one MongoDB Search index on the specified collection. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use MongoDB Search.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: createGroupClusterSearchIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection on which to create an Atlas Search index.
+                - description: Name of the cluster that contains the collection on which to create a MongoDB Search index.
                   in: path
                   name: clusterName
                   required: true
@@ -53024,7 +53141,7 @@ paths:
                     application/vnd.atlas.2024-05-30+json:
                         schema:
                             $ref: '#/components/schemas/SearchIndexCreateRequest'
-                description: Creates one Atlas Search index on the specified collection.
+                description: Creates one MongoDB Search index on the specified collection.
                 required: true
             responses:
                 "201":
@@ -53053,7 +53170,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Create One Atlas Search Index
+            summary: Create One MongoDB Search Index
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53110,29 +53227,29 @@ paths:
             x-xgen-operation-id-override: createClusterSearchIndex
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes/{databaseName}/{collectionName}:
         get:
-            description: Returns all Atlas Search indexes on the specified collection. Atlas Search indexes contain the indexed fields and the analyzers used to create the indexes.
+            description: Returns all MongoDB Search indexes on the specified collection. MongoDB Search indexes contain the indexed fields and the analyzers used to create the indexes.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: listGroupClusterSearchIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection with one or more Atlas Search indexes.
+                - description: Name of the cluster that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: clusterName
                   required: true
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Name of the collection that contains one or more Atlas Search indexes.
+                - description: Name of the collection that contains one or more MongoDB Search indexes.
                   in: path
                   name: collectionName
                   required: true
                   schema:
                     type: string
-                - description: Label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                - description: Label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: databaseName
                   required: true
@@ -53143,7 +53260,7 @@ paths:
                     content:
                         application/vnd.atlas.2024-05-30+json:
                             schema:
-                                description: List of Atlas Search indexes that MongoDB Cloud returns for this request.
+                                description: List of MongoDB Search indexes that MongoDB Cloud returns for this request.
                                 items:
                                     $ref: '#/components/schemas/SearchIndexResponse'
                                 type: array
@@ -53168,7 +53285,7 @@ paths:
                     $ref: '#/components/responses/internalServerError'
                 "503":
                     $ref: '#/components/responses/serviceUnavailable'
-            summary: Return All Atlas Search Indexes for One Collection
+            summary: Return All MongoDB Search Indexes for One Collection
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53227,9 +53344,9 @@ paths:
             x-xgen-operation-id-override: listSearchIndex
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes/{databaseName}/{collectionName}/{indexName}:
         delete:
-            description: Removes one Atlas Search index that you identified with its database, collection, and name. This deletion is eventually consistent.
+            description: Removes one MongoDB Search index that you identified with its database, collection, and name. This deletion is eventually consistent.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: deleteGroupClusterSearchIndexByName
             parameters:
@@ -53243,19 +53360,19 @@ paths:
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Name of the collection that contains one or more Atlas Search indexes.
+                - description: Name of the collection that contains one or more MongoDB Search indexes.
                   in: path
                   name: collectionName
                   required: true
                   schema:
                     type: string
-                - description: Label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                - description: Label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: databaseName
                   required: true
                   schema:
                     type: string
-                - description: Name of the Atlas Search index to delete.
+                - description: Name of the MongoDB Search index to delete.
                   in: path
                   name: indexName
                   required: true
@@ -53284,7 +53401,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Remove One Atlas Search Index by Name
+            summary: Remove One MongoDB Search Index by Name
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53339,35 +53456,35 @@ paths:
                 verb: deleteByName
             x-xgen-operation-id-override: deleteIndexByName
         get:
-            description: Returns one Atlas Search index in the specified project. You identify this index using its database, collection and name. Atlas Search index contains the indexed fields and the analyzers used to create the index.
+            description: Returns one MongoDB Search index in the specified project. You identify this index using its database, collection and name. MongoDB Search index contains the indexed fields and the analyzers used to create the index.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: getGroupClusterSearchIndexByName
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection with one or more Atlas Search indexes.
+                - description: Name of the cluster that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: clusterName
                   required: true
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Name of the collection that contains one or more Atlas Search indexes.
+                - description: Name of the collection that contains one or more MongoDB Search indexes.
                   in: path
                   name: collectionName
                   required: true
                   schema:
                     type: string
-                - description: Label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                - description: Label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: databaseName
                   required: true
                   schema:
                     type: string
-                - description: Name of the Atlas Search index to return.
+                - description: Name of the MongoDB Search index to return.
                   in: path
                   name: indexName
                   required: true
@@ -53398,7 +53515,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return One Atlas Search Index by Name
+            summary: Return One MongoDB Search Index by Name
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53456,35 +53573,35 @@ paths:
                 verb: getByName
             x-xgen-operation-id-override: getIndexByName
         patch:
-            description: Updates one Atlas Search index that you identified with its database, collection name, and index name. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index.
+            description: Updates one MongoDB Search index that you identified with its database, collection name, and index name. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: updateGroupClusterSearchIndexByName
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection whose Atlas Search index you want to update.
+                - description: Name of the cluster that contains the collection whose MongoDB Search index you want to update.
                   in: path
                   name: clusterName
                   required: true
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Name of the collection that contains one or more Atlas Search indexes.
+                - description: Name of the collection that contains one or more MongoDB Search indexes.
                   in: path
                   name: collectionName
                   required: true
                   schema:
                     type: string
-                - description: Label that identifies the database that contains the collection with one or more Atlas Search indexes.
+                - description: Label that identifies the database that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: databaseName
                   required: true
                   schema:
                     type: string
-                - description: Name of the Atlas Search index to update.
+                - description: Name of the MongoDB Search index to update.
                   in: path
                   name: indexName
                   required: true
@@ -53495,7 +53612,7 @@ paths:
                     application/vnd.atlas.2024-05-30+json:
                         schema:
                             $ref: '#/components/schemas/SearchIndexUpdateRequest'
-                description: Details to update the Atlas Search index with.
+                description: Details to update the MongoDB Search index with.
                 required: true
             responses:
                 "200":
@@ -53524,7 +53641,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Update One Atlas Search Index by Name
+            summary: Update One MongoDB Search Index by Name
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53584,9 +53701,9 @@ paths:
             x-xgen-operation-id-override: updateIndexByName
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes/{indexId}:
         delete:
-            description: Removes one Atlas Search index that you identified with its unique ID. This deletion is eventually consistent.
+            description: Removes one MongoDB Search index that you identified with its unique ID. This deletion is eventually consistent.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: deleteGroupClusterSearchIndex
             parameters:
@@ -53600,7 +53717,7 @@ paths:
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Unique 24-hexadecimal digit string that identifies the Atlas Search index. Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.
+                - description: Unique 24-hexadecimal digit string that identifies the MongoDB Search index. Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.
                   in: path
                   name: indexId
                   required: true
@@ -53630,7 +53747,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Remove One Atlas Search Index by ID
+            summary: Remove One MongoDB Search Index by ID
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53682,16 +53799,16 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Atlas-Search/operation/deleteGroupClusterSearchIndex
             x-xgen-operation-id-override: deleteClusterSearchIndex
         get:
-            description: Returns one Atlas Search index in the specified project. You identify this index using its unique ID. Atlas Search index contains the indexed fields and the analyzers used to create the index.
+            description: Returns one MongoDB Search index in the specified project. You identify this index using its unique ID. MongoDB Search index contains the indexed fields and the analyzers used to create the index.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: getGroupClusterSearchIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection with one or more Atlas Search indexes.
+                - description: Name of the cluster that contains the collection with one or more MongoDB Search indexes.
                   in: path
                   name: clusterName
                   required: true
@@ -53732,7 +53849,7 @@ paths:
                     $ref: '#/components/responses/internalServerError'
                 "503":
                     $ref: '#/components/responses/serviceUnavailable'
-            summary: Return One Atlas Search Index by ID
+            summary: Return One MongoDB Search Index by ID
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -53787,23 +53904,23 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Atlas-Search/operation/getGroupClusterSearchIndex
             x-xgen-operation-id-override: getClusterSearchIndex
         patch:
-            description: Updates one Atlas Search index that you identified with its unique ID. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index.
+            description: Updates one MongoDB Search index that you identified with its unique ID. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index.
             externalDocs:
-                description: Atlas Search Indexes
+                description: MongoDB Search Indexes
                 url: https://dochub.mongodb.org/core/index-definitions-fts
             operationId: updateGroupClusterSearchIndex
             parameters:
                 - $ref: '#/components/parameters/envelope'
                 - $ref: '#/components/parameters/groupId'
                 - $ref: '#/components/parameters/pretty'
-                - description: Name of the cluster that contains the collection whose Atlas Search index you want to update.
+                - description: Name of the cluster that contains the collection whose MongoDB Search index you want to update.
                   in: path
                   name: clusterName
                   required: true
                   schema:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
-                - description: Unique 24-hexadecimal digit string that identifies the Atlas Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.
+                - description: Unique 24-hexadecimal digit string that identifies the MongoDB Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.
                   in: path
                   name: indexId
                   required: true
@@ -53815,7 +53932,7 @@ paths:
                     application/vnd.atlas.2024-05-30+json:
                         schema:
                             $ref: '#/components/schemas/SearchIndexUpdateRequest'
-                description: Details to update on the Atlas Search index.
+                description: Details to update on the MongoDB Search index.
                 required: true
             responses:
                 "200":
@@ -53844,7 +53961,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Update One Atlas Search Index by ID
+            summary: Update One MongoDB Search Index by ID
             tags:
                 - Atlas Search
             x-codeSamples:
@@ -57651,7 +57768,7 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Database-Users/operation/listGroupDatabaseUsers
             x-xgen-operation-id-override: listDatabaseUsers
         post:
-            description: Creates one database user in the specified project. This MongoDB Cloud supports a default limit of 100 and a maximum of 900 database users per project. If you require more than 900 database users on a project, contact Support.
+            description: Creates one database user in the specified project. This MongoDB Cloud supports a default limit of 500 and a maximum of 900 database users per project. If you require more than 900 database users on a project, contact Support.
             externalDocs:
                 description: Contact MongoDB Support
                 url: https://cloud.mongodb.com/support
@@ -59468,7 +59585,7 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Events/operation/getGroupEvent
     /api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics:
         get:
-            description: Returns all Atlas Search metric types available for one process in the specified project. You must have the Project Read Only or higher role to view the Atlas Search metric types.
+            description: Returns all MongoDB Search metric types available for one process in the specified project. You must have the Project Read Only or higher role to view the MongoDB Search metric types.
             operationId: listGroupHostFtsMetrics
             parameters:
                 - $ref: '#/components/parameters/processId'
@@ -59499,7 +59616,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return All Atlas Search Metric Types for One Process
+            summary: Return All MongoDB Search Metric Types for One Process
             tags:
                 - Monitoring and Logs
             x-codeSamples:
@@ -59552,7 +59669,7 @@ paths:
             x-xgen-operation-id-override: listHostFtsMetrics
     /api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics/indexes/{databaseName}/{collectionName}/{indexName}/measurements:
         get:
-            description: Returns the Atlas Search metrics data series within the provided time range for one namespace and index name on the specified process. You must have the Project Read Only or higher role to view the Atlas Search metric types.
+            description: Returns the MongoDB Search metrics data series within the provided time range for one namespace and index name on the specified process. You must have the Project Read Only or higher role to view the MongoDB Search metric types.
             operationId: getGroupHostFtsMetricIndexMeasurements
             parameters:
                 - $ref: '#/components/parameters/processId'
@@ -59613,7 +59730,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return Atlas Search Metrics for One Index in One Namespace
+            summary: Return MongoDB Search Metrics for One Index in One Namespace
             tags:
                 - Monitoring and Logs
             x-codeSamples:
@@ -59666,7 +59783,7 @@ paths:
             x-xgen-operation-id-override: getIndexMeasurements
     /api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics/indexes/{databaseName}/{collectionName}/measurements:
         get:
-            description: Returns the Atlas Search index metrics within the specified time range for one namespace in the specified process.
+            description: Returns the MongoDB Search index metrics within the specified time range for one namespace in the specified process.
             operationId: listGroupHostFtsMetricIndexMeasurements
             parameters:
                 - $ref: '#/components/parameters/processId'
@@ -59726,7 +59843,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return All Atlas Search Index Metrics for One Namespace
+            summary: Return All MongoDB Search Index Metrics for One Namespace
             tags:
                 - Monitoring and Logs
             x-codeSamples:
@@ -59782,7 +59899,7 @@ paths:
             x-xgen-operation-id-override: listIndexMeasurements
     /api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics/measurements:
         get:
-            description: Returns the Atlas Search hardware and status data series within the provided time range for one process in the specified project. You must have the Project Read Only or higher role to view the Atlas Search metric types.
+            description: Returns the MongoDB Search hardware and status data series within the provided time range for one process in the specified project. You must have the Project Read Only or higher role to view the MongoDB Search metric types.
             operationId: listGroupHostFtsMetricMeasurements
             parameters:
                 - $ref: '#/components/parameters/processId'
@@ -59841,7 +59958,7 @@ paths:
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
                     $ref: '#/components/responses/internalServerError'
-            summary: Return Atlas Search Hardware and Status Metrics
+            summary: Return MongoDB Search Hardware and Status Metrics
             tags:
                 - Monitoring and Logs
             x-codeSamples:
@@ -61156,7 +61273,7 @@ paths:
                     | `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |
                     | `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |
                     | `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |
-                    | `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 100 | 900 |
+                    | `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 500 | 900 |
                     | `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |
                     | `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |
                     | `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |
@@ -61274,7 +61391,7 @@ paths:
                     | `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |
                     | `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |
                     | `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |
-                    | `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 100 | 900 |
+                    | `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 500 | 900 |
                     | `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |
                     | `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |
                     | `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |
@@ -61394,7 +61511,7 @@ paths:
                     | `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |
                     | `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |
                     | `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |
-                    | `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 100 | 900 |
+                    | `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 500 | 900 |
                     | `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |
                     | `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |
                     | `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |
@@ -65065,7 +65182,7 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Data-Federation/operation/listGroupPrivateNetworkSettingEndpointIds
             x-xgen-operation-id-override: listPrivateEndpointIds
         post:
-            description: Adds one private endpoint for Federated Database Instances and Online Archives to the specified projects. If the endpoint ID already exists and the associated comment is unchanged, Atlas Data Federation makes no change to the endpoint ID list. If the endpoint ID already exists and the associated comment is changed, Atlas Data Federation updates the comment value only in the endpoint ID list. If the endpoint ID doesn't exist, Atlas Data Federation appends the new endpoint to the list of endpoints in the endpoint ID list. Each region has an associated service name for the various endpoints. For the latest list of supported regions and their service names, see the external documentation.
+            description: Adds one private endpoint for Federated Database Instances and Online Archives to the specified projects. If the endpoint ID already exists and the associated comment is unchanged, Atlas Data Federation makes no change to the endpoint ID list. If the endpoint ID already exists and the associated comment is changed, Atlas Data Federation updates the comment value only in the endpoint ID list. If the endpoint ID doesn't exist, Atlas Data Federation appends the new endpoint to the list of endpoints in the endpoint ID list. Atlas Data Federation supports AWS and Azure private endpoints. Each region has an associated AWS endpoint service or Azure private link service for the various endpoints. For the latest list of supported regions and their service names, see the external documentation.
             externalDocs:
                 description: Atlas Data Federation Regions and Service Names
                 url: https://www.mongodb.com/docs/atlas/data-federation/tutorial/config-private-endpoint/
@@ -65159,6 +65276,8 @@ paths:
                       -d '{ <Payload> }'
             x-rolesRequirements:
                 - Project Owner
+            x-xgen-changelog:
+                "2026-11-05": Azure private endpoints are supported in all projects.
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Data-Federation/operation/createGroupPrivateNetworkSettingEndpointId
             x-xgen-operation-id-override: createPrivateEndpointId
     /api/atlas/v2/groups/{groupId}/privateNetworkSettings/endpointIds/{endpointId}:
@@ -80210,7 +80329,7 @@ tags:
       name: Alert Configurations
     - description: Returns and acknowledges alerts that MongoDB Cloud triggers based on the alert conditions that you define. This collection remains under revision and may change.
       name: Alerts
-    - description: Returns, adds, edits, and removes Atlas Search indexes for the specified cluster. Also returns and updates user-defined analyzers for the specified cluster.
+    - description: Returns, adds, edits, and removes MongoDB Search indexes for the specified cluster. Also returns and updates user-defined analyzers for the specified cluster.
       name: Atlas Search
     - description: Returns and edits database auditing settings for MongoDB Cloud projects.
       name: Auditing
