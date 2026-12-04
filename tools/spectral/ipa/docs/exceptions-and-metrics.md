@@ -12,7 +12,7 @@ Rules built with `defineRule` get all of this automatically, see [define-rule-an
 
 ## Exceptions
 
-Exceptions are [custom OAS extensions](https://swagger.io/docs/specification/v3_0/openapi-extensions/), not Spectral overrides. They go on the component to exempt, with the rule name and a reason:
+Exceptions are [custom OpenAPI extensions](https://swagger.io/docs/specification/v3_0/openapi-extensions/), not Spectral overrides. They go on the component to exempt, with the rule name and a reason:
 
 ```yaml
 x-xgen-IPA-exception:
@@ -40,42 +40,6 @@ Decide at which component the exception can be defined. Adoption, violation and 
 
 Exceptions can sit at these levels: resource, path, operation (HTTP method), parameter, response, request body, schema, schema property, tag. Use `exceptionTarget` in `defineRule` when the object that carries the exception is not the rule's input.
 
-## `given` and `then` in the ruleset
-
-`given` and `then` in the rule's yaml decide what the function receives:
-
-**The rule evaluates an object as a whole.** `input` is the object and `path` is for example `['paths', '<pathKey>', 'get']`.
-
-```yaml
-xgen-IPA-xxx-rule-name:
-  description: 'Rule description'
-  message: '{{error}} https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-xxx-rule-name'
-  severity: error
-  given: '$.paths[*].get'
-  then:
-    function: 'IPAxxxRuleName'
-```
-
-**The rule evaluates the keys of an object.** Use `field: '@key'`, and `input` is the key string, for example `/api/atlas/v2/groups`, with `path` `['paths', '/api/atlas/v2/groups']`.
-
-```yaml
-  given: '$.paths'
-  then:
-    field: '@key'
-    function: 'IPAxxxRuleName'
-```
-
-**Parameterized rules.** `functionOptions` are passed to the function as the second argument.
-
-```yaml
-  then:
-    function: 'IPAxxxRuleName'
-    functionOptions:
-      option1: 'value1'
-```
-
-Copy `severity` and the `message` link format from the neighbouring rules in the same `IPA-XXX.yaml`.
-
 ## Older function style
 
 Rules not yet migrated to `defineRule` are plain Spectral functions that collect results with the helpers in [`collectionUtils.js`](../rulesets/functions/utils/collectionUtils.js). Do not write new rules this way; this section is for reading and migrating them.
@@ -89,6 +53,8 @@ A Spectral custom function is `export default (input, options, context)`:
 ```js
 import { evaluateAndCollectAdoptionStatus, handleInternalError } from './utils/collectionUtils.js';
 
+const UPPER_SNAKE_CASE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
+
 export default (input, _options, { path, rule }) => {
   const ruleName = rule.name;
   const errors = checkViolationsAndReturnErrors(input, path, ruleName);
@@ -98,7 +64,7 @@ export default (input, _options, { path, rule }) => {
 function checkViolationsAndReturnErrors(enums, path, ruleName) {
   try {
     return enums.flatMap((value, index) =>
-      isUpperSnakeCase(value) ? [] : [{ path: [...path, index], message: `${value} is not in UPPER_SNAKE_CASE` }]
+      UPPER_SNAKE_CASE.test(value) ? [] : [{ path: [...path, index], message: `${value} is not in UPPER_SNAKE_CASE` }]
     );
   } catch (e) {
     return handleInternalError(ruleName, path, e);

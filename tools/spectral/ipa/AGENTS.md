@@ -6,14 +6,12 @@ Spectral rules that validate the Atlas OpenAPI spec against the MongoDB IPA guid
 
 Run all of these from the **repository root**, not from `tools/spectral/ipa/` (Jest, Prettier and ESLint are configured at the root).
 
-| Task                                       | Command                                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------------ |
-| All tests                                  | `npm test`                                                               |
-| One test file                              | `npm test -- IPA113SingletonHasNoId`                                     |
-| Regenerate rule docs (README, CONDITIONS)  | `npm run gen-ipa-docs`                                                   |
-| Format                                     | `npm run format`                                                         |
-| Lint                                       | `npm run lint-js`                                                        |
-| Check a refactor changes no results        | `node tools/spectral/ipa/scripts/ipa-snapshot-compare.js --spec openapi/v2.json --base origin/main` |
+- All tests: `npm test`
+- One test file: `npm test -- IPA113SingletonHasNoId`
+- Regenerate rule docs (`rulesets/README.md`, `rulesets/CONDITIONS.md`): `npm run gen-ipa-docs`
+- Format: `npm run format`
+- Lint: `npm run lint-js`
+- Check that a refactor changes no results: `node tools/spectral/ipa/scripts/ipa-snapshot-compare.js --spec openapi/v2.json --base origin/main`
 
 ## Rules for changes here
 
