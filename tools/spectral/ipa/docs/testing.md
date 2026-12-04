@@ -38,7 +38,7 @@ testRule('xgen-IPA-113-reset-method-only-on-singleton-resources', [
 
 - The helper loads the ruleset file from the rule name: `xgen-IPA-113-...` loads `rulesets/IPA-113.yaml`, and runs only that rule.
 - `errors` must match in number, `code`, `message` (matched with Jest `toMatch`: a string is a substring match, a regular expression also works), `path` and `severity`. An empty array asserts no errors.
-- Cover at least: a valid case, an invalid case, and an exception (`x-xgen-IPA-exception`) case. A rule that allows an exception must also report an unnecessary one.
+- Cover at least: a valid case, an invalid case, and an exception (`x-xgen-IPA-exception`) case. A rule that allows exceptions also reports an exception on a component that adopts the rule as unnecessary, so test that too.
 - For rules that depend on real spec shapes, put a trimmed excerpt in `__tests__/__fixtures__/` and read it with `fs`, so CI does not depend on files outside the repository.
 
 ## Utility and condition tests
