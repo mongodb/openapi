@@ -42199,6 +42199,54 @@
         },
         "type": "object"
       },
+      "OneTimeScalingScheduleTimingRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ScalingScheduleTimingRequest"
+          },
+          {
+            "properties": {
+              "scheduledTime": {
+                "description": "Date and time when the scaling schedule fires. The value must be in the future and no more than six months from now. This parameter expresses its value in the ISO 8601 timestamp format in UTC, to the second, with a `Z` suffix.",
+                "example": "2027-01-15T08:00:00Z",
+                "format": "date-time",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\dZ$",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "description": "Timing for a scaling schedule that fires once.",
+        "required": [
+          "scheduledTime",
+          "type"
+        ],
+        "type": "object"
+      },
+      "OneTimeScalingScheduleTimingResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ScalingScheduleTimingResponse"
+          },
+          {
+            "properties": {
+              "scheduledTime": {
+                "description": "Date and time when the scaling schedule fires. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "description": "Timing for a scaling schedule that fires once.",
+        "required": [
+          "scheduledTime",
+          "type"
+        ],
+        "type": "object"
+      },
       "OnlineArchiveSchedule": {
         "description": "Regular frequency and duration when archiving process occurs.",
         "discriminator": {
@@ -48073,6 +48121,41 @@
         ],
         "type": "object"
       },
+      "PaginatedScalingScheduleView": {
+        "properties": {
+          "links": {
+            "description": "List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.",
+            "externalDocs": {
+              "description": "Web Linking Specification (RFC 5988)",
+              "url": "https://datatracker.ietf.org/doc/html/rfc5988"
+            },
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "results": {
+            "description": "List of returned documents that MongoDB Cloud provides when completing this request.",
+            "items": {
+              "$ref": "#/components/schemas/ScalingScheduleResponse"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "totalCount": {
+            "description": "Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact.",
+            "format": "int32",
+            "minimum": 0,
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
       "PaginatedServerlessInstanceDescriptionView": {
         "properties": {
           "links": {
@@ -52006,6 +52089,305 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "ScalingScheduleRequest": {
+        "description": "Scaling schedule to create for one cluster.",
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/ScalingScheduleTimingRequest"
+          },
+          "targets": {
+            "description": "List of configurations that the cluster scales to when the scaling schedule fires.",
+            "items": {
+              "$ref": "#/components/schemas/ScalingTargetRequest"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "schedule",
+          "targets"
+        ],
+        "type": "object"
+      },
+      "ScalingScheduleResponse": {
+        "description": "Scaling schedule for one cluster.",
+        "properties": {
+          "createdAt": {
+            "description": "Date and time when Atlas created the scaling schedule. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique 24-hexadecimal digit string that identifies the scaling schedule.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "nextScheduledTime": {
+            "description": "Date and time when the scaling schedule next fires. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ScalingScheduleTimingResponse"
+          },
+          "status": {
+            "description": "Current state of the scaling schedule. `ACTIVE` schedules fire at `nextScheduledTime`. `INVALID` schedules fail validation because of changes to the cluster. `EXPIRED` schedules are one-time schedules that already fired.",
+            "enum": [
+              "ACTIVE",
+              "INVALID",
+              "EXPIRED"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "statusReason": {
+            "$ref": "#/components/schemas/ScalingScheduleStatusReasonResponse"
+          },
+          "targets": {
+            "description": "List of configurations that the cluster scales to when the scaling schedule fires.",
+            "items": {
+              "$ref": "#/components/schemas/ScalingTargetResponse"
+            },
+            "maxItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "nextScheduledTime",
+          "schedule",
+          "status",
+          "targets"
+        ],
+        "type": "object"
+      },
+      "ScalingScheduleStatusReasonResponse": {
+        "description": "Reason that a scaling schedule is invalid.",
+        "properties": {
+          "detail": {
+            "description": "Human-readable explanation of the error code.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "errorCode": {
+            "description": "Validation error code that explains why the scaling schedule is invalid.",
+            "example": "TARGET_OUTSIDE_AUTO_SCALING_BOUNDS",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "readOnly": true,
+        "required": [
+          "detail",
+          "errorCode"
+        ],
+        "type": "object"
+      },
+      "ScalingScheduleTimingRequest": {
+        "description": "Timing that determines when a scaling schedule fires.",
+        "discriminator": {
+          "mapping": {
+            "ONE_TIME": "#/components/schemas/OneTimeScalingScheduleTimingRequest",
+            "WEEKLY": "#/components/schemas/WeeklyScalingScheduleTimingRequest"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OneTimeScalingScheduleTimingRequest"
+          },
+          {
+            "$ref": "#/components/schemas/WeeklyScalingScheduleTimingRequest"
+          }
+        ],
+        "properties": {
+          "type": {
+            "description": "Type of scaling schedule.",
+            "enum": [
+              "ONE_TIME",
+              "WEEKLY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "ScalingScheduleTimingResponse": {
+        "description": "Timing that determines when a scaling schedule fires.",
+        "discriminator": {
+          "mapping": {
+            "ONE_TIME": "#/components/schemas/OneTimeScalingScheduleTimingResponse",
+            "WEEKLY": "#/components/schemas/WeeklyScalingScheduleTimingResponse"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OneTimeScalingScheduleTimingResponse"
+          },
+          {
+            "$ref": "#/components/schemas/WeeklyScalingScheduleTimingResponse"
+          }
+        ],
+        "properties": {
+          "type": {
+            "description": "Type of scaling schedule.",
+            "enum": [
+              "ONE_TIME",
+              "WEEKLY"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "ScalingTargetHardwareSpecRequest": {
+        "description": "Hardware specification that a set of cluster nodes scales to.",
+        "properties": {
+          "cloudProviderOptions": {
+            "description": "List of cloud provider specific options to apply to the nodes after scaling.",
+            "items": {
+              "$ref": "#/components/schemas/ScalingTargetProviderOptionsRequest"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
+          "instanceSize": {
+            "description": "Instance size for the nodes after scaling.",
+            "example": "M40",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "instanceSize"
+        ],
+        "type": "object"
+      },
+      "ScalingTargetHardwareSpecResponse": {
+        "description": "Hardware specification that a set of cluster nodes scales to.",
+        "properties": {
+          "cloudProviderOptions": {
+            "description": "List of cloud provider specific options to apply to the nodes after scaling.",
+            "items": {
+              "$ref": "#/components/schemas/ScalingTargetProviderOptionsResponse"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
+          "instanceSize": {
+            "description": "Instance size for the nodes after scaling.",
+            "example": "M40",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instanceSize"
+        ],
+        "type": "object"
+      },
+      "ScalingTargetProviderOptionsRequest": {
+        "description": "Cloud provider specific options for a scaling target.",
+        "properties": {
+          "diskIOPS": {
+            "description": "Maximum input/output operations per second (IOPS) for storage attached to the nodes after scaling.",
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "ebsVolumeType": {
+            "description": "Type of storage to attach to the nodes after scaling. Applies only to AWS.",
+            "enum": [
+              "STANDARD",
+              "PROVISIONED",
+              "HIGH_PERFORMANCE"
+            ],
+            "type": "string"
+          },
+          "providerName": {
+            "description": "Cloud service provider that hosts dedicated cluster nodes.",
+            "enum": [
+              "AWS",
+              "GCP",
+              "AZURE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerName"
+        ],
+        "type": "object"
+      },
+      "ScalingTargetProviderOptionsResponse": {
+        "description": "Cloud provider specific options for a scaling target.",
+        "properties": {
+          "diskIOPS": {
+            "description": "Maximum input/output operations per second (IOPS) for storage attached to the nodes after scaling.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "ebsVolumeType": {
+            "description": "Type of storage to attach to the nodes after scaling. Applies only to AWS.",
+            "enum": [
+              "STANDARD",
+              "PROVISIONED",
+              "HIGH_PERFORMANCE"
+            ],
+            "type": "string"
+          },
+          "providerName": {
+            "description": "Cloud service provider that hosts dedicated cluster nodes.",
+            "enum": [
+              "AWS",
+              "GCP",
+              "AZURE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "providerName"
+        ],
+        "type": "object"
+      },
+      "ScalingTargetRequest": {
+        "description": "Configuration that the cluster scales to.",
+        "properties": {
+          "electableSpecs": {
+            "$ref": "#/components/schemas/ScalingTargetHardwareSpecRequest"
+          }
+        },
+        "required": [
+          "electableSpecs"
+        ],
+        "type": "object"
+      },
+      "ScalingTargetResponse": {
+        "description": "Configuration that the cluster scales to.",
+        "properties": {
+          "electableSpecs": {
+            "$ref": "#/components/schemas/ScalingTargetHardwareSpecResponse"
+          }
+        },
+        "required": [
+          "electableSpecs"
+        ],
         "type": "object"
       },
       "SchemaAdvisorItemRecommendation": {
@@ -62682,6 +63064,106 @@
         "title": "Webhook Notification",
         "type": "object"
       },
+      "WeeklyScalingScheduleTimingRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ScalingScheduleTimingRequest"
+          },
+          {
+            "properties": {
+              "daysOfWeek": {
+                "description": "Days of the week when the scaling schedule fires. Each day can appear only once.",
+                "items": {
+                  "enum": [
+                    "MONDAY",
+                    "TUESDAY",
+                    "WEDNESDAY",
+                    "THURSDAY",
+                    "FRIDAY",
+                    "SATURDAY",
+                    "SUNDAY"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 7,
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true,
+                "x-xgen-array-semantic": "set"
+              },
+              "localTime": {
+                "description": "Time of day, in 24-hour `HH:mm` format, when the scaling schedule fires. Atlas interprets this value in the time zone that `timeZoneId` specifies.",
+                "example": "20:00",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              "timeZoneId": {
+                "description": "IANA time zone identifier that Atlas uses to interpret `localTime`.",
+                "example": "America/New_York",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "description": "Timing for a scaling schedule that fires every week.",
+        "required": [
+          "daysOfWeek",
+          "localTime",
+          "timeZoneId",
+          "type"
+        ],
+        "type": "object"
+      },
+      "WeeklyScalingScheduleTimingResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ScalingScheduleTimingResponse"
+          },
+          {
+            "properties": {
+              "daysOfWeek": {
+                "description": "Days of the week when the scaling schedule fires.",
+                "items": {
+                  "enum": [
+                    "MONDAY",
+                    "TUESDAY",
+                    "WEDNESDAY",
+                    "THURSDAY",
+                    "FRIDAY",
+                    "SATURDAY",
+                    "SUNDAY"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 7,
+                "type": "array",
+                "uniqueItems": true,
+                "x-xgen-array-semantic": "set"
+              },
+              "localTime": {
+                "description": "Time of day, in 24-hour `HH:mm` format, when the scaling schedule fires. Atlas interprets this value in the time zone that `timeZoneId` specifies.",
+                "example": "09:30",
+                "type": "string"
+              },
+              "timeZoneId": {
+                "description": "IANA time zone identifier that Atlas uses to interpret `localTime`.",
+                "example": "America/New_York",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "description": "Timing for a scaling schedule that fires every week.",
+        "required": [
+          "daysOfWeek",
+          "localTime",
+          "timeZoneId",
+          "type"
+        ],
+        "type": "object"
+      },
       "WeeklyScheduleView": {
         "allOf": [
           {
@@ -63587,7 +64069,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "6864db389a3bc1a94241a48ea0b6a08a5c6e2818"
+    "x-xgen-sha": "cdd0007350fb40329f5dabe75de215aacdcc0699"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -80457,6 +80939,331 @@
         ],
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Legacy-Backup/operation/getGroupClusterRestoreJob",
         "x-xgen-operation-id-override": "getClusterRestoreJob"
+      }
+    },
+    "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/scalingSchedules": {
+      "get": {
+        "description": "Returns all scaling schedules for the specified cluster. To use this resource, the requesting Service Account or API Key must have the Project Read Only role.",
+        "operationId": "listGroupClusterScalingSchedules",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/includeCount"
+          },
+          {
+            "$ref": "#/components/parameters/itemsPerPage"
+          },
+          {
+            "$ref": "#/components/parameters/pageNum"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "description": "Human-readable label that identifies the cluster.",
+            "in": "path",
+            "name": "clusterName",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedScalingScheduleView"
+                },
+                "x-xgen-version": "2026-12-09"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return All Scaling Schedules for One Cluster",
+        "tags": [
+          "Clusters"
+        ],
+        "x-rolesRequirements": [
+          "Project Read Only"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/listGroupClusterScalingSchedules",
+        "x-xgen-operation-id-override": "listScalingSchedules"
+      },
+      "post": {
+        "description": "Creates one scaling schedule for the specified cluster. To use this resource, the requesting Service Account or API Key must have the Project Cluster Manager role.",
+        "operationId": "createGroupClusterScalingSchedule",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "description": "Human-readable label that identifies the cluster.",
+            "in": "path",
+            "name": "clusterName",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/vnd.atlas.2026-12-09+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScalingScheduleRequest"
+              },
+              "x-xgen-version": "2026-12-09"
+            }
+          },
+          "description": "Scaling schedule to create.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScalingScheduleResponse"
+                },
+                "x-xgen-version": "2026-12-09"
+              }
+            },
+            "description": "Created",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Create One Scaling Schedule for One Cluster",
+        "tags": [
+          "Clusters"
+        ],
+        "x-rolesRequirements": [
+          "Project Cluster Manager"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/createGroupClusterScalingSchedule",
+        "x-xgen-operation-id-override": "createScalingSchedule"
+      }
+    },
+    "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/scalingSchedules/{scheduleId}": {
+      "delete": {
+        "description": "Removes one scaling schedule from the specified cluster. To use this resource, the requesting Service Account or API Key must have the Project Cluster Manager role.",
+        "operationId": "deleteGroupClusterScalingSchedule",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "description": "Human-readable label that identifies the cluster.",
+            "in": "path",
+            "name": "clusterName",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique 24-hexadecimal digit string that identifies the scaling schedule.",
+            "in": "path",
+            "name": "scheduleId",
+            "required": true,
+            "schema": {
+              "pattern": "^([a-f0-9]{24})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "content": {
+              "application/vnd.atlas.2026-12-09+json": {
+                "x-xgen-version": "2026-12-09"
+              }
+            },
+            "description": "No Content",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Remove One Scaling Schedule from One Cluster",
+        "tags": [
+          "Clusters"
+        ],
+        "x-rolesRequirements": [
+          "Project Cluster Manager"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/deleteGroupClusterScalingSchedule",
+        "x-xgen-operation-id-override": "deleteScalingSchedule"
+      },
+      "get": {
+        "description": "Returns one scaling schedule for the specified cluster. To use this resource, the requesting Service Account or API Key must have the Project Read Only role.",
+        "operationId": "getGroupClusterScalingSchedule",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "description": "Human-readable label that identifies the cluster.",
+            "in": "path",
+            "name": "clusterName",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique 24-hexadecimal digit string that identifies the scaling schedule.",
+            "in": "path",
+            "name": "scheduleId",
+            "required": true,
+            "schema": {
+              "pattern": "^([a-f0-9]{24})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScalingScheduleResponse"
+                },
+                "x-xgen-version": "2026-12-09"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return One Scaling Schedule for One Cluster",
+        "tags": [
+          "Clusters"
+        ],
+        "x-rolesRequirements": [
+          "Project Read Only"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/getGroupClusterScalingSchedule",
+        "x-xgen-operation-id-override": "getScalingSchedule"
       }
     },
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/deployment": {
