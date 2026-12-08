@@ -2545,7 +2545,9 @@
           "ALERT_CONFIG_ENABLED_AUDIT",
           "ALERT_CONFIG_ADDED_AUDIT",
           "ALERT_CONFIG_DELETED_AUDIT",
-          "ALERT_CONFIG_CHANGED_AUDIT"
+          "ALERT_CONFIG_CHANGED_AUDIT",
+          "ALERT_CONFIG_SNOOZED_AUDIT",
+          "ALERT_CONFIG_UNSNOOZED_AUDIT"
         ],
         "example": "ALERT_CONFIG_ADDED_AUDIT",
         "title": "Alert Audit Types",
@@ -3352,7 +3354,7 @@
         "type": "string"
       },
       "ApiAtlasFTSAnalyzersViewManual": {
-        "description": "Settings that describe one Atlas Search custom analyzer.",
+        "description": "Settings that describe one MongoDB Search custom analyzer.",
         "properties": {
           "charFilters": {
             "description": "Filters that examine text one character at a time and perform filtering operations.",
@@ -3451,7 +3453,7 @@
             "type": "array"
           },
           "tokenizer": {
-            "description": "Tokenizer that you want to use to create tokens. Tokens determine how Atlas Search splits up text into discrete chunks for indexing.",
+            "description": "Tokenizer that you want to use to create tokens. Tokens determine how MongoDB Search splits up text into discrete chunks for indexing.",
             "discriminator": {
               "mapping": {
                 "edgeGram": "#/components/schemas/tokenizeredgeGram",
@@ -3516,14 +3518,14 @@
           "fields": {
             "additionalProperties": {
               "externalDocs": {
-                "description": "Atlas Search Field Mappings",
+                "description": "MongoDB Search Field Mappings",
                 "url": "https://dochub.mongodb.org/core/field-mapping-definition-fts#define-field-mappings"
               },
               "type": "object"
             },
-            "description": "One or more field specifications for the Atlas Search index. Required if `mappings.dynamic` is omitted or set to `false`.",
+            "description": "One or more field specifications for the MongoDB Search index. Required if `mappings.dynamic` is omitted or set to `false`.",
             "externalDocs": {
-              "description": "Atlas Search Index",
+              "description": "MongoDB Search Index",
               "url": "https://dochub.mongodb.org/core/index-definitions-fts"
             },
             "type": "object"
@@ -3777,19 +3779,16 @@
           "createdDate": {
             "description": "Date and time in UTC when the atlas resource policy was created.",
             "format": "date-time",
-            "readOnly": true,
             "type": "string"
           },
           "description": {
             "description": "Description of the atlas resource policy.",
-            "readOnly": true,
             "type": "string"
           },
           "id": {
             "description": "Unique 24-hexadecimal character string that identifies the atlas resource policy.",
             "example": "32b6e34b3d91647abb20e7b8",
             "pattern": "^([a-f0-9]{24})$",
-            "readOnly": true,
             "type": "string"
           },
           "lastUpdatedByUser": {
@@ -3798,19 +3797,16 @@
           "lastUpdatedDate": {
             "description": "Date and time in UTC when the atlas resource policy was last updated.",
             "format": "date-time",
-            "readOnly": true,
             "type": "string"
           },
           "name": {
             "description": "Human-readable label that describes the atlas resource policy.",
-            "readOnly": true,
             "type": "string"
           },
           "orgId": {
             "description": "Unique 24-hexadecimal character string that identifies the organization the atlas resource policy belongs to.",
             "example": "32b6e34b3d91647abb20e7b8",
             "pattern": "^([a-f0-9]{24})$",
-            "readOnly": true,
             "type": "string"
           },
           "policies": {
@@ -3818,13 +3814,11 @@
             "items": {
               "$ref": "#/components/schemas/ApiAtlasPolicyView"
             },
-            "readOnly": true,
             "type": "array"
           },
           "version": {
             "description": "A string that identifies the version of the atlas resource policy.",
             "example": "v1",
-            "readOnly": true,
             "type": "string"
           }
         },
@@ -4023,7 +4017,6 @@
             "type": "string"
           }
         },
-        "readOnly": true,
         "type": "object"
       },
       "ApiBSONTimestampView": {
@@ -4574,6 +4567,76 @@
         },
         "type": "object"
       },
+      "ApiSearchDeployment20261209ResponseView": {
+        "properties": {
+          "autoScaling": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApiSearchAutoScalingView"
+              }
+            ],
+            "description": "Autoscaling settings configured for this Search deployment.",
+            "readOnly": true
+          },
+          "effectiveSpecs": {
+            "description": "List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region.",
+            "items": {
+              "$ref": "#/components/schemas/ApiSearchDeploymentEffectiveSpecView"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "encryptionAtRestProvider": {
+            "description": "Cloud service provider that manages your customer keys to provide an additional layer of Encryption At Rest for the cluster.",
+            "enum": [
+              "NONE",
+              "AWS",
+              "AZURE",
+              "GCP"
+            ],
+            "externalDocs": {
+              "description": "Encryption at Rest using Customer Key Management",
+              "url": "https://www.mongodb.com/docs/atlas/security-kms-encryption/"
+            },
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "groupId": {
+            "description": "Unique 24-hexadecimal character string that identifies the project.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique 24-hexadecimal digit string that identifies the search deployment.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "specs": {
+            "description": "Resolved baseline settings for the Search Nodes in each cluster region. Autoscaling changes are reflected in `effectiveSpecs`.",
+            "items": {
+              "$ref": "#/components/schemas/ApiSearchDeploymentSpecView"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "stateName": {
+            "description": "Human-readable label that indicates the current operating condition of this search deployment.",
+            "enum": [
+              "IDLE",
+              "PAUSED",
+              "UPDATING"
+            ],
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ApiSearchDeploymentEffectiveSpecView": {
         "properties": {
           "cloudProvider": {
@@ -4654,14 +4717,6 @@
             "description": "Autoscaling settings configured for this Search deployment.",
             "readOnly": true
           },
-          "baselineSpecs": {
-            "description": "List of starting settings for the Search Nodes in each cluster region.",
-            "items": {
-              "$ref": "#/components/schemas/ApiSearchDeploymentEffectiveSpecView"
-            },
-            "readOnly": true,
-            "type": "array"
-          },
           "effectiveSpecs": {
             "description": "List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region.",
             "items": {
@@ -4701,8 +4756,7 @@
             "type": "string"
           },
           "specs": {
-            "deprecated": true,
-            "description": "Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead.",
+            "description": "Resolved baseline settings for the Search Nodes in each cluster region. Autoscaling changes are reflected in `effectiveSpecs`.",
             "items": {
               "$ref": "#/components/schemas/ApiSearchDeploymentSpecView"
             },
@@ -4832,14 +4886,6 @@
             "description": "Autoscaling settings configured for this Search deployment.",
             "readOnly": true
           },
-          "baselineSpecs": {
-            "description": "List of starting settings for the Search Nodes in each cluster region.",
-            "items": {
-              "$ref": "#/components/schemas/ApiSearchDeploymentEffectiveSpecView"
-            },
-            "readOnly": true,
-            "type": "array"
-          },
           "effectiveSpecs": {
             "description": "List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region.",
             "items": {
@@ -4879,8 +4925,7 @@
             "type": "string"
           },
           "specs": {
-            "deprecated": true,
-            "description": "Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead.",
+            "description": "Resolved baseline settings for the Search Nodes in each cluster region. Autoscaling changes are reflected in `effectiveSpecs`.",
             "items": {
               "$ref": "#/components/schemas/ApiSearchDeploymentSpecView"
             },
@@ -6285,6 +6330,92 @@
         ],
         "type": "string"
       },
+      "AtlasGroupBackupPolicyPreview": {
+        "properties": {
+          "groupId": {
+            "description": "Unique identifier of the project.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pitEnabled": {
+            "description": "Flag that indicates whether continuous cloud backup is enabled.",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "policies": {
+            "description": "Rules that make up the backup policy.",
+            "items": {
+              "$ref": "#/components/schemas/AdvancedDiskBackupSnapshotSchedulePolicy"
+            },
+            "maxItems": 1,
+            "readOnly": true,
+            "type": "array"
+          },
+          "policySource": {
+            "description": "Source of the project backup policy.",
+            "enum": [
+              "INHERITING_ORG",
+              "OVERRIDE",
+              "UNLINKED"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "referenceTimeInMins": {
+            "description": "Reference time for scheduled snapshots, in minutes after midnight UTC.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "restoreWindowDays": {
+            "description": "Number of days that continuous cloud backups are retained.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "AtlasOrgBackupPolicyPreview": {
+        "properties": {
+          "orgId": {
+            "description": "Unique identifier of the organization.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pitEnabled": {
+            "description": "Flag that indicates whether continuous cloud backup is enabled.",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "policies": {
+            "description": "Rules that make up the backup policy.",
+            "items": {
+              "$ref": "#/components/schemas/AdvancedDiskBackupSnapshotSchedulePolicy"
+            },
+            "maxItems": 1,
+            "readOnly": true,
+            "type": "array"
+          },
+          "referenceTimeInMins": {
+            "description": "Reference time for scheduled snapshots, in minutes after midnight UTC.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
+          "restoreWindowDays": {
+            "description": "Number of days that continuous cloud backups are retained.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "AtlasOrganization": {
         "description": "Details that describe the organization.",
         "properties": {
@@ -6607,10 +6738,10 @@
           },
           "tokenizer": {
             "additionalProperties": {
-              "description": "Tokenizer that you want to use to create tokens. Tokens determine how Atlas Search splits up text into discrete chunks for indexing.",
+              "description": "Tokenizer that you want to use to create tokens. Tokens determine how MongoDB Search splits up text into discrete chunks for indexing.",
               "type": "object"
             },
-            "description": "Tokenizer that you want to use to create tokens. Tokens determine how Atlas Search splits up text into discrete chunks for indexing.",
+            "description": "Tokenizer that you want to use to create tokens. Tokens determine how MongoDB Search splits up text into discrete chunks for indexing.",
             "type": "object"
           }
         },
@@ -6618,7 +6749,7 @@
           "name",
           "tokenizer"
         ],
-        "title": "Atlas Search Analyzer",
+        "title": "MongoDB Search Analyzer",
         "type": "object"
       },
       "AtlasTenantClusterUpgradeRequest20240805": {
@@ -8363,6 +8494,18 @@
           },
           {
             "properties": {
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "prefixPath": {
                 "description": "Path prefix where the log files will be stored. Atlas will add further sub-directories based on the log type.",
                 "example": "logs/mongodb/",
@@ -9917,7 +10060,11 @@
           "PAYMENT_METHOD_FLAGGED",
           "PAYMENT_METHOD_UNFLAGGED",
           "MARKETPLACE_REFUND_ISSUED",
-          "PAYMENT_DUE_DATE_EXTENDED"
+          "PAYMENT_DUE_DATE_EXTENDED",
+          "CREDIT_LINE_ITEMS_DELETED",
+          "CREDIT_APPLIED_RETROACTIVELY",
+          "PAYMENT_CANCELLED",
+          "CREDIT_BACKFILLED"
         ],
         "example": "CHARGE_SUCCEEDED",
         "title": "Billing Event Types",
@@ -12131,6 +12278,17 @@
           },
           "propertyName": "providerName"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CloudProviderAccessAWSIAMRoleRequestUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/CloudProviderAccessAzureServicePrincipalRequestUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/CloudProviderAccessGCPServiceAccountRequestUpdate"
+          }
+        ],
         "properties": {
           "providerName": {
             "description": "Human-readable label that identifies the cloud provider of the role.",
@@ -12757,7 +12915,7 @@
             "type": "string"
           },
           "hardwareMetrics": {
-            "description": "List that contains all host compute, memory, and storage utilization dedicated to Atlas Search when MongoDB Atlas received this request.",
+            "description": "List that contains all host compute, memory, and storage utilization dedicated to MongoDB Search when MongoDB Atlas received this request.",
             "items": {
               "$ref": "#/components/schemas/FTSMetric"
             },
@@ -12765,7 +12923,7 @@
             "type": "array"
           },
           "indexMetrics": {
-            "description": "List that contains all performance and utilization measurements that Atlas Search index performed by the time MongoDB Atlas received this request.",
+            "description": "List that contains all performance and utilization measurements that MongoDB Search index performed by the time MongoDB Atlas received this request.",
             "items": {
               "$ref": "#/components/schemas/FTSMetric"
             },
@@ -12792,7 +12950,7 @@
             "type": "string"
           },
           "statusMetrics": {
-            "description": "List that contains all available Atlas Search status metrics when MongoDB Atlas received this request.",
+            "description": "List that contains all available MongoDB Search status metrics when MongoDB Atlas received this request.",
             "items": {
               "$ref": "#/components/schemas/FTSMetric"
             },
@@ -14407,15 +14565,15 @@
         },
         "properties": {
           "collectionName": {
-            "description": "Human-readable label that identifies the collection that contains one or more Atlas Search indexes.",
+            "description": "Human-readable label that identifies the collection that contains one or more MongoDB Search indexes.",
             "type": "string"
           },
           "database": {
-            "description": "Human-readable label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Human-readable label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "type": "string"
           },
           "indexID": {
-            "description": "Unique 24-hexadecimal digit string that identifies this Atlas Search index.",
+            "description": "Unique 24-hexadecimal digit string that identifies this MongoDB Search index.",
             "example": "32b6e34b3d91647abb20e7b8",
             "pattern": "^([a-f0-9]{24})$",
             "readOnly": true,
@@ -14445,7 +14603,7 @@
             "type": "string"
           },
           "storedSource": {
-            "description": "Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see documentation.",
+            "description": "Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see documentation.",
             "example": {
               "include | exclude": [
                 "field1",
@@ -15853,6 +16011,14 @@
           },
           "propertyName": "type"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DateCriteriaView"
+          },
+          {
+            "$ref": "#/components/schemas/CustomCriteriaView"
+          }
+        ],
         "properties": {
           "type": {
             "description": "Means by which MongoDB Cloud selects data to archive. Data can be chosen using the age of the data or a MongoDB query.\n`DATE` selects documents to archive based on a date.\n`CUSTOM` selects documents to archive based on a custom JSON query. MongoDB Cloud doesn't support `CUSTOM` when `\"collectionType\": \"TIMESERIES\"`.",
@@ -16499,6 +16665,11 @@
           },
           "propertyName": "name"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DefaultLimit"
+          }
+        ],
         "properties": {
           "currentUsage": {
             "description": "Amount that indicates the current usage of the limit.",
@@ -17920,6 +18091,17 @@
           },
           "propertyName": "cloudProvider"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AWSDataProcessRegionView"
+          },
+          {
+            "$ref": "#/components/schemas/AzureDataProcessRegionView"
+          },
+          {
+            "$ref": "#/components/schemas/GCPDataProcessRegionView"
+          }
+        ],
         "properties": {
           "cloudProvider": {
             "description": "Human-readable label that identifies the Cloud service provider where you store your archived data.",
@@ -18463,6 +18645,18 @@
                 "format": "password",
                 "type": "string"
               },
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "region": {
                 "description": "Datadog site/region for log ingestion. Valid values: US1, US3, US5, EU, AP1, AP2, US1_FED.",
                 "enum": [
@@ -18943,6 +19137,15 @@
               },
               {
                 "enum": [
+                  "SEARCH_COMPUTE_AUTO_SCALE_INITIATED",
+                  "SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL",
+                  "SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED"
+                ],
+                "title": "Search Auto Scaling Audit Types",
+                "type": "string"
+              },
+              {
+                "enum": [
                   "USERS_WITHOUT_MULTI_FACTOR_AUTH",
                   "ENCRYPTION_AT_REST_KMS_NETWORK_ACCESS_DENIED",
                   "ENCRYPTION_AT_REST_CONFIG_NO_LONGER_VALID",
@@ -18977,7 +19180,9 @@
                   "CLUSTER_UNBLOCK_WRITE",
                   "LOG_STREAMING_EXPORT_FAILED_NONRETRYABLE",
                   "LOG_STREAMING_EXPORT_FAILED_RETRIES_EXHAUSTED",
-                  "LOG_STREAMING_REPLAY_FAILED"
+                  "LOG_STREAMING_REPLAY_FAILED",
+                  "LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED",
+                  "LOG_STREAMING_EVENT_BACKFILL_FAILED"
                 ],
                 "title": "Atlas Audit Types",
                 "type": "string"
@@ -19300,6 +19505,15 @@
               },
               {
                 "enum": [
+                  "SEARCH_COMPUTE_AUTO_SCALE_INITIATED",
+                  "SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL",
+                  "SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED"
+                ],
+                "title": "Search Auto Scaling Audit Types",
+                "type": "string"
+              },
+              {
+                "enum": [
                   "USERS_WITHOUT_MULTI_FACTOR_AUTH",
                   "ENCRYPTION_AT_REST_KMS_NETWORK_ACCESS_DENIED",
                   "ENCRYPTION_AT_REST_CONFIG_NO_LONGER_VALID",
@@ -19334,7 +19548,9 @@
                   "CLUSTER_UNBLOCK_WRITE",
                   "LOG_STREAMING_EXPORT_FAILED_NONRETRYABLE",
                   "LOG_STREAMING_EXPORT_FAILED_RETRIES_EXHAUSTED",
-                  "LOG_STREAMING_REPLAY_FAILED"
+                  "LOG_STREAMING_REPLAY_FAILED",
+                  "LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED",
+                  "LOG_STREAMING_EVENT_BACKFILL_FAILED"
                 ],
                 "title": "Atlas Audit Types",
                 "type": "string"
@@ -19727,6 +19943,7 @@
                 "enum": [
                   "CPS_RESTORE_REQUESTED_AUDIT",
                   "CPS_RESTORE_AUTH_AUDIT",
+                  "CPS_RESTORE_ADMIN_FAILED_AUDIT",
                   "CPS_SNAPSHOT_SCHEDULE_UPDATED_AUDIT",
                   "CPS_SNAPSHOT_FASTER_RESTORES_START_AUDIT",
                   "CPS_SNAPSHOT_FASTER_RESTORES_SUCCESS_AUDIT",
@@ -19763,7 +19980,8 @@
               {
                 "enum": [
                   "BUCKET_CREATED_AUDIT",
-                  "BUCKET_DELETED_AUDIT"
+                  "BUCKET_DELETED_AUDIT",
+                  "BUCKET_PRIVATE_NETWORKING_TOGGLED_AUDIT"
                 ],
                 "title": "Export Bucket Audit Types",
                 "type": "string"
@@ -19801,7 +20019,9 @@
                   "PROJECT_OPERATIONS_CONTACT_MODIFIED",
                   "PROJECT_OPERATIONS_CONTACT_ALERTS_ENABLED",
                   "PROJECT_OPERATIONS_CONTACT_ALERTS_DISABLED",
-                  "GROUP_DEFAULT_ALERTS_SETTINGS_CHANGED"
+                  "GROUP_DEFAULT_ALERTS_SETTINGS_CHANGED",
+                  "PROJECT_ALERTS_SNOOZED",
+                  "PROJECT_ALERTS_UNSNOOZED"
                 ],
                 "title": "Group Audit Types",
                 "type": "string"
@@ -20153,6 +20373,16 @@
                   "SEARCH_AUTO_MIGRATION_FAILED"
                 ],
                 "title": "Search Auto Migration Event Types",
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "SEARCH_COMPUTE_AUTO_SCALE_INITIATED",
+                  "SEARCH_COMPUTE_AUTO_SCALE_COMPLETED",
+                  "SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL",
+                  "SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED"
+                ],
+                "title": "Search Auto Scaling Audit Types",
                 "type": "string"
               }
             ],
@@ -21533,6 +21763,14 @@
           },
           "propertyName": "type"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DiskBackupReplicaSet"
+          },
+          {
+            "$ref": "#/components/schemas/DiskBackupShardedClusterSnapshot"
+          }
+        ],
         "properties": {
           "createdAt": {
             "description": "Date and time when MongoDB Cloud took the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
@@ -21684,62 +21922,37 @@
         "type": "object"
       },
       "DiskBackupSnapshotAWSExportBucketResponse": {
-        "properties": {
-          "_id": {
-            "description": "Unique 24-hexadecimal character string that identifies the Export Bucket.",
-            "example": "32b6e34b3d91647abb20e7b8",
-            "pattern": "^([a-f0-9]{24})$",
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/DiskBackupSnapshotExportBucketResponse"
           },
-          "bucketName": {
-            "description": "The name of the AWS S3 Bucket, Azure Storage Container, or Google Cloud Storage Bucket that Snapshots are exported to.",
-            "example": "export-bucket",
-            "maxLength": 63,
-            "minLength": 3,
-            "type": "string"
-          },
-          "cloudProvider": {
-            "description": "Human-readable label that identifies the cloud provider.",
-            "enum": [
-              "AWS",
-              "AZURE",
-              "GCP"
-            ],
-            "type": "string"
-          },
-          "iamRoleId": {
-            "description": "Unique 24-hexadecimal character string that identifies the Unified AWS Access role ID that MongoDB Cloud uses to access the AWS S3 bucket.",
-            "example": "32b6e34b3d91647abb20e7b8",
-            "externalDocs": {
-              "description": "Unified AWS Access role ID",
-              "url": "https://www.mongodb.com/docs/atlas/security/set-up-unified-aws-access/"
+          {
+            "properties": {
+              "iamRoleId": {
+                "description": "Unique 24-hexadecimal character string that identifies the Unified AWS Access role ID that MongoDB Cloud uses to access the AWS S3 bucket.",
+                "example": "32b6e34b3d91647abb20e7b8",
+                "externalDocs": {
+                  "description": "Unified AWS Access role ID",
+                  "url": "https://www.mongodb.com/docs/atlas/security/set-up-unified-aws-access/"
+                },
+                "pattern": "^([a-f0-9]{24})$",
+                "type": "string"
+              },
+              "region": {
+                "description": "AWS region for the export bucket. This is set by Atlas and is never user-supplied.",
+                "example": "us-east-1",
+                "readOnly": true,
+                "type": "string"
+              },
+              "requirePrivateNetworking": {
+                "description": "Indicates whether to use private link. User supplied.",
+                "type": "boolean"
+              }
             },
-            "pattern": "^([a-f0-9]{24})$",
-            "type": "string"
-          },
-          "links": {
-            "description": "List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.",
-            "externalDocs": {
-              "description": "Web Linking Specification (RFC 5988)",
-              "url": "https://datatracker.ietf.org/doc/html/rfc5988"
-            },
-            "items": {
-              "$ref": "#/components/schemas/Link"
-            },
-            "readOnly": true,
-            "type": "array"
-          },
-          "region": {
-            "description": "AWS region for the export bucket. This is set by Atlas and is never user-supplied.",
-            "example": "us-east-1",
-            "readOnly": true,
-            "type": "string"
-          },
-          "requirePrivateNetworking": {
-            "description": "Indicates whether to use private link. User supplied.",
-            "type": "boolean"
+            "type": "object"
           }
-        },
+        ],
+        "description": "Disk backup snapshot Export Bucket.",
         "required": [
           "_id",
           "bucketName",
@@ -21761,6 +21974,10 @@
                 "maxLength": 63,
                 "minLength": 3,
                 "type": "string"
+              },
+              "requirePrivateNetworking": {
+                "description": "Indicates whether to do exports over PrivateLink as opposed to public IPs. Defaults to False.",
+                "type": "boolean"
               },
               "roleId": {
                 "description": "Unique 24-hexadecimal digit string that identifies the Azure Cloud Provider Access Role that MongoDB Cloud uses to access the Azure Blob Storage Container.",
@@ -21799,6 +22016,10 @@
           },
           {
             "properties": {
+              "requirePrivateNetworking": {
+                "description": "Indicates whether to use private link.",
+                "type": "boolean"
+              },
               "roleId": {
                 "description": "Unique 24-hexadecimal digit string that identifies the Azure Cloud Provider Access Role that MongoDB Cloud uses to access the Azure Blob Storage Container.",
                 "example": "32b6e34b3d91647abb20e7b8",
@@ -21879,6 +22100,17 @@
           },
           "propertyName": "cloudProvider"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DiskBackupSnapshotAWSExportBucketResponse"
+          },
+          {
+            "$ref": "#/components/schemas/DiskBackupSnapshotAzureExportBucketResponse"
+          },
+          {
+            "$ref": "#/components/schemas/DiskBackupSnapshotGCPExportBucketResponse"
+          }
+        ],
         "properties": {
           "_id": {
             "description": "Unique 24-hexadecimal character string that identifies the Export Bucket.",
@@ -22317,6 +22549,146 @@
             },
             "maxItems": 1,
             "type": "array"
+          },
+          "referenceHourOfDay": {
+            "description": "Hour of day in Coordinated Universal Time (UTC) that represents when MongoDB Cloud takes the Snapshot.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "referenceMinuteOfHour": {
+            "description": "Minute of the `referenceHourOfDay` that represents when MongoDB Cloud takes the Snapshot.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "restoreWindowDays": {
+            "description": "Number of previous days that you can restore back to with Continuous Cloud Backup accuracy. You must specify a positive, non-zero integer. This parameter applies to continuous Cloud Backups only.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "updateCopySnapshots": {
+            "description": "Flag that indicates whether to apply the retention changes for updated copy policy items to Snapshot copies that MongoDB Cloud took previously.",
+            "type": "boolean",
+            "writeOnly": true
+          },
+          "updateSnapshots": {
+            "description": "Flag that indicates whether to apply the retention changes in the updated backup policy to Snapshots that MongoDB Cloud took previously.",
+            "type": "boolean",
+            "writeOnly": true
+          },
+          "useOrgAndGroupNamesInExportPrefix": {
+            "description": "Flag that indicates whether to use organization and project names instead of organization and project UUIDs in the path to the metadata files that MongoDB Cloud uploads to your Export Bucket.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "policies"
+        ],
+        "type": "object"
+      },
+      "DiskBackupSnapshotSchedulePreview": {
+        "properties": {
+          "autoCopySettingsEnabled": {
+            "description": "Flag that indicates whether the copy settings are automatically managed by MongoDB Cloud and sync to the cluster topology.",
+            "type": "boolean"
+          },
+          "autoExportEnabled": {
+            "description": "Flag that indicates whether MongoDB Cloud automatically exports Cloud Backup Snapshots to the Export Bucket.",
+            "type": "boolean"
+          },
+          "clusterId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the cluster with the Snapshot you want to return.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "clusterName": {
+            "description": "Human-readable label that identifies the cluster with the Snapshot you want to return.",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "copyPolicyItemsEnabled": {
+            "description": "Flag that indicates whether copy settings use `copyPolicyItems` instead of `frequencies`. When true, requests must supply `copyPolicyItems` and responses return `copyPolicyItems` only. When false or omitted, requests must supply `frequencies` and responses return `frequencies` only.",
+            "type": "boolean"
+          },
+          "copySettings": {
+            "description": "List that contains a document for each copy setting item in the desired backup policy.",
+            "items": {
+              "$ref": "#/components/schemas/DiskBackupCopySetting20240805"
+            },
+            "type": "array"
+          },
+          "deleteCopiedBackups": {
+            "description": "List that contains a document for each deleted copy setting whose backup copies you want to delete.",
+            "items": {
+              "$ref": "#/components/schemas/DeleteCopiedBackups20240805"
+            },
+            "type": "array",
+            "writeOnly": true
+          },
+          "deleteCopySnapshots": {
+            "description": "Flag that indicates whether to delete Snapshot copies that MongoDB Cloud took previously when their associated `copyPolicyItems` are removed from a `copySetting`. This option requires `copyPolicyItemsEnabled` to be true.",
+            "type": "boolean",
+            "writeOnly": true
+          },
+          "deleteSnapshots": {
+            "description": "Flag that indicates whether to delete Snapshots that MongoDB Cloud took previously when deleting the associated backup policy.",
+            "type": "boolean",
+            "writeOnly": true
+          },
+          "export": {
+            "$ref": "#/components/schemas/AutoExportPolicyView"
+          },
+          "extraRetentionSettings": {
+            "description": "List that contains a document for each extra retention setting item in the desired backup policy.",
+            "items": {
+              "$ref": "#/components/schemas/ExtraRetentionSetting"
+            },
+            "type": "array"
+          },
+          "links": {
+            "description": "List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.",
+            "externalDocs": {
+              "description": "Web Linking Specification (RFC 5988)",
+              "url": "https://datatracker.ietf.org/doc/html/rfc5988"
+            },
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "nextSnapshot": {
+            "description": "Date and time when MongoDB Cloud takes the next Snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "pitEnabled": {
+            "description": "Flag that indicates whether continuous cloud backup is enabled.",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "policies": {
+            "description": "Rules set for this backup schedule.",
+            "items": {
+              "$ref": "#/components/schemas/AdvancedDiskBackupSnapshotSchedulePolicy"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
+          "policySource": {
+            "description": "Source of the cluster backup policy.",
+            "enum": [
+              "INHERITING_ORG",
+              "INHERITING_PROJECT",
+              "OVERRIDE",
+              "BCP",
+              "UNLINKED"
+            ],
+            "readOnly": true,
+            "type": "string"
           },
           "referenceHourOfDay": {
             "description": "Hour of day in Coordinated Universal Time (UTC) that represents when MongoDB Cloud takes the Snapshot.",
@@ -23726,6 +24098,17 @@
           },
           "propertyName": "cloudProvider"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AWSPrivateLinkConnection"
+          },
+          {
+            "$ref": "#/components/schemas/AzurePrivateLinkConnection"
+          },
+          {
+            "$ref": "#/components/schemas/GCPEndpointService"
+          }
+        ],
         "properties": {
           "cloudProvider": {
             "description": "Cloud service provider that serves the requested endpoint service.",
@@ -23972,6 +24355,68 @@
         },
         "type": "object"
       },
+      "EventBackfillRequest": {
+        "description": "Request to backfill historical events to an external log sink.",
+        "properties": {
+          "earliestCreatedDate": {
+            "description": "Earliest event created date to include in the backfill, in ISO 8601 UTC format. When omitted, the entire available history is backfilled.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "title": "Event Backfill Request",
+        "type": "object"
+      },
+      "EventBackfillResponse": {
+        "description": "State of a one-time backfill of historical events to an external log sink.",
+        "properties": {
+          "backfillCutoffDate": {
+            "description": "Date after which events are covered by the live stream rather than the backfill, in ISO 8601 UTC format.",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "earliestCreatedDate": {
+            "description": "Earliest event created date included in the backfill, in ISO 8601 UTC format. Null when the entire available history was backfilled.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "earliestFailedDate": {
+            "description": "Earliest failed event date, recorded when a backfill fails so a future retry can be bounded, in ISO 8601 UTC format.",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "failureReason": {
+            "description": "Reason the backfill failed: historical events could not be read, the external platform rejected events, or some events were never confirmed as delivered. Null unless the backfill failed.",
+            "enum": [
+              "READ_FAILED",
+              "EXPORT_FAILED",
+              "RECORDS_MISSING"
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Status of the backfill.",
+            "enum": [
+              "IN_PROGRESS",
+              "SUCCEEDED",
+              "FAILED"
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "title": "Event Backfill Response",
+        "type": "object"
+      },
       "EventSeverity": {
         "description": "Severity of the event.",
         "enum": [
@@ -24020,7 +24465,9 @@
               "ALERT_CONFIG_ENABLED_AUDIT",
               "ALERT_CONFIG_ADDED_AUDIT",
               "ALERT_CONFIG_DELETED_AUDIT",
-              "ALERT_CONFIG_CHANGED_AUDIT"
+              "ALERT_CONFIG_CHANGED_AUDIT",
+              "ALERT_CONFIG_SNOOZED_AUDIT",
+              "ALERT_CONFIG_UNSNOOZED_AUDIT"
             ],
             "title": "Alert Audit Types",
             "type": "string"
@@ -24224,6 +24671,7 @@
             "enum": [
               "CPS_RESTORE_REQUESTED_AUDIT",
               "CPS_RESTORE_AUTH_AUDIT",
+              "CPS_RESTORE_ADMIN_FAILED_AUDIT",
               "CPS_SNAPSHOT_SCHEDULE_UPDATED_AUDIT",
               "CPS_SNAPSHOT_FASTER_RESTORES_START_AUDIT",
               "CPS_SNAPSHOT_FASTER_RESTORES_SUCCESS_AUDIT",
@@ -24260,7 +24708,8 @@
           {
             "enum": [
               "BUCKET_CREATED_AUDIT",
-              "BUCKET_DELETED_AUDIT"
+              "BUCKET_DELETED_AUDIT",
+              "BUCKET_PRIVATE_NETWORKING_TOGGLED_AUDIT"
             ],
             "title": "Export Bucket Audit Types",
             "type": "string"
@@ -24318,7 +24767,9 @@
               "PROJECT_OPERATIONS_CONTACT_MODIFIED",
               "PROJECT_OPERATIONS_CONTACT_ALERTS_ENABLED",
               "PROJECT_OPERATIONS_CONTACT_ALERTS_DISABLED",
-              "GROUP_DEFAULT_ALERTS_SETTINGS_CHANGED"
+              "GROUP_DEFAULT_ALERTS_SETTINGS_CHANGED",
+              "PROJECT_ALERTS_SNOOZED",
+              "PROJECT_ALERTS_UNSNOOZED"
             ],
             "title": "Group Audit Types",
             "type": "string"
@@ -24664,6 +25115,9 @@
               "LOG_STREAMING_REPLAY_STARTED",
               "LOG_STREAMING_REPLAY_COMPLETE",
               "LOG_STREAMING_REPLAY_FAILED",
+              "LOG_STREAMING_EVENT_BACKFILL_STARTED",
+              "LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED",
+              "LOG_STREAMING_EVENT_BACKFILL_FAILED",
               "OTEL_METRIC_INTEGRATION_ENABLED",
               "OTEL_METRIC_INTEGRATION_CONFIGURATION_UPDATED",
               "OTEL_METRIC_INTEGRATION_DISABLED",
@@ -24696,7 +25150,9 @@
               "SEARCH_HOST_DISABLE_FTS",
               "SEARCH_HOST_PAUSE_INITIAL_SYNC_ON_INDEX_IDS",
               "SEARCH_AUTOSCALING_ADMIN_OVERRIDES_UPDATED",
+              "SEARCH_AUTOSCALING_EVALUATION_UPDATED",
               "SEARCH_CLUSTER_MONGOT_VERSION_OVERRIDE_UPDATED",
+              "HOST_SEARCH_CONFIG_OVERRIDES_UPDATED",
               "CLUSTER_BLOCK_WRITE",
               "CLUSTER_UNBLOCK_WRITE",
               "KMIP_KEY_ROTATION_SCHEDULED",
@@ -24745,7 +25201,9 @@
               "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_STARTED",
               "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START",
               "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_END_REQUESTED",
-              "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_ENDED"
+              "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_ENDED",
+              "MONGOS_TOPOLOGY_STAGED",
+              "STAGED_MONGOS_TOPOLOGY_REMOVED"
             ],
             "title": "Atlas Audit Types",
             "type": "string"
@@ -25172,6 +25630,16 @@
             ],
             "title": "Search Auto Migration Event Types",
             "type": "string"
+          },
+          {
+            "enum": [
+              "SEARCH_COMPUTE_AUTO_SCALE_INITIATED",
+              "SEARCH_COMPUTE_AUTO_SCALE_COMPLETED",
+              "SEARCH_COMPUTE_AUTO_SCALE_MAX_TIER_FAIL",
+              "SEARCH_COMPUTE_AUTO_SCALE_HEAP_BLOCKED"
+            ],
+            "title": "Search Auto Scaling Audit Types",
+            "type": "string"
           }
         ],
         "type": "object"
@@ -25192,7 +25660,9 @@
               "ALERT_CONFIG_ENABLED_AUDIT",
               "ALERT_CONFIG_ADDED_AUDIT",
               "ALERT_CONFIG_DELETED_AUDIT",
-              "ALERT_CONFIG_CHANGED_AUDIT"
+              "ALERT_CONFIG_CHANGED_AUDIT",
+              "ALERT_CONFIG_SNOOZED_AUDIT",
+              "ALERT_CONFIG_UNSNOOZED_AUDIT"
             ],
             "title": "Alert Audit Types",
             "type": "string"
@@ -25313,7 +25783,11 @@
               "PAYMENT_METHOD_FLAGGED",
               "PAYMENT_METHOD_UNFLAGGED",
               "MARKETPLACE_REFUND_ISSUED",
-              "PAYMENT_DUE_DATE_EXTENDED"
+              "PAYMENT_DUE_DATE_EXTENDED",
+              "CREDIT_LINE_ITEMS_DELETED",
+              "CREDIT_APPLIED_RETROACTIVELY",
+              "PAYMENT_CANCELLED",
+              "CREDIT_BACKFILLED"
             ],
             "title": "Billing Event Types",
             "type": "string"
@@ -25397,7 +25871,10 @@
               "ATLAS_MAINTENANCE_FLEET_ACTIVE_WAVE_AUTO_CLOSED",
               "MAINTENANCE_WAVE_ASSIGNMENT_ADDED",
               "MAINTENANCE_WAVE_ASSIGNMENT_MODIFIED",
-              "MAINTENANCE_WAVE_ASSIGNMENT_REMOVED"
+              "MAINTENANCE_WAVE_ASSIGNMENT_REMOVED",
+              "LOG_STREAMING_EVENT_BACKFILL_STARTED",
+              "LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED",
+              "LOG_STREAMING_EVENT_BACKFILL_FAILED"
             ],
             "title": "Atlas Audit Types",
             "type": "string"
@@ -25936,10 +26413,10 @@
         "type": "object"
       },
       "FTSMetric": {
-        "description": "Measurement of one Atlas Search status when MongoDB Atlas received this request.",
+        "description": "Measurement of one MongoDB Search status when MongoDB Atlas received this request.",
         "properties": {
           "metricName": {
-            "description": "Human-readable label that identifies this Atlas Search hardware, status, or index measurement.",
+            "description": "Human-readable label that identifies this MongoDB Search hardware, status, or index measurement.",
             "enum": [
               "INDEX_SIZE_ON_DISK",
               "NUMBER_OF_DELETES",
@@ -25968,7 +26445,7 @@
             "type": "string"
           },
           "units": {
-            "description": "Unit of measurement that applies to this Atlas Search metric.",
+            "description": "Unit of measurement that applies to this MongoDB Search metric.",
             "enum": [
               "BYTES",
               "BYTES_PER_SECOND",
@@ -26918,7 +27395,7 @@
       },
       "Fields": {
         "externalDocs": {
-          "description": "Atlas Search Field Mappings",
+          "description": "MongoDB Search Field Mappings",
           "url": "https://dochub.mongodb.org/core/field-mapping-definition-fts#define-field-mappings"
         },
         "type": "object"
@@ -29466,6 +29943,18 @@
                 "description": "Name of the bucket to store log files.",
                 "example": "my-gcs-log-bucket",
                 "type": "string"
+              },
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
               },
               "prefixPath": {
                 "description": "Path prefix where the log files will be stored. Atlas will add further sub-directories based on the log type.",
@@ -32016,6 +32505,20 @@
           },
           "propertyName": "metricName"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RawMetricAlertView"
+          },
+          {
+            "$ref": "#/components/schemas/TimeMetricAlertView"
+          },
+          {
+            "$ref": "#/components/schemas/DataMetricAlertView"
+          },
+          {
+            "$ref": "#/components/schemas/NumberMetricAlertView"
+          }
+        ],
         "properties": {
           "acknowledgedUntil": {
             "description": "Date and time until which this alert has been acknowledged. This parameter expresses its value in the ISO 8601 timestamp format in UTC. The resource returns this parameter if a MongoDB User previously acknowledged this alert.\n\n- To acknowledge this alert forever, set the parameter value to 100 years in the future.\n\n- To unacknowledge a previously acknowledged alert, do not set this parameter value.",
@@ -35414,14 +35917,12 @@
             "description": "Unique 24-hexadecimal digit string that identifies the migration job.",
             "example": "32b6e34b3d91647abb20e7b8",
             "pattern": "^([a-f0-9]{24})$",
-            "readOnly": true,
             "type": "string"
           },
           "lagTimeSeconds": {
             "description": "Replication lag between the source and destination clusters. Atlas returns this setting only during an active migration, before the cutover phase.",
             "format": "int64",
             "nullable": true,
-            "readOnly": true,
             "type": "integer"
           },
           "migrationHosts": {
@@ -35432,12 +35933,10 @@
               "pattern": "^([0-9]{1,3}\\.){3}[0-9]{1,3}|([0-9a-f]{1,4}:){7}([0-9a-f]{1,4})|(([a-z0-9]+\\.){1,10}[a-z]+)?$",
               "type": "string"
             },
-            "readOnly": true,
             "type": "array"
           },
           "readyForCutover": {
             "description": "Flag that indicates the migrated cluster can be cut over to MongoDB Atlas.",
-            "readOnly": true,
             "type": "boolean"
           },
           "status": {
@@ -35450,7 +35949,6 @@
               "EXPIRED"
             ],
             "nullable": true,
-            "readOnly": true,
             "type": "string"
           }
         },
@@ -35490,6 +35988,15 @@
           }
         ],
         "properties": {
+          "eventBackfill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventBackfillRequest"
+              }
+            ],
+            "description": "Requests a one-time backfill of historical events to this integration's sink.",
+            "nullable": true
+          },
           "logTypes": {
             "description": "Array of log types exported by this integration.",
             "example": [
@@ -35564,6 +36071,15 @@
           }
         ],
         "properties": {
+          "eventBackfill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventBackfillResponse"
+              }
+            ],
+            "description": "State of a one-time backfill of historical events to this integration's sink.",
+            "nullable": true
+          },
           "id": {
             "description": "Unique 24-character hexadecimal digit string that identifies the log integration configuration.",
             "example": "507f1f77bcf86cd799439011",
@@ -36995,7 +37511,7 @@
             "type": "string"
           },
           "indexIds": {
-            "description": "List that contains the Atlas Search index identifiers.",
+            "description": "List that contains the MongoDB Search index identifiers.",
             "items": {
               "description": "Unique 24-hexadecimal digit string that identifies the index.",
               "nullable": true,
@@ -37005,7 +37521,7 @@
             "type": "array"
           },
           "indexStatsMeasurements": {
-            "description": "List that contains the Atlas Search index stats measurements.",
+            "description": "List that contains the MongoDB Search index stats measurements.",
             "items": {
               "$ref": "#/components/schemas/MetricsMeasurement"
             },
@@ -37067,7 +37583,7 @@
             "type": "string"
           },
           "hardwareMeasurements": {
-            "description": "List that contains the Atlas Search hardware measurements.",
+            "description": "List that contains the MongoDB Search hardware measurements.",
             "items": {
               "$ref": "#/components/schemas/MetricsMeasurement"
             },
@@ -37100,7 +37616,7 @@
             "type": "string"
           },
           "statusMeasurements": {
-            "description": "List that contains the Atlas Search status measurements.",
+            "description": "List that contains the MongoDB Search status measurements.",
             "items": {
               "$ref": "#/components/schemas/MetricsMeasurement"
             },
@@ -37318,6 +37834,7 @@
             "description": "Array of metric categories to export. Determines which types of metrics are sent to the integration.",
             "items": {
               "enum": [
+                "ATLAS_AGENT_ENGINE",
                 "ATLAS_STREAM_PROCESSING",
                 "MONGODB_METRICS",
                 "HARDWARE_METRICS",
@@ -37413,6 +37930,7 @@
             "description": "Array of metric categories to export. Determines which types of metrics are sent to the integration.",
             "items": {
               "enum": [
+                "ATLAS_AGENT_ENGINE",
                 "ATLAS_STREAM_PROCESSING",
                 "MONGODB_METRICS",
                 "HARDWARE_METRICS",
@@ -37500,6 +38018,7 @@
             "description": "Array of metric categories to export. Determines which types of metrics are sent to the integration.",
             "items": {
               "enum": [
+                "ATLAS_AGENT_ENGINE",
                 "ATLAS_STREAM_PROCESSING",
                 "MONGODB_METRICS",
                 "HARDWARE_METRICS",
@@ -37745,9 +38264,86 @@
         },
         "type": "object"
       },
+      "MongosAutoScaling": {
+        "description": "Autoscaling configuration for the dedicated mongos tier. Default enabled.",
+        "properties": {
+          "enabled": {
+            "default": true,
+            "description": "Flag that indicates whether autoscaling is enabled for the tier.",
+            "type": "boolean"
+          },
+          "maxInstanceSize": {
+            "description": "Maximum instance size the tier may scale up to (for example, `M80`).",
+            "type": "string"
+          },
+          "minInstanceSize": {
+            "description": "Minimum instance size the tier may scale down to (for example, `M40`).",
+            "type": "string"
+          },
+          "scaleInThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU and connections below which the tier scales in. Defaults to `0.40`.",
+            "format": "double",
+            "type": "number"
+          },
+          "scaleOutThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU or connections above which the tier scales out. Defaults to `0.75`.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "MongosEffectiveAutoScaling": {
+        "description": "Autoscaling configuration in effect for the dedicated mongos tier. Resolves the defaults omitted from `autoScaling`.",
+        "properties": {
+          "enabled": {
+            "default": true,
+            "description": "Flag that indicates whether autoscaling is enabled for the tier.",
+            "type": "boolean"
+          },
+          "maxInstanceSize": {
+            "description": "Maximum instance size the tier may scale up to (for example, `M80`).",
+            "type": "string"
+          },
+          "minInstanceSize": {
+            "description": "Minimum instance size the tier may scale down to (for example, `M40`).",
+            "type": "string"
+          },
+          "scaleInThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU and connections below which the tier scales in. Defaults to `0.40`.",
+            "format": "double",
+            "type": "number"
+          },
+          "scaleOutThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU or connections above which the tier scales out. Defaults to `0.75`.",
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "MongosRegionAutoScaling": {
+        "description": "Node-count bounds for dedicated mongos autoscaling in this region. Default enabled. To disable autoscaling for a certain region, you can set the `minNodeCount` and `maxNodeCount` to equal `nodeCount`.",
+        "properties": {
+          "maxNodeCount": {
+            "description": "Maximum number of dedicated mongos the tier may scale out to in this region. Defaults to `10`.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "minNodeCount": {
+            "description": "Minimum number of dedicated mongos the tier may scale in to in this region. Defaults to `2`.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
       "MongosRegionPlacement": {
         "description": "Dedicated mongos placement in one region.",
         "properties": {
+          "autoScaling": {
+            "$ref": "#/components/schemas/MongosRegionAutoScaling"
+          },
           "nodeCount": {
             "description": "Number of dedicated mongos to run in this region.",
             "format": "int32",
@@ -37756,9 +38352,7 @@
           "providerName": {
             "description": "Cloud provider on which the dedicated mongos run.",
             "enum": [
-              "AWS",
-              "AZURE",
-              "GCP"
+              "AWS"
             ],
             "type": "string"
           },
@@ -37772,9 +38366,34 @@
       "MongosTopologyCreateRequest": {
         "description": "Dedicated mongos topology to attach to a sharded cluster.",
         "properties": {
+          "autoScaling": {
+            "$ref": "#/components/schemas/MongosAutoScaling"
+          },
           "clusterName": {
             "description": "Human-readable label that identifies the sharded cluster this topology belongs to.",
             "type": "string"
+          },
+          "effectiveAutoScaling": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MongosEffectiveAutoScaling"
+              }
+            ],
+            "description": "Autoscaling configuration in effect for the dedicated mongos tier. Resolves the defaults omitted from `autoScaling`.",
+            "readOnly": true
+          },
+          "effectiveInstanceSize": {
+            "description": "Instance size the dedicated mongos hosts are running at. Can differ from `instanceSize` when autoscaling is enabled.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "effectiveRegionPlacements": {
+            "description": "Per-region placement of the dedicated mongos hosts in effect. Resolves the defaults omitted from `regionPlacements`.",
+            "items": {
+              "$ref": "#/components/schemas/MongosRegionPlacement"
+            },
+            "readOnly": true,
+            "type": "array"
           },
           "instanceSize": {
             "description": "Instance size of the dedicated mongos hosts (for example, `M30`).",
@@ -37793,9 +38412,34 @@
       "MongosTopologyResponse": {
         "description": "Configuration of the dedicated mongos routers for a sharded cluster, identified by the name of its associated cluster.",
         "properties": {
+          "autoScaling": {
+            "$ref": "#/components/schemas/MongosAutoScaling"
+          },
           "clusterName": {
             "description": "Human-readable label that identifies the sharded cluster this topology belongs to.",
             "type": "string"
+          },
+          "effectiveAutoScaling": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MongosEffectiveAutoScaling"
+              }
+            ],
+            "description": "Autoscaling configuration in effect for the dedicated mongos tier. Resolves the defaults omitted from `autoScaling`.",
+            "readOnly": true
+          },
+          "effectiveInstanceSize": {
+            "description": "Instance size the dedicated mongos hosts are running at. Can differ from `instanceSize` when autoscaling is enabled.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "effectiveRegionPlacements": {
+            "description": "Per-region placement of the dedicated mongos hosts in effect. Resolves the defaults omitted from `regionPlacements`.",
+            "items": {
+              "$ref": "#/components/schemas/MongosRegionPlacement"
+            },
+            "readOnly": true,
+            "type": "array"
           },
           "instanceSize": {
             "description": "Instance size of the dedicated mongos hosts (for example, `M30`).",
@@ -37825,9 +38469,34 @@
       "MongosTopologyUpdateRequest": {
         "description": "Dedicated mongos tier to apply to a sharded cluster.",
         "properties": {
+          "autoScaling": {
+            "$ref": "#/components/schemas/MongosAutoScaling"
+          },
           "clusterName": {
             "description": "Human-readable label that identifies the sharded cluster this topology belongs to.",
             "type": "string"
+          },
+          "effectiveAutoScaling": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MongosEffectiveAutoScaling"
+              }
+            ],
+            "description": "Autoscaling configuration in effect for the dedicated mongos tier. Resolves the defaults omitted from `autoScaling`.",
+            "readOnly": true
+          },
+          "effectiveInstanceSize": {
+            "description": "Instance size the dedicated mongos hosts are running at. Can differ from `instanceSize` when autoscaling is enabled.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "effectiveRegionPlacements": {
+            "description": "Per-region placement of the dedicated mongos hosts in effect. Resolves the defaults omitted from `regionPlacements`.",
+            "items": {
+              "$ref": "#/components/schemas/MongosRegionPlacement"
+            },
+            "readOnly": true,
+            "type": "array"
           },
           "instanceSize": {
             "description": "Instance size of the dedicated mongos hosts (for example, `M30`).",
@@ -38476,6 +39145,9 @@
           "LOG_STREAMING_REPLAY_STARTED",
           "LOG_STREAMING_REPLAY_COMPLETE",
           "LOG_STREAMING_REPLAY_FAILED",
+          "LOG_STREAMING_EVENT_BACKFILL_STARTED",
+          "LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED",
+          "LOG_STREAMING_EVENT_BACKFILL_FAILED",
           "OTEL_METRIC_INTEGRATION_ENABLED",
           "OTEL_METRIC_INTEGRATION_CONFIGURATION_UPDATED",
           "OTEL_METRIC_INTEGRATION_DISABLED",
@@ -38508,7 +39180,9 @@
           "SEARCH_HOST_DISABLE_FTS",
           "SEARCH_HOST_PAUSE_INITIAL_SYNC_ON_INDEX_IDS",
           "SEARCH_AUTOSCALING_ADMIN_OVERRIDES_UPDATED",
+          "SEARCH_AUTOSCALING_EVALUATION_UPDATED",
           "SEARCH_CLUSTER_MONGOT_VERSION_OVERRIDE_UPDATED",
+          "HOST_SEARCH_CONFIG_OVERRIDES_UPDATED",
           "CLUSTER_BLOCK_WRITE",
           "CLUSTER_UNBLOCK_WRITE",
           "KMIP_KEY_ROTATION_SCHEDULED",
@@ -38557,7 +39231,9 @@
           "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_STARTED",
           "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START",
           "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_END_REQUESTED",
-          "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_ENDED"
+          "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_ENDED",
+          "MONGOS_TOPOLOGY_STAGED",
+          "STAGED_MONGOS_TOPOLOGY_REMOVED"
         ],
         "example": "CLUSTER_CREATED",
         "title": "Atlas Audit Types",
@@ -38573,7 +39249,10 @@
           "ATLAS_MAINTENANCE_FLEET_ACTIVE_WAVE_AUTO_CLOSED",
           "MAINTENANCE_WAVE_ASSIGNMENT_ADDED",
           "MAINTENANCE_WAVE_ASSIGNMENT_MODIFIED",
-          "MAINTENANCE_WAVE_ASSIGNMENT_REMOVED"
+          "MAINTENANCE_WAVE_ASSIGNMENT_REMOVED",
+          "LOG_STREAMING_EVENT_BACKFILL_STARTED",
+          "LOG_STREAMING_EVENT_BACKFILL_SUCCEEDED",
+          "LOG_STREAMING_EVENT_BACKFILL_FAILED"
         ],
         "example": "ORG_LIMIT_UPDATED",
         "title": "Atlas Audit Types",
@@ -40456,102 +41135,465 @@
         "title": "OAuth Signing Key Info",
         "type": "object"
       },
+      "ObjectStoragePrivateEndpointAWSRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointRequest"
+          },
+          {
+            "properties": {
+              "regionName": {
+                "description": "Cloud provider region of the S3 bucket that the Object Storage private endpoint accesses. For same-region endpoints, this is also the region where the VPC interface endpoint is deployed.",
+                "oneOf": [
+                  {
+                    "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
+                    "enum": [
+                      "US_GOV_WEST_1",
+                      "US_GOV_EAST_1",
+                      "US_EAST_1",
+                      "US_EAST_2",
+                      "US_WEST_1",
+                      "US_WEST_2",
+                      "CA_CENTRAL_1",
+                      "EU_NORTH_1",
+                      "EU_WEST_1",
+                      "EU_WEST_2",
+                      "EU_WEST_3",
+                      "EU_CENTRAL_1",
+                      "AP_EAST_1",
+                      "AP_NORTHEAST_1",
+                      "AP_NORTHEAST_2",
+                      "AP_NORTHEAST_3",
+                      "AP_SOUTHEAST_1",
+                      "AP_SOUTHEAST_2",
+                      "AP_SOUTHEAST_3",
+                      "AP_SOUTH_1",
+                      "SA_EAST_1",
+                      "CN_NORTH_1",
+                      "CN_NORTHWEST_1",
+                      "ME_SOUTH_1",
+                      "AF_SOUTH_1",
+                      "EU_SOUTH_1",
+                      "GLOBAL"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              },
+              "vpcRegionName": {
+                "description": "Cloud provider region in which the private endpoint is deployed. Omit to deploy the endpoint in the same region as the S3 bucket (same-region endpoint). Set to a region different from the S3 bucket region to create a cross-region endpoint. The private endpoint serves exports only from clusters in the region it is deployed in; for an S3 bucket in a different region from your clusters, set `vpcRegionName` to a cluster region.",
+                "oneOf": [
+                  {
+                    "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
+                    "enum": [
+                      "US_GOV_WEST_1",
+                      "US_GOV_EAST_1",
+                      "US_EAST_1",
+                      "US_EAST_2",
+                      "US_WEST_1",
+                      "US_WEST_2",
+                      "CA_CENTRAL_1",
+                      "EU_NORTH_1",
+                      "EU_WEST_1",
+                      "EU_WEST_2",
+                      "EU_WEST_3",
+                      "EU_CENTRAL_1",
+                      "AP_EAST_1",
+                      "AP_NORTHEAST_1",
+                      "AP_NORTHEAST_2",
+                      "AP_NORTHEAST_3",
+                      "AP_SOUTHEAST_1",
+                      "AP_SOUTHEAST_2",
+                      "AP_SOUTHEAST_3",
+                      "AP_SOUTH_1",
+                      "SA_EAST_1",
+                      "CN_NORTH_1",
+                      "CN_NORTHWEST_1",
+                      "ME_SOUTH_1",
+                      "AF_SOUTH_1",
+                      "EU_SOUTH_1",
+                      "GLOBAL"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "required": [
+          "regionName"
+        ],
+        "type": "object"
+      },
+      "ObjectStoragePrivateEndpointAWSResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointResponse"
+          },
+          {
+            "properties": {
+              "privateEndpointConnectionName": {
+                "description": "Connection name of the Private Endpoint.",
+                "readOnly": true,
+                "type": "string"
+              },
+              "regionName": {
+                "description": "For AWS, the region of the object storage the private endpoint accesses. For AWS cross-region endpoints, this differs from `vpcRegionName`, which is the region in which the interface endpoint is deployed.",
+                "oneOf": [
+                  {
+                    "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
+                    "enum": [
+                      "US_GOV_WEST_1",
+                      "US_GOV_EAST_1",
+                      "US_EAST_1",
+                      "US_EAST_2",
+                      "US_WEST_1",
+                      "US_WEST_2",
+                      "CA_CENTRAL_1",
+                      "EU_NORTH_1",
+                      "EU_WEST_1",
+                      "EU_WEST_2",
+                      "EU_WEST_3",
+                      "EU_CENTRAL_1",
+                      "AP_EAST_1",
+                      "AP_NORTHEAST_1",
+                      "AP_NORTHEAST_2",
+                      "AP_NORTHEAST_3",
+                      "AP_SOUTHEAST_1",
+                      "AP_SOUTHEAST_2",
+                      "AP_SOUTHEAST_3",
+                      "AP_SOUTH_1",
+                      "SA_EAST_1",
+                      "CN_NORTH_1",
+                      "CN_NORTHWEST_1",
+                      "ME_SOUTH_1",
+                      "AF_SOUTH_1",
+                      "EU_SOUTH_1",
+                      "GLOBAL"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              },
+              "vpcRegionName": {
+                "description": "Region of the VPC that contains the private endpoint. For AWS same-region endpoints, this is the same value as `regionName`.",
+                "oneOf": [
+                  {
+                    "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
+                    "enum": [
+                      "US_GOV_WEST_1",
+                      "US_GOV_EAST_1",
+                      "US_EAST_1",
+                      "US_EAST_2",
+                      "US_WEST_1",
+                      "US_WEST_2",
+                      "CA_CENTRAL_1",
+                      "EU_NORTH_1",
+                      "EU_WEST_1",
+                      "EU_WEST_2",
+                      "EU_WEST_3",
+                      "EU_CENTRAL_1",
+                      "AP_EAST_1",
+                      "AP_NORTHEAST_1",
+                      "AP_NORTHEAST_2",
+                      "AP_NORTHEAST_3",
+                      "AP_SOUTHEAST_1",
+                      "AP_SOUTHEAST_2",
+                      "AP_SOUTHEAST_3",
+                      "AP_SOUTH_1",
+                      "SA_EAST_1",
+                      "CN_NORTH_1",
+                      "CN_NORTHWEST_1",
+                      "ME_SOUTH_1",
+                      "AF_SOUTH_1",
+                      "EU_SOUTH_1",
+                      "GLOBAL"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "type": "object"
+      },
+      "ObjectStoragePrivateEndpointAzureRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointRequest"
+          },
+          {
+            "properties": {
+              "roleId": {
+                "description": "Unique 24-hexadecimal digit string that identifies the Azure Cloud Provider Access Service Principal that MongoDB Cloud uses to access the Azure Storage Account. This is a Cloud Provider Access role ID from your project's Cloud Provider Access configuration (returned by the Cloud Provider Access roles API). Enabled per project via a feature flag; see the Azure PrivateLink exports documentation for early access. Contact MongoDB to become an early adopter.",
+                "type": "string"
+              },
+              "serviceUrl": {
+                "description": "URL of the Azure Storage Account for the private endpoint. For example: `https://examplestorageaccount.blob.core.windows.net/exportcontainer`. Only standard endpoints (with `blob.core.windows.net`) are supported. Enabled per project via a feature flag; see the Azure PrivateLink exports documentation for early access. Contact MongoDB to become an early adopter.",
+                "example": "https://examplestorageaccount.blob.core.windows.net/exportcontainer",
+                "maxLength": 2048,
+                "minLength": 33,
+                "type": "string"
+              },
+              "storageAccountResourceId": {
+                "description": "ARM resource ID of the Azure Storage Account that the private endpoint connects to. Optional: provide it when the Cloud Provider Access service principal is scoped to the storage account, so MongoDB Cloud reads the account directly by resource ID instead of enumerating subscriptions. Must reference the same storage account as `serviceUrl`. Enabled per project via a feature flag; see the Azure PrivateLink exports documentation for early access. Contact MongoDB to become an early adopter.",
+                "type": "string"
+              },
+              "vpcRegionName": {
+                "description": "Cloud provider region in which the private endpoint is deployed. Omit to deploy the endpoint in the same region as the storage account resolved from `serviceUrl` (same-region endpoint). Set to a region different from the storage account region to create a cross-region endpoint. The private endpoint serves exports only from clusters in the region it is deployed in; for a storage account in a different region from your clusters, set `vpcRegionName` to a cluster region.",
+                "oneOf": [
+                  {
+                    "description": "Physical location where MongoDB Cloud deploys your Azure-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.\nContact MongoDB to become an early adopter.",
+                    "enum": [
+                      "US_CENTRAL",
+                      "US_EAST",
+                      "US_EAST_2",
+                      "US_NORTH_CENTRAL",
+                      "US_WEST",
+                      "US_SOUTH_CENTRAL",
+                      "EUROPE_NORTH",
+                      "EUROPE_WEST",
+                      "US_WEST_CENTRAL",
+                      "US_WEST_2",
+                      "US_WEST_3",
+                      "CANADA_EAST",
+                      "CANADA_CENTRAL",
+                      "BRAZIL_SOUTH",
+                      "BRAZIL_SOUTHEAST",
+                      "AUSTRALIA_CENTRAL",
+                      "AUSTRALIA_CENTRAL_2",
+                      "AUSTRALIA_EAST",
+                      "AUSTRALIA_SOUTH_EAST",
+                      "GERMANY_WEST_CENTRAL",
+                      "GERMANY_NORTH",
+                      "SWEDEN_CENTRAL",
+                      "SWEDEN_SOUTH",
+                      "SWITZERLAND_NORTH",
+                      "SWITZERLAND_WEST",
+                      "UK_SOUTH",
+                      "UK_WEST",
+                      "NORWAY_EAST",
+                      "NORWAY_WEST",
+                      "INDIA_CENTRAL",
+                      "INDIA_SOUTH",
+                      "INDIA_WEST",
+                      "CHINA_EAST",
+                      "CHINA_NORTH",
+                      "ASIA_EAST",
+                      "JAPAN_EAST",
+                      "JAPAN_WEST",
+                      "ASIA_SOUTH_EAST",
+                      "KOREA_CENTRAL",
+                      "KOREA_SOUTH",
+                      "FRANCE_CENTRAL",
+                      "FRANCE_SOUTH",
+                      "SOUTH_AFRICA_NORTH",
+                      "SOUTH_AFRICA_WEST",
+                      "UAE_CENTRAL",
+                      "UAE_NORTH",
+                      "QATAR_CENTRAL",
+                      "POLAND_CENTRAL",
+                      "ISRAEL_CENTRAL",
+                      "ITALY_NORTH",
+                      "SPAIN_CENTRAL",
+                      "MEXICO_CENTRAL",
+                      "NEW_ZEALAND_NORTH",
+                      "INDONESIA_CENTRAL",
+                      "MALAYSIA_WEST",
+                      "CHILE_CENTRAL",
+                      "US_GOV_VIRGINIA",
+                      "US_GOV_ARIZONA",
+                      "US_GOV_TEXAS"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "required": [
+          "roleId",
+          "serviceUrl"
+        ],
+        "type": "object"
+      },
+      "ObjectStoragePrivateEndpointAzureResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointResponse"
+          },
+          {
+            "properties": {
+              "privateEndpointConnectionName": {
+                "description": "Connection name of the Private Endpoint.",
+                "readOnly": true,
+                "type": "string"
+              },
+              "privateEndpointResourceId": {
+                "description": "Cloud provider resource ID of the private endpoint. Returned for Azure private endpoints once the endpoint has been provisioned.",
+                "readOnly": true,
+                "type": "string"
+              },
+              "roleId": {
+                "description": "Unique 24-hexadecimal digit string that identifies the Cloud Provider Access role used to provision the private endpoint and re-validate storage account access. Returned for Azure private endpoints only.",
+                "type": "string"
+              },
+              "serviceUrl": {
+                "description": "URL of the Azure Storage Account for the private endpoint, exactly as supplied at creation. Returned for Azure private endpoints only.",
+                "example": "https://examplestorageaccount.blob.core.windows.net/exportcontainer",
+                "maxLength": 2048,
+                "minLength": 33,
+                "type": "string"
+              },
+              "storageAccountName": {
+                "description": "Name of the Azure Storage Account the private endpoint is attached to. Returned for Azure private endpoints only.",
+                "readOnly": true,
+                "type": "string"
+              },
+              "storageAccountResourceId": {
+                "description": "ARM resource ID of the Azure Storage Account that the private endpoint connects to. Returned for Azure private endpoints only.",
+                "type": "string"
+              },
+              "vpcRegionName": {
+                "description": "Region of the VPC that contains the private endpoint. For Azure endpoints, this is the private endpoint deployment region and the only region field returned; the storage account's own region is not returned.",
+                "oneOf": [
+                  {
+                    "description": "Physical location where MongoDB Cloud deploys your Azure-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.\nContact MongoDB to become an early adopter.",
+                    "enum": [
+                      "US_CENTRAL",
+                      "US_EAST",
+                      "US_EAST_2",
+                      "US_NORTH_CENTRAL",
+                      "US_WEST",
+                      "US_SOUTH_CENTRAL",
+                      "EUROPE_NORTH",
+                      "EUROPE_WEST",
+                      "US_WEST_CENTRAL",
+                      "US_WEST_2",
+                      "US_WEST_3",
+                      "CANADA_EAST",
+                      "CANADA_CENTRAL",
+                      "BRAZIL_SOUTH",
+                      "BRAZIL_SOUTHEAST",
+                      "AUSTRALIA_CENTRAL",
+                      "AUSTRALIA_CENTRAL_2",
+                      "AUSTRALIA_EAST",
+                      "AUSTRALIA_SOUTH_EAST",
+                      "GERMANY_WEST_CENTRAL",
+                      "GERMANY_NORTH",
+                      "SWEDEN_CENTRAL",
+                      "SWEDEN_SOUTH",
+                      "SWITZERLAND_NORTH",
+                      "SWITZERLAND_WEST",
+                      "UK_SOUTH",
+                      "UK_WEST",
+                      "NORWAY_EAST",
+                      "NORWAY_WEST",
+                      "INDIA_CENTRAL",
+                      "INDIA_SOUTH",
+                      "INDIA_WEST",
+                      "CHINA_EAST",
+                      "CHINA_NORTH",
+                      "ASIA_EAST",
+                      "JAPAN_EAST",
+                      "JAPAN_WEST",
+                      "ASIA_SOUTH_EAST",
+                      "KOREA_CENTRAL",
+                      "KOREA_SOUTH",
+                      "FRANCE_CENTRAL",
+                      "FRANCE_SOUTH",
+                      "SOUTH_AFRICA_NORTH",
+                      "SOUTH_AFRICA_WEST",
+                      "UAE_CENTRAL",
+                      "UAE_NORTH",
+                      "QATAR_CENTRAL",
+                      "POLAND_CENTRAL",
+                      "ISRAEL_CENTRAL",
+                      "ITALY_NORTH",
+                      "SPAIN_CENTRAL",
+                      "MEXICO_CENTRAL",
+                      "NEW_ZEALAND_NORTH",
+                      "INDONESIA_CENTRAL",
+                      "MALAYSIA_WEST",
+                      "CHILE_CENTRAL",
+                      "US_GOV_VIRGINIA",
+                      "US_GOV_ARIZONA",
+                      "US_GOV_TEXAS"
+                    ],
+                    "type": "string"
+                  }
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "type": "object"
+      },
       "ObjectStoragePrivateEndpointRequest": {
+        "description": "Object Storage Private Endpoint Request.",
+        "discriminator": {
+          "mapping": {
+            "AWS": "#/components/schemas/ObjectStoragePrivateEndpointAWSRequest",
+            "AZURE": "#/components/schemas/ObjectStoragePrivateEndpointAzureRequest"
+          },
+          "propertyName": "cloudProvider"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointAWSRequest"
+          },
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointAzureRequest"
+          }
+        ],
         "properties": {
           "cloudProvider": {
             "description": "Human-readable label that identifies the cloud provider.",
             "enum": [
-              "AWS"
+              "AWS",
+              "AZURE"
             ],
             "type": "string"
-          },
-          "regionName": {
-            "description": "Cloud provider region of the S3 bucket that the Object Storage private endpoint accesses. For same-region endpoints, this is also the region where the VPC interface endpoint is deployed.",
-            "oneOf": [
-              {
-                "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
-                "enum": [
-                  "US_GOV_WEST_1",
-                  "US_GOV_EAST_1",
-                  "US_EAST_1",
-                  "US_EAST_2",
-                  "US_WEST_1",
-                  "US_WEST_2",
-                  "CA_CENTRAL_1",
-                  "EU_NORTH_1",
-                  "EU_WEST_1",
-                  "EU_WEST_2",
-                  "EU_WEST_3",
-                  "EU_CENTRAL_1",
-                  "AP_EAST_1",
-                  "AP_NORTHEAST_1",
-                  "AP_NORTHEAST_2",
-                  "AP_NORTHEAST_3",
-                  "AP_SOUTHEAST_1",
-                  "AP_SOUTHEAST_2",
-                  "AP_SOUTHEAST_3",
-                  "AP_SOUTH_1",
-                  "SA_EAST_1",
-                  "CN_NORTH_1",
-                  "CN_NORTHWEST_1",
-                  "ME_SOUTH_1",
-                  "AF_SOUTH_1",
-                  "EU_SOUTH_1",
-                  "GLOBAL"
-                ],
-                "type": "string"
-              }
-            ],
-            "type": "object"
-          },
-          "vpcRegionName": {
-            "description": "Cloud provider region in which the VPC interface endpoint is deployed. Omit to deploy the interface endpoint in the same region as the S3 bucket (same-region endpoint). Set to a region different from `regionName` to create a cross-region endpoint.",
-            "oneOf": [
-              {
-                "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
-                "enum": [
-                  "US_GOV_WEST_1",
-                  "US_GOV_EAST_1",
-                  "US_EAST_1",
-                  "US_EAST_2",
-                  "US_WEST_1",
-                  "US_WEST_2",
-                  "CA_CENTRAL_1",
-                  "EU_NORTH_1",
-                  "EU_WEST_1",
-                  "EU_WEST_2",
-                  "EU_WEST_3",
-                  "EU_CENTRAL_1",
-                  "AP_EAST_1",
-                  "AP_NORTHEAST_1",
-                  "AP_NORTHEAST_2",
-                  "AP_NORTHEAST_3",
-                  "AP_SOUTHEAST_1",
-                  "AP_SOUTHEAST_2",
-                  "AP_SOUTHEAST_3",
-                  "AP_SOUTH_1",
-                  "SA_EAST_1",
-                  "CN_NORTH_1",
-                  "CN_NORTHWEST_1",
-                  "ME_SOUTH_1",
-                  "AF_SOUTH_1",
-                  "EU_SOUTH_1",
-                  "GLOBAL"
-                ],
-                "type": "string"
-              }
-            ],
-            "type": "object"
           }
         },
         "type": "object"
       },
       "ObjectStoragePrivateEndpointResponse": {
+        "description": "Object Storage Private Endpoint Response.",
+        "discriminator": {
+          "mapping": {
+            "AWS": "#/components/schemas/ObjectStoragePrivateEndpointAWSResponse",
+            "AZURE": "#/components/schemas/ObjectStoragePrivateEndpointAzureResponse"
+          },
+          "propertyName": "cloudProvider"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointAWSResponse"
+          },
+          {
+            "$ref": "#/components/schemas/ObjectStoragePrivateEndpointAzureResponse"
+          }
+        ],
         "properties": {
           "cloudProvider": {
             "description": "Human-readable label that identifies the cloud provider.",
             "enum": [
-              "AWS"
+              "AWS",
+              "AZURE"
             ],
             "type": "string"
           },
@@ -40567,50 +41609,6 @@
             "readOnly": true,
             "type": "string"
           },
-          "privateEndpointConnectionName": {
-            "description": "Connection name of the Private Endpoint.",
-            "readOnly": true,
-            "type": "string"
-          },
-          "regionName": {
-            "description": "Cloud provider region in which the Object Storage bucket is located. For cross-region endpoints, this differs from `vpcRegionName`, which is the region in which the VPC interface endpoint is deployed.",
-            "oneOf": [
-              {
-                "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
-                "enum": [
-                  "US_GOV_WEST_1",
-                  "US_GOV_EAST_1",
-                  "US_EAST_1",
-                  "US_EAST_2",
-                  "US_WEST_1",
-                  "US_WEST_2",
-                  "CA_CENTRAL_1",
-                  "EU_NORTH_1",
-                  "EU_WEST_1",
-                  "EU_WEST_2",
-                  "EU_WEST_3",
-                  "EU_CENTRAL_1",
-                  "AP_EAST_1",
-                  "AP_NORTHEAST_1",
-                  "AP_NORTHEAST_2",
-                  "AP_NORTHEAST_3",
-                  "AP_SOUTHEAST_1",
-                  "AP_SOUTHEAST_2",
-                  "AP_SOUTHEAST_3",
-                  "AP_SOUTH_1",
-                  "SA_EAST_1",
-                  "CN_NORTH_1",
-                  "CN_NORTHWEST_1",
-                  "ME_SOUTH_1",
-                  "AF_SOUTH_1",
-                  "EU_SOUTH_1",
-                  "GLOBAL"
-                ],
-                "type": "string"
-              }
-            ],
-            "type": "object"
-          },
           "status": {
             "description": "State of the Object Storage private endpoint.",
             "enum": [
@@ -40623,45 +41621,6 @@
             ],
             "readOnly": true,
             "type": "string"
-          },
-          "vpcRegionName": {
-            "description": "Cloud provider region in which the VPC interface endpoint is deployed. Echoes `regionName` for same-region endpoints.",
-            "oneOf": [
-              {
-                "description": "Physical location where MongoDB Cloud deploys your AWS-hosted MongoDB cluster nodes. The region you choose can affect network latency for clients accessing your databases.\nWhen MongoDB Cloud deploys a dedicated cluster, it checks if a VPC or VPC connection exists for that provider and region. If not, MongoDB Cloud creates them as part of the deployment. MongoDB Cloud assigns the VPC a CIDR block.\nTo limit a new VPC peering connection to one CIDR block and region, create the connection first. Deploy the cluster after the connection starts.",
-                "enum": [
-                  "US_GOV_WEST_1",
-                  "US_GOV_EAST_1",
-                  "US_EAST_1",
-                  "US_EAST_2",
-                  "US_WEST_1",
-                  "US_WEST_2",
-                  "CA_CENTRAL_1",
-                  "EU_NORTH_1",
-                  "EU_WEST_1",
-                  "EU_WEST_2",
-                  "EU_WEST_3",
-                  "EU_CENTRAL_1",
-                  "AP_EAST_1",
-                  "AP_NORTHEAST_1",
-                  "AP_NORTHEAST_2",
-                  "AP_NORTHEAST_3",
-                  "AP_SOUTHEAST_1",
-                  "AP_SOUTHEAST_2",
-                  "AP_SOUTHEAST_3",
-                  "AP_SOUTH_1",
-                  "SA_EAST_1",
-                  "CN_NORTH_1",
-                  "CN_NORTHWEST_1",
-                  "ME_SOUTH_1",
-                  "AF_SOUTH_1",
-                  "EU_SOUTH_1",
-                  "GLOBAL"
-                ],
-                "type": "string"
-              }
-            ],
-            "type": "object"
           }
         },
         "type": "object"
@@ -42166,6 +43125,15 @@
           }
         ],
         "properties": {
+          "eventBackfill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventBackfillRequest"
+              }
+            ],
+            "description": "Requests a one-time backfill of historical events to this integration's sink.",
+            "nullable": true
+          },
           "logTypes": {
             "description": "Array of log types exported by this integration.",
             "example": [
@@ -42210,6 +43178,15 @@
           }
         ],
         "properties": {
+          "eventBackfill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventBackfillResponse"
+              }
+            ],
+            "description": "State of a one-time backfill of historical events to this integration's sink.",
+            "nullable": true
+          },
           "id": {
             "description": "Unique 24-character hexadecimal digit string that identifies the log integration configuration.",
             "example": "507f1f77bcf86cd799439011",
@@ -42261,6 +43238,15 @@
           }
         ],
         "properties": {
+          "eventBackfill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventBackfillRequest"
+              }
+            ],
+            "description": "Requests a one-time backfill of historical events to this integration's sink.",
+            "nullable": true
+          },
           "logTypes": {
             "description": "Array of log types exported by this integration.",
             "example": [
@@ -42462,6 +43448,18 @@
           },
           {
             "properties": {
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "otelEndpoint": {
                 "description": "OpenTelemetry collector endpoint URL. Must be HTTPS and not exceed 2048 characters.",
                 "example": "https://otel-collector.example.com:4318/v1/logs",
@@ -42547,6 +43545,18 @@
           },
           {
             "properties": {
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "otelEndpoint": {
                 "description": "OpenTelemetry collector endpoint URL. Must be HTTPS and not exceed 2048 characters.",
                 "example": "https://otel-collector.example.com:4318/v1/logs",
@@ -43287,6 +44297,18 @@
           },
           {
             "properties": {
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "otelEndpoint": {
                 "description": "OpenTelemetry collector endpoint URL. Must be HTTPS and not exceed 2048 characters.",
                 "example": "https://otel-collector.example.com:4318/v1/logs",
@@ -47519,6 +48541,17 @@
           },
           "propertyName": "cloudProvider"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AWSInterfaceEndpoint"
+          },
+          {
+            "$ref": "#/components/schemas/PrivateGCPEndpointGroup"
+          },
+          {
+            "$ref": "#/components/schemas/AzurePrivateEndpoint"
+          }
+        ],
         "properties": {
           "cloudProvider": {
             "description": "Cloud service provider that serves the requested endpoint.",
@@ -47577,7 +48610,7 @@
             "type": "string"
           },
           "customerEndpointIPAddress": {
-            "description": "IP address used to connect to the Azure private endpoint.",
+            "description": "IP address used to connect to the Azure private endpoint. Required for Azure private endpoints.",
             "pattern": "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)(\\.(?!$)|$)){4}|([0-9a-f]{1,4}:){7}[0-9a-f]{1,4}$",
             "type": "string"
           },
@@ -47603,12 +48636,12 @@
             "type": "string"
           },
           "region": {
-            "description": "Human-readable label to identify the region of customer's VPC endpoint. If defined, you must also specify a value for `customerEndpointDNSName`.",
+            "description": "Human-readable label to identify the region of customer's VPC endpoint. For AWS, if defined, you must also specify a value for `customerEndpointDNSName`. Required for Azure private endpoints.",
             "example": "US_EAST_1",
             "type": "string"
           },
           "status": {
-            "description": "Status of the private endpoint connection request.",
+            "description": "Status of the private endpoint connection request. Azure private endpoints are created in the `PENDING` status, then move to `OK`, or to `FAILED` with an `errorMessage`.",
             "enum": [
               "PENDING",
               "OK",
@@ -49980,6 +51013,18 @@
                 "example": "my-log-bucket",
                 "type": "string"
               },
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "iamRoleId": {
                 "description": "Unique 24-character hexadecimal string that identifies the AWS IAM role that Atlas uses to access the S3 bucket.",
                 "example": "507f1f77bcf86cd799439011",
@@ -50534,7 +51579,7 @@
             "properties": {
               "analyzer": {
                 "default": "lucene.standard",
-                "description": "Specific pre-defined method chosen to convert database field text into searchable words. This conversion reduces the text of fields into the smallest units of text. These units are called a **term** or **token**. This process, known as tokenization, involves a variety of changes made to the text in fields:\n\n- extracting words\n- removing punctuation\n- removing accents\n- changing to lowercase\n- removing common words\n- reducing words to their root form (stemming)\n- changing words to their base form (lemmatization)\n MongoDB Cloud uses the selected process to build the Atlas Search index.",
+                "description": "Specific pre-defined method chosen to convert database field text into searchable words. This conversion reduces the text of fields into the smallest units of text. These units are called a **term** or **token**. This process, known as tokenization, involves a variety of changes made to the text in fields:\n\n- extracting words\n- removing punctuation\n- removing accents\n- changing to lowercase\n- removing common words\n- reducing words to their root form (stemming)\n- changing words to their base form (lemmatization)\n MongoDB Cloud uses the selected process to build the MongoDB Search index.",
                 "enum": [
                   "lucene.standard",
                   "lucene.simple",
@@ -50584,7 +51629,7 @@
                   "lucene.ukrainian"
                 ],
                 "externalDocs": {
-                  "description": "Atlas Search Analyzers",
+                  "description": "MongoDB Search Analyzers",
                   "url": "https://dochub.mongodb.org/core/analyzers--fts"
                 },
                 "type": "string"
@@ -50592,7 +51637,7 @@
               "analyzers": {
                 "description": "List of user-defined methods to convert database field text into searchable words.",
                 "externalDocs": {
-                  "description": "Custom Atlas Search Analyzers",
+                  "description": "Custom MongoDB Search Analyzers",
                   "url": "https://dochub.mongodb.org/core/custom-fts"
                 },
                 "items": {
@@ -50688,11 +51733,11 @@
         },
         "properties": {
           "collectionName": {
-            "description": "Label that identifies the collection to create an Atlas Search index in.",
+            "description": "Label that identifies the collection to create a MongoDB Search index in.",
             "type": "string"
           },
           "database": {
-            "description": "Label that identifies the database that contains the collection to create an Atlas Search index in.",
+            "description": "Label that identifies the database that contains the collection to create a MongoDB Search index in.",
             "type": "string"
           },
           "name": {
@@ -50725,7 +51770,7 @@
             "type": "integer"
           },
           "storedSource": {
-            "description": "Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.",
+            "description": "Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.",
             "example": {
               "include | exclude": [
                 "field1",
@@ -50767,17 +51812,31 @@
           },
           "propertyName": "type"
         },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextSearchIndexResponse"
+          },
+          {
+            "$ref": "#/components/schemas/VectorSearchIndexResponse"
+          }
+        ],
         "properties": {
           "collectionName": {
-            "description": "Label that identifies the collection that contains one or more Atlas Search indexes.",
+            "description": "Label that identifies the collection that contains one or more MongoDB Search indexes.",
             "type": "string"
           },
           "database": {
-            "description": "Label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "type": "string"
           },
+          "effectiveNumPartitions": {
+            "description": "Number of partitions the index is configured to use.",
+            "format": "int32",
+            "readOnly": true,
+            "type": "integer"
+          },
           "indexID": {
-            "description": "Unique 24-hexadecimal digit string that identifies this Atlas Search index.",
+            "description": "Unique 24-hexadecimal digit string that identifies this MongoDB Search index.",
             "example": "32b6e34b3d91647abb20e7b8",
             "pattern": "^([a-f0-9]{24})$",
             "type": "string"
@@ -50825,6 +51884,9 @@
             "type": "string"
           }
         },
+        "required": [
+          "effectiveNumPartitions"
+        ],
         "title": "Search Index Response",
         "type": "object"
       },
@@ -50936,9 +51998,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/Fields"
             },
-            "description": "One or more field specifications for the Atlas Search index. Required if `mappings.dynamic` is omitted or set to `false`.",
+            "description": "One or more field specifications for the MongoDB Search index. Required if `mappings.dynamic` is omitted or set to `false`.",
             "externalDocs": {
-              "description": "Atlas Search Index",
+              "description": "MongoDB Search Index",
               "url": "https://dochub.mongodb.org/core/index-definitions-fts"
             },
             "type": "object",
@@ -51474,7 +52536,7 @@
         "type": "object"
       },
       "SearchTypeSets": {
-        "description": "Type sets for an Atlas Search index definition.",
+        "description": "Type sets for a MongoDB Search index definition.",
         "externalDocs": {
           "description": "Type Sets",
           "url": "https://dochub.mongodb.org/core/atlas-search-configure-dynamic-indexing"
@@ -54456,6 +55518,18 @@
           },
           {
             "properties": {
+              "eventBackfill": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EventBackfillRequest"
+                  }
+                ],
+                "description": "Requests a one-time backfill of historical events to this integration's sink.",
+                "nullable": true,
+                "x-xgen-hidden-env": {
+                  "envs": "prod"
+                }
+              },
               "hecToken": {
                 "description": "HTTP Event Collector (HEC) token for authentication.",
                 "example": "12345678-1234-1234-1234-123456789012",
@@ -57068,7 +58142,8 @@
         "description": "Failover options for starting a stream processor.",
         "properties": {
           "clearCheckpoint": {
-            "description": "If true, clears the checkpoint so the failover processor does not resume from it. Applies only to FORCED failover; clearing may cause duplicate or missing records in the output.",
+            "deprecated": true,
+            "description": "Deprecated: use the top-level `resumeFromCheckpoint` field set to `false` instead. If true, clears the checkpoint so the failover processor does not resume from it. Applies only to FORCED failover; clearing may cause duplicate or missing records in the output. If `resumeFromCheckpoint` is also set, it takes precedence; `resumeFromCheckpoint: true` together with `clearCheckpoint: true` on a FORCED failover is rejected as a conflict.",
             "type": "boolean"
           },
           "dryRun": {
@@ -57116,7 +58191,7 @@
             "type": "array"
           },
           "resumeFromCheckpoint": {
-            "description": "When true or not specified, the stream processor resumes from its last checkpoint. When false, the stream processor starts fresh.",
+            "description": "When true or not specified, the stream processor resumes from its last checkpoint. When false, the stream processor starts fresh. If `failover.clearCheckpoint` is also set, this field takes precedence; `true` together with `failover.clearCheckpoint: true` on a FORCED failover is rejected as a conflict.",
             "type": "boolean"
           },
           "startAtOperationTime": {
@@ -58320,7 +59395,7 @@
         "properties": {
           "analyzer": {
             "default": "lucene.standard",
-            "description": "Specific pre-defined method chosen to convert database field text into searchable words. This conversion reduces the text of fields into the smallest units of text. These units are called a **term** or **token**. This process, known as tokenization, involves making the following changes to the text in fields:\n\n- extracting words\n- removing punctuation\n- removing accents\n- changing to lowercase\n- removing common words\n- reducing words to their root form (stemming)\n- changing words to their base form (lemmatization)\n MongoDB Cloud uses the process you select to build the Atlas Search index.",
+            "description": "Specific pre-defined method chosen to convert database field text into searchable words. This conversion reduces the text of fields into the smallest units of text. These units are called a **term** or **token**. This process, known as tokenization, involves making the following changes to the text in fields:\n\n- extracting words\n- removing punctuation\n- removing accents\n- changing to lowercase\n- removing common words\n- reducing words to their root form (stemming)\n- changing words to their base form (lemmatization)\n MongoDB Cloud uses the process you select to build the MongoDB Search index.",
             "enum": [
               "lucene.standard",
               "lucene.simple",
@@ -58370,7 +59445,7 @@
               "lucene.ukrainian"
             ],
             "externalDocs": {
-              "description": "Atlas Search Analyzers",
+              "description": "MongoDB Search Analyzers",
               "url": "https://dochub.mongodb.org/core/analyzers--fts"
             },
             "type": "string"
@@ -58378,7 +59453,7 @@
           "analyzers": {
             "description": "List of user-defined methods to convert database field text into searchable words.",
             "externalDocs": {
-              "description": "Custom Atlas Search Analyzers",
+              "description": "Custom MongoDB Search Analyzers",
               "url": "https://dochub.mongodb.org/core/custom-fts"
             },
             "items": {
@@ -58460,7 +59535,7 @@
             "type": "object"
           },
           "storedSource": {
-            "description": "Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.",
+            "description": "Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.",
             "example": {
               "include | exclude": [
                 "field1",
@@ -58538,6 +59613,9 @@
             },
             "type": "object"
           }
+        ],
+        "required": [
+          "effectiveNumPartitions"
         ],
         "title": "Text Search Index Response",
         "type": "object"
@@ -60312,7 +61390,7 @@
             "type": "integer"
           },
           "storedSource": {
-            "description": "Flag that indicates whether to store all fields (true) on Atlas Search. By default, Atlas doesn't store (false) the fields on Atlas Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on Atlas Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.",
+            "description": "Flag that indicates whether to store all fields (true) on MongoDB Search. By default, Atlas doesn't store (false) the fields on MongoDB Search.  Alternatively, you can specify an object that only contains the list of fields to store (include) or not store (exclude) on MongoDB Search. Note that storing all fields (true) is not allowed for vector search indexes. To learn more, see Stored Source Fields.",
             "example": {
               "include | exclude": [
                 "field1",
@@ -60352,6 +61430,9 @@
             },
             "type": "object"
           }
+        ],
+        "required": [
+          "effectiveNumPartitions"
         ],
         "title": "Vector Search Index Response",
         "type": "object"
@@ -60888,7 +61969,7 @@
         "type": "object"
       },
       "tokenFilterdaitchMokotoffSoundex": {
-        "description": "Filter that creates tokens for words that sound the same based on the Daitch-Mokotoff Soundex phonetic algorithm. This filter can generate multiple encodings for each input, where each encoded token is a 6 digit number.\n\n**NOTE**: Don't use the `daitchMokotoffSoundex` token filter in:\n\n-Synonym or autocomplete mapping definitions\n- Operators where **fuzzy** is enabled. Atlas Search supports the **fuzzy** option only for the **autocomplete**, **term**, and **text** operators.",
+        "description": "Filter that creates tokens for words that sound the same based on the Daitch-Mokotoff Soundex phonetic algorithm. This filter can generate multiple encodings for each input, where each encoded token is a 6 digit number.\n\n**NOTE**: Don't use the `daitchMokotoffSoundex` token filter in:\n\n-Synonym or autocomplete mapping definitions\n- Operators where **fuzzy** is enabled. MongoDB Search supports the **fuzzy** option only for the **autocomplete**, **term**, and **text** operators.",
         "externalDocs": {
           "description": "Daitch-Mokotoff Soundex phonetic algorithm",
           "url": "https://en.wikipedia.org/wiki/Daitch%E2%80%93Mokotoff_Soundex"
@@ -61270,11 +62351,11 @@
         "description": "Tokenizer that splits input from the left side, or \"edge\", of a text input into n-grams of given sizes. You can't use the edgeGram tokenizer in synonym or autocomplete mapping definitions.",
         "properties": {
           "maxGram": {
-            "description": "Characters to include in the longest token that Atlas Search creates.",
+            "description": "Characters to include in the longest token that MongoDB Search creates.",
             "type": "integer"
           },
           "minGram": {
-            "description": "Characters to include in the shortest token that Atlas Search creates.",
+            "description": "Characters to include in the shortest token that MongoDB Search creates.",
             "type": "integer"
           },
           "type": {
@@ -61314,11 +62395,11 @@
         "description": "Tokenizer that splits input into text chunks, or \"n-grams\", of into given sizes. You can't use the nGram tokenizer in synonym or autocomplete mapping definitions.",
         "properties": {
           "maxGram": {
-            "description": "Characters to include in the longest token that Atlas Search creates.",
+            "description": "Characters to include in the longest token that MongoDB Search creates.",
             "type": "integer"
           },
           "minGram": {
-            "description": "Characters to include in the shortest token that Atlas Search creates.",
+            "description": "Characters to include in the shortest token that MongoDB Search creates.",
             "type": "integer"
           },
           "type": {
@@ -61479,7 +62560,7 @@
     }
   },
   "info": {
-    "description": "The MongoDB Atlas Administration API allows developers to manage all components in MongoDB Atlas.\n\nThe Atlas Administration API supports OAuth2 Service Accounts and HTTP Digest-based API keys. Service accounts are the recommended authentication method and API keys are considered a legacy option.\n\nTo authenticate with a Service Account, first exchange its client ID and secret for an access token using the OAuth 2.0 Client Credentials flow. Atlas provides a token endpoint at `POST https://cloud.mongodb.com/api/oauth/token`, which returns a Bearer token that is reusable and valid for 1 hour (3600 seconds).\n\nFor example, to [return a list of your organizations](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listorgs) with [cURL](https://en.wikipedia.org/wiki/CURL), first generate an access token and then use that token to call the same Atlas Administration API endpoint shown in the current example:\n\n```\nACCESS_TOKEN=$(curl -fsS --request POST https://cloud.mongodb.com/api/oauth/token \\\n  --header \"Authorization: Basic $(printf '%s' \"${CLIENT_ID}:${CLIENT_SECRET}\" | base64 | tr -d '\\n')\" \\\n  --header \"Content-Type: application/x-www-form-urlencoded\" \\\n  --header \"Accept: application/json\" \\\n  --data \"grant_type=client_credentials\" | jq -r '.access_token')\n\ncurl --header \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --header \"Accept: application/vnd.atlas.2025-03-12+json\" \\\n  -X GET \"https://cloud.mongodb.com/api/atlas/v2/orgs?pretty=true\"\n```\n\nIf your organization requires an IP access list for the Atlas Administration API, the token can be created from any IP address, but the API call that uses the token must originate from an allowed IP.\n\nTo learn more, see [Get Started with the Atlas Administration API](https://www.mongodb.com/docs/atlas/configure-api-access/). For support, see [MongoDB Support](https://www.mongodb.com/support/get-started).\n\nYou can also explore the various endpoints available through the Atlas Administration API in MongoDB's [Postman workspace](https://www.postman.com/mongodb-devrel/workspace/mongodb-atlas-administration-apis/) (requires a Postman account).",
+    "description": "The MongoDB Atlas Administration API allows developers to manage all components in MongoDB Atlas.\n\nThe Atlas Administration API supports OAuth2 Service Accounts and HTTP Digest-based API keys. Service accounts are the recommended authentication method and API keys are considered a legacy option.\n\nTo authenticate with a Service Account, first exchange its client ID and secret for an access token using the OAuth 2.0 Client Credentials flow. Atlas provides a token endpoint at `POST https://cloud.mongodb.com/api/oauth/token`, which returns a Bearer token that is reusable and valid for 1 hour (3600 seconds).\n\nFor example, to [return a list of your organizations](https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/operation/operation-listorgs) with [cURL](https://en.wikipedia.org/wiki/CURL), first generate an access token and then use that token to call the same Atlas Administration API endpoint shown in the current example:\n\n```\nACCESS_TOKEN=$(curl -fsS --request POST https://cloud.mongodb.com/api/oauth/token \\\n  --header \"Authorization: Basic $(printf '%s' \"${CLIENT_ID}:${CLIENT_SECRET}\" | base64 | tr -d '\\n')\" \\\n  --header \"Content-Type: application/x-www-form-urlencoded\" \\\n  --header \"Accept: application/json\" \\\n  --data \"grant_type=client_credentials\" | jq -r '.access_token')\n\ncurl --header \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --header \"Accept: application/vnd.atlas.2026-12-09+json\" \\\n  -X GET \"https://cloud.mongodb.com/api/atlas/v2/orgs?pretty=true\"\n```\n\nIf your organization requires an IP access list for the Atlas Administration API, the token can be created from any IP address, but the API call that uses the token must originate from an allowed IP.\n\nTo learn more, see [Get Started with the Atlas Administration API](https://www.mongodb.com/docs/atlas/configure-api-access/). For support, see [MongoDB Support](https://www.mongodb.com/support/get-started).\n\nYou can also explore the various endpoints available through the Atlas Administration API in MongoDB's [Postman workspace](https://www.postman.com/mongodb-devrel/workspace/mongodb-atlas-administration-apis/) (requires a Postman account).",
     "license": {
       "name": "CC BY-NC-SA 3.0 US",
       "url": "https://creativecommons.org/licenses/by-nc-sa/3.0/us/"
@@ -61487,7 +62568,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "6f4972036f4192d3c82ac89da904afe49e255ad6"
+    "x-xgen-sha": "377b6146a373d47a2aa58327e9cbc15bc0a7b82b"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -66805,6 +67886,7 @@
                           "rel": "self"
                         }
                       ],
+                      "requirePrivateNetworking": true,
                       "roleId": "668c5f0ed436263134491592",
                       "serviceUrl": "https://examplestorageaccount.blob.core.windows.net/examplecontainer",
                       "tenantId": "4297fc77-1592-4de8-a6d5-a8c32401df87"
@@ -67023,6 +68105,7 @@
                           "rel": "self"
                         }
                       ],
+                      "requirePrivateNetworking": true,
                       "roleId": "668c5f0ed436263134491592",
                       "serviceUrl": "https://examplestorageaccount.blob.core.windows.net/examplecontainer",
                       "tenantId": "4297fc77-1592-4de8-a6d5-a8c32401df87"
@@ -67087,7 +68170,7 @@
         "x-xgen-operation-id-override": "getExportBucket"
       },
       "patch": {
-        "description": "Updates the private networking settings for one snapshot export bucket in the specified project.",
+        "description": "Updates the private networking settings for one snapshot export bucket in the specified project. The AZURE value is in limited early access: the capability is enabled per project via a feature flag and is not generally available. Contact MongoDB to become an early adopter.",
         "operationId": "updateGroupBackupExportBucket",
         "parameters": [
           {
@@ -67127,8 +68210,45 @@
           "200": {
             "content": {
               "application/vnd.atlas.2024-05-30+json": {
+                "examples": {
+                  "AWS": {
+                    "description": "AWS",
+                    "value": {
+                      "_id": "32b6e34b3d91647abb20e7b8",
+                      "bucketName": "export-bucket",
+                      "cloudProvider": "AWS",
+                      "iamRoleId": "668c5f0ed436263134491592",
+                      "links": [
+                        {
+                          "href": "https://cloud.mongodb.com/api/atlas",
+                          "rel": "self"
+                        }
+                      ],
+                      "region": "us-east-1",
+                      "requirePrivateNetworking": true
+                    }
+                  },
+                  "Azure": {
+                    "description": "Azure",
+                    "value": {
+                      "_id": "32b6e34b3d91647abb20e7b8",
+                      "bucketName": "examplecontainer",
+                      "cloudProvider": "AZURE",
+                      "links": [
+                        {
+                          "href": "https://cloud.mongodb.com/api/atlas",
+                          "rel": "self"
+                        }
+                      ],
+                      "requirePrivateNetworking": true,
+                      "roleId": "668c5f0ed436263134491592",
+                      "serviceUrl": "https://examplestorageaccount.blob.core.windows.net/examplecontainer",
+                      "tenantId": "4297fc77-1592-4de8-a6d5-a8c32401df87"
+                    }
+                  }
+                },
                 "schema": {
-                  "$ref": "#/components/schemas/DiskBackupSnapshotAWSExportBucketResponse"
+                  "$ref": "#/components/schemas/DiskBackupSnapshotExportBucketResponse"
                 },
                 "x-xgen-version": "2024-05-30"
               }
@@ -67173,9 +68293,74 @@
         "x-xgen-operation-id-override": "updateBackupExportBucket"
       }
     },
+    "/api/atlas/v2/groups/{groupId}/backup/schedule": {
+      "get": {
+        "description": "Returns the cascading backup policy configured for the specified project.",
+        "operationId": "listGroupBackupSchedule",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasGroupBackupPolicyPreview"
+                },
+                "x-xgen-preview": {
+                  "name": "org-level-cascading-backup-policies",
+                  "public": "false"
+                },
+                "x-xgen-version": "preview"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return the Project Backup Policy",
+        "tags": [
+          "Cloud Backups"
+        ],
+        "x-rolesRequirements": [
+          "Project Read Only"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Cloud-Backups/operation/listGroupBackupSchedule"
+      }
+    },
     "/api/atlas/v2/groups/{groupId}/backup/{cloudProvider}/privateEndpoints": {
       "get": {
-        "description": "Returns the private endpoints of the specified cloud provider for object storage backup operations.",
+        "description": "Returns the private endpoints of the specified cloud provider for object storage backup operations. The AZURE value is in limited early access: the capability is enabled per project via a feature flag and is not generally available. Contact MongoDB to become an early adopter.",
         "operationId": "listGroupBackupPrivateEndpoints",
         "parameters": [
           {
@@ -67203,7 +68388,8 @@
             "required": true,
             "schema": {
               "enum": [
-                "AWS"
+                "AWS",
+                "AZURE"
               ],
               "type": "string"
             }
@@ -67256,7 +68442,7 @@
         "x-xgen-operation-id-override": "listBackupPrivateEndpoints"
       },
       "post": {
-        "description": "Creates a private endpoint in the specified region for secure, private connectivity between Atlas and cloud provider object storage services for backup operations.",
+        "description": "Creates a private endpoint in the specified region for secure, private connectivity between Atlas and cloud provider object storage services for backup operations. The AZURE value is in limited early access: the capability is enabled per project via a feature flag and is not generally available. Contact MongoDB to become an early adopter.",
         "operationId": "createGroupBackupPrivateEndpoint",
         "parameters": [
           {
@@ -67275,7 +68461,8 @@
             "required": true,
             "schema": {
               "enum": [
-                "AWS"
+                "AWS",
+                "AZURE"
               ],
               "type": "string"
             }
@@ -67286,7 +68473,8 @@
             "application/vnd.atlas.2024-11-13+json": {
               "schema": {
                 "$ref": "#/components/schemas/ObjectStoragePrivateEndpointRequest"
-              }
+              },
+              "x-xgen-version": "2024-11-13"
             }
           },
           "description": "Creates a private endpoint in the specified region for object storage backup operations.",
@@ -67347,7 +68535,7 @@
     },
     "/api/atlas/v2/groups/{groupId}/backup/{cloudProvider}/privateEndpoints/{endpointId}": {
       "delete": {
-        "description": "Deletes one private endpoint, identified by its ID, for object storage backup operations.",
+        "description": "Deletes one private endpoint, identified by its ID, for object storage backup operations. The AZURE value is in limited early access: the capability is enabled per project via a feature flag and is not generally available. Contact MongoDB to become an early adopter.",
         "operationId": "deleteGroupBackupPrivateEndpoint",
         "parameters": [
           {
@@ -67366,7 +68554,8 @@
             "required": true,
             "schema": {
               "enum": [
-                "AWS"
+                "AWS",
+                "AZURE"
               ],
               "type": "string"
             }
@@ -67426,7 +68615,7 @@
         "x-xgen-operation-id-override": "deleteBackupPrivateEndpoint"
       },
       "get": {
-        "description": "Returns one private endpoint, identified by its ID, for object storage backup operations.",
+        "description": "Returns one private endpoint, identified by its ID, for object storage backup operations. The AZURE value is in limited early access: the capability is enabled per project via a feature flag and is not generally available. Contact MongoDB to become an early adopter.",
         "operationId": "getGroupBackupPrivateEndpoint",
         "parameters": [
           {
@@ -67445,7 +68634,8 @@
             "required": true,
             "schema": {
               "enum": [
-                "AWS"
+                "AWS",
+                "AZURE"
               ],
               "type": "string"
             }
@@ -70840,6 +72030,16 @@
                   "$ref": "#/components/schemas/DiskBackupSnapshotSchedule20240805"
                 },
                 "x-xgen-version": "2024-08-05"
+              },
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiskBackupSnapshotSchedulePreview"
+                },
+                "x-xgen-preview": {
+                  "name": "org-level-cascading-backup-policies",
+                  "public": "false"
+                },
+                "x-xgen-version": "preview"
               }
             },
             "description": "OK",
@@ -72791,6 +73991,9 @@
           },
           "500": {
             "$ref": "#/components/responses/internalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/serviceUnavailable"
           }
         },
         "summary": "Create One Collection Restore Job",
@@ -73201,9 +74404,9 @@
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/fts/indexes": {
       "post": {
         "deprecated": true,
-        "description": "Creates one Atlas Search index on the specified collection. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use Atlas Search.",
+        "description": "Creates one MongoDB Search index on the specified collection. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use MongoDB Search.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "createGroupClusterFtsIndex",
@@ -73218,7 +74421,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection on which to create an Atlas Search index.",
+            "description": "Name of the cluster that contains the collection on which to create a MongoDB Search index.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -73236,7 +74439,7 @@
               }
             }
           },
-          "description": "Creates one Atlas Search index on the specified collection.",
+          "description": "Creates one MongoDB Search index on the specified collection.",
           "required": true
         },
         "responses": {
@@ -73282,7 +74485,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Create One Atlas Search Index",
+        "summary": "Create One MongoDB Search Index",
         "tags": [
           "Atlas Search"
         ],
@@ -73296,9 +74499,9 @@
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/fts/indexes/{databaseName}/{collectionName}": {
       "get": {
         "deprecated": true,
-        "description": "Returns all Atlas Search indexes on the specified collection. Atlas Search indexes contain the indexed fields and the analyzers used to create the indexes.",
+        "description": "Returns all MongoDB Search indexes on the specified collection. MongoDB Search indexes contain the indexed fields and the analyzers used to create the indexes.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "listGroupClusterFtsIndex",
@@ -73313,7 +74516,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection with one or more Atlas Search indexes.",
+            "description": "Name of the cluster that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -73323,7 +74526,7 @@
             }
           },
           {
-            "description": "Name of the collection that contains one or more Atlas Search indexes.",
+            "description": "Name of the collection that contains one or more MongoDB Search indexes.",
             "in": "path",
             "name": "collectionName",
             "required": true,
@@ -73332,7 +74535,7 @@
             }
           },
           {
-            "description": "Human-readable label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Human-readable label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "databaseName",
             "required": true,
@@ -73346,7 +74549,7 @@
             "content": {
               "application/vnd.atlas.2023-01-01+json": {
                 "schema": {
-                  "description": "List of Atlas Search indexes that MongoDB Cloud returns for this request.",
+                  "description": "List of MongoDB Search indexes that MongoDB Cloud returns for this request.",
                   "items": {
                     "$ref": "#/components/schemas/ClusterSearchIndex"
                   },
@@ -73382,7 +74585,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return All Atlas Search Indexes for One Collection",
+        "summary": "Return All MongoDB Search Indexes for One Collection",
         "tags": [
           "Atlas Search"
         ],
@@ -73403,9 +74606,9 @@
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/fts/indexes/{indexId}": {
       "delete": {
         "deprecated": true,
-        "description": "Removes one Atlas Search index that you identified with its unique ID.",
+        "description": "Removes one MongoDB Search index that you identified with its unique ID.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "deleteGroupClusterFtsIndex",
@@ -73430,7 +74633,7 @@
             }
           },
           {
-            "description": "Unique 24-hexadecimal digit string that identifies the Atlas Search index. Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.",
+            "description": "Unique 24-hexadecimal digit string that identifies the MongoDB Search index. Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.",
             "in": "path",
             "name": "indexId",
             "required": true,
@@ -73477,7 +74680,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Remove One Atlas Search Index",
+        "summary": "Remove One MongoDB Search Index",
         "tags": [
           "Atlas Search"
         ],
@@ -73489,9 +74692,9 @@
       },
       "get": {
         "deprecated": true,
-        "description": "Returns one Atlas Search index in the specified project. You identify this index using its unique ID. Atlas Search index contains the indexed fields and the analyzers used to create the index.",
+        "description": "Returns one MongoDB Search index in the specified project. You identify this index using its unique ID. MongoDB Search index contains the indexed fields and the analyzers used to create the index.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "getGroupClusterFtsIndex",
@@ -73506,7 +74709,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection with one or more Atlas Search indexes.",
+            "description": "Name of the cluster that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -73563,7 +74766,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return One Atlas Search Index",
+        "summary": "Return One MongoDB Search Index",
         "tags": [
           "Atlas Search"
         ],
@@ -73578,9 +74781,9 @@
       },
       "patch": {
         "deprecated": true,
-        "description": "Updates one Atlas Search index that you identified with its unique ID. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index.",
+        "description": "Updates one MongoDB Search index that you identified with its unique ID. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "updateGroupClusterFtsIndex",
@@ -73595,7 +74798,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection whose Atlas Search index to update.",
+            "description": "Name of the cluster that contains the collection whose MongoDB Search index to update.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -73605,7 +74808,7 @@
             }
           },
           {
-            "description": "Unique 24-hexadecimal digit string that identifies the Atlas Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.",
+            "description": "Unique 24-hexadecimal digit string that identifies the MongoDB Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.",
             "in": "path",
             "name": "indexId",
             "required": true,
@@ -73623,7 +74826,7 @@
               }
             }
           },
-          "description": "Details to update on the Atlas Search index.",
+          "description": "Details to update on the MongoDB Search index.",
           "required": true
         },
         "responses": {
@@ -73669,7 +74872,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Update One Atlas Search Index",
+        "summary": "Update One MongoDB Search Index",
         "tags": [
           "Atlas Search"
         ],
@@ -75740,6 +76943,9 @@
           },
           "500": {
             "$ref": "#/components/responses/internalServerError"
+          },
+          "503": {
+            "$ref": "#/components/responses/serviceUnavailable"
           }
         },
         "summary": "Return All Suggested Indexes to Drop",
@@ -77882,7 +79088,11 @@
           "204": {
             "content": {
               "application/vnd.atlas.2024-05-30+json": {
+                "x-sunset": "2027-12-09",
                 "x-xgen-version": "2024-05-30"
+              },
+              "application/vnd.atlas.2026-12-09+json": {
+                "x-xgen-version": "2026-12-09"
               },
               "application/vnd.atlas.preview+json": {
                 "x-xgen-preview": {
@@ -77979,7 +79189,14 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiSearchDeploymentResponseView"
                 },
+                "x-sunset": "2027-12-09",
                 "x-xgen-version": "2025-03-12"
+              },
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSearchDeployment20261209ResponseView"
+                },
+                "x-xgen-version": "2026-12-09"
               },
               "application/vnd.atlas.preview+json": {
                 "schema": {
@@ -78074,6 +79291,12 @@
                 "$ref": "#/components/schemas/ApiSearchDeploymentRequestView"
               }
             },
+            "application/vnd.atlas.2026-12-09+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiSearchDeploymentRequestView"
+              },
+              "x-xgen-version": "2026-12-09"
+            },
             "application/vnd.atlas.preview+json": {
               "schema": {
                 "$ref": "#/components/schemas/ApiSearchDeploymentRequestView"
@@ -78102,7 +79325,14 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiSearchDeploymentResponseView"
                 },
+                "x-sunset": "2027-12-09",
                 "x-xgen-version": "2024-05-30"
+              },
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSearchDeployment20261209ResponseView"
+                },
+                "x-xgen-version": "2026-12-09"
               },
               "application/vnd.atlas.preview+json": {
                 "schema": {
@@ -78193,6 +79423,12 @@
                 "$ref": "#/components/schemas/ApiSearchDeploymentRequestView"
               }
             },
+            "application/vnd.atlas.2026-12-09+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiSearchDeploymentRequestView"
+              },
+              "x-xgen-version": "2026-12-09"
+            },
             "application/vnd.atlas.preview+json": {
               "schema": {
                 "$ref": "#/components/schemas/ApiSearchDeploymentRequestView"
@@ -78234,7 +79470,14 @@
                 "schema": {
                   "$ref": "#/components/schemas/ApiSearchDeploymentResponseView"
                 },
+                "x-sunset": "2027-12-09",
                 "x-xgen-version": "2024-05-30"
+              },
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiSearchDeployment20261209ResponseView"
+                },
+                "x-xgen-version": "2026-12-09"
               },
               "application/vnd.atlas.preview+json": {
                 "schema": {
@@ -78292,9 +79535,9 @@
     },
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes": {
       "get": {
-        "description": "Returns all Atlas Search indexes on the specified cluster. Atlas Search indexes contain the indexed fields and the analyzers used to create the indexes.",
+        "description": "Returns all MongoDB Search indexes on the specified cluster. MongoDB Search indexes contain the indexed fields and the analyzers used to create the indexes.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "listGroupClusterSearchIndexes",
@@ -78309,7 +79552,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection with one or more Atlas Search indexes.",
+            "description": "Name of the cluster that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -78324,7 +79567,7 @@
             "content": {
               "application/vnd.atlas.2024-05-30+json": {
                 "schema": {
-                  "description": "List of Atlas Search indexes that MongoDB Cloud returns for this request.",
+                  "description": "List of MongoDB Search indexes that MongoDB Cloud returns for this request.",
                   "items": {
                     "$ref": "#/components/schemas/SearchIndexResponse"
                   },
@@ -78365,7 +79608,7 @@
             "$ref": "#/components/responses/serviceUnavailable"
           }
         },
-        "summary": "Return All Atlas Search Indexes for One Cluster",
+        "summary": "Return All MongoDB Search Indexes for One Cluster",
         "tags": [
           "Atlas Search"
         ],
@@ -78379,9 +79622,9 @@
         "x-xgen-operation-id-override": "listClusterSearchIndexes"
       },
       "post": {
-        "description": "Creates one Atlas Search index on the specified collection. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use Atlas Search.",
+        "description": "Creates one MongoDB Search index on the specified collection. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index. Only clusters running MongoDB v4.2 or later can use MongoDB Search.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "createGroupClusterSearchIndex",
@@ -78396,7 +79639,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection on which to create an Atlas Search index.",
+            "description": "Name of the cluster that contains the collection on which to create a MongoDB Search index.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -78414,7 +79657,7 @@
               }
             }
           },
-          "description": "Creates one Atlas Search index on the specified collection.",
+          "description": "Creates one MongoDB Search index on the specified collection.",
           "required": true
         },
         "responses": {
@@ -78459,7 +79702,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Create One Atlas Search Index",
+        "summary": "Create One MongoDB Search Index",
         "tags": [
           "Atlas Search"
         ],
@@ -78472,9 +79715,9 @@
     },
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes/{databaseName}/{collectionName}": {
       "get": {
-        "description": "Returns all Atlas Search indexes on the specified collection. Atlas Search indexes contain the indexed fields and the analyzers used to create the indexes.",
+        "description": "Returns all MongoDB Search indexes on the specified collection. MongoDB Search indexes contain the indexed fields and the analyzers used to create the indexes.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "listGroupClusterSearchIndex",
@@ -78489,7 +79732,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection with one or more Atlas Search indexes.",
+            "description": "Name of the cluster that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -78499,7 +79742,7 @@
             }
           },
           {
-            "description": "Name of the collection that contains one or more Atlas Search indexes.",
+            "description": "Name of the collection that contains one or more MongoDB Search indexes.",
             "in": "path",
             "name": "collectionName",
             "required": true,
@@ -78508,7 +79751,7 @@
             }
           },
           {
-            "description": "Label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "databaseName",
             "required": true,
@@ -78522,7 +79765,7 @@
             "content": {
               "application/vnd.atlas.2024-05-30+json": {
                 "schema": {
-                  "description": "List of Atlas Search indexes that MongoDB Cloud returns for this request.",
+                  "description": "List of MongoDB Search indexes that MongoDB Cloud returns for this request.",
                   "items": {
                     "$ref": "#/components/schemas/SearchIndexResponse"
                   },
@@ -78563,7 +79806,7 @@
             "$ref": "#/components/responses/serviceUnavailable"
           }
         },
-        "summary": "Return All Atlas Search Indexes for One Collection",
+        "summary": "Return All MongoDB Search Indexes for One Collection",
         "tags": [
           "Atlas Search"
         ],
@@ -78583,9 +79826,9 @@
     },
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes/{databaseName}/{collectionName}/{indexName}": {
       "delete": {
-        "description": "Removes one Atlas Search index that you identified with its database, collection, and name. This deletion is eventually consistent.",
+        "description": "Removes one MongoDB Search index that you identified with its database, collection, and name. This deletion is eventually consistent.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "deleteGroupClusterSearchIndexByName",
@@ -78610,7 +79853,7 @@
             }
           },
           {
-            "description": "Name of the collection that contains one or more Atlas Search indexes.",
+            "description": "Name of the collection that contains one or more MongoDB Search indexes.",
             "in": "path",
             "name": "collectionName",
             "required": true,
@@ -78619,7 +79862,7 @@
             }
           },
           {
-            "description": "Label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "databaseName",
             "required": true,
@@ -78628,7 +79871,7 @@
             }
           },
           {
-            "description": "Name of the Atlas Search index to delete.",
+            "description": "Name of the MongoDB Search index to delete.",
             "in": "path",
             "name": "indexName",
             "required": true,
@@ -78673,7 +79916,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Remove One Atlas Search Index by Name",
+        "summary": "Remove One MongoDB Search Index by Name",
         "tags": [
           "Atlas Search"
         ],
@@ -78688,9 +79931,9 @@
         "x-xgen-operation-id-override": "deleteIndexByName"
       },
       "get": {
-        "description": "Returns one Atlas Search index in the specified project. You identify this index using its database, collection and name. Atlas Search index contains the indexed fields and the analyzers used to create the index.",
+        "description": "Returns one MongoDB Search index in the specified project. You identify this index using its database, collection and name. MongoDB Search index contains the indexed fields and the analyzers used to create the index.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "getGroupClusterSearchIndexByName",
@@ -78705,7 +79948,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection with one or more Atlas Search indexes.",
+            "description": "Name of the cluster that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -78715,7 +79958,7 @@
             }
           },
           {
-            "description": "Name of the collection that contains one or more Atlas Search indexes.",
+            "description": "Name of the collection that contains one or more MongoDB Search indexes.",
             "in": "path",
             "name": "collectionName",
             "required": true,
@@ -78724,7 +79967,7 @@
             }
           },
           {
-            "description": "Label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "databaseName",
             "required": true,
@@ -78733,7 +79976,7 @@
             }
           },
           {
-            "description": "Name of the Atlas Search index to return.",
+            "description": "Name of the MongoDB Search index to return.",
             "in": "path",
             "name": "indexName",
             "required": true,
@@ -78781,7 +80024,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return One Atlas Search Index by Name",
+        "summary": "Return One MongoDB Search Index by Name",
         "tags": [
           "Atlas Search"
         ],
@@ -78799,9 +80042,9 @@
         "x-xgen-operation-id-override": "getIndexByName"
       },
       "patch": {
-        "description": "Updates one Atlas Search index that you identified with its database, collection name, and index name. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index.",
+        "description": "Updates one MongoDB Search index that you identified with its database, collection name, and index name. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "updateGroupClusterSearchIndexByName",
@@ -78816,7 +80059,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection whose Atlas Search index you want to update.",
+            "description": "Name of the cluster that contains the collection whose MongoDB Search index you want to update.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -78826,7 +80069,7 @@
             }
           },
           {
-            "description": "Name of the collection that contains one or more Atlas Search indexes.",
+            "description": "Name of the collection that contains one or more MongoDB Search indexes.",
             "in": "path",
             "name": "collectionName",
             "required": true,
@@ -78835,7 +80078,7 @@
             }
           },
           {
-            "description": "Label that identifies the database that contains the collection with one or more Atlas Search indexes.",
+            "description": "Label that identifies the database that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "databaseName",
             "required": true,
@@ -78844,7 +80087,7 @@
             }
           },
           {
-            "description": "Name of the Atlas Search index to update.",
+            "description": "Name of the MongoDB Search index to update.",
             "in": "path",
             "name": "indexName",
             "required": true,
@@ -78861,7 +80104,7 @@
               }
             }
           },
-          "description": "Details to update the Atlas Search index with.",
+          "description": "Details to update the MongoDB Search index with.",
           "required": true
         },
         "responses": {
@@ -78906,7 +80149,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Update One Atlas Search Index by Name",
+        "summary": "Update One MongoDB Search Index by Name",
         "tags": [
           "Atlas Search"
         ],
@@ -78923,9 +80166,9 @@
     },
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/indexes/{indexId}": {
       "delete": {
-        "description": "Removes one Atlas Search index that you identified with its unique ID. This deletion is eventually consistent.",
+        "description": "Removes one MongoDB Search index that you identified with its unique ID. This deletion is eventually consistent.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "deleteGroupClusterSearchIndex",
@@ -78950,7 +80193,7 @@
             }
           },
           {
-            "description": "Unique 24-hexadecimal digit string that identifies the Atlas Search index. Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.",
+            "description": "Unique 24-hexadecimal digit string that identifies the MongoDB Search index. Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.",
             "in": "path",
             "name": "indexId",
             "required": true,
@@ -78996,7 +80239,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Remove One Atlas Search Index by ID",
+        "summary": "Remove One MongoDB Search Index by ID",
         "tags": [
           "Atlas Search"
         ],
@@ -79007,9 +80250,9 @@
         "x-xgen-operation-id-override": "deleteClusterSearchIndex"
       },
       "get": {
-        "description": "Returns one Atlas Search index in the specified project. You identify this index using its unique ID. Atlas Search index contains the indexed fields and the analyzers used to create the index.",
+        "description": "Returns one MongoDB Search index in the specified project. You identify this index using its unique ID. MongoDB Search index contains the indexed fields and the analyzers used to create the index.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "getGroupClusterSearchIndex",
@@ -79024,7 +80267,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection with one or more Atlas Search indexes.",
+            "description": "Name of the cluster that contains the collection with one or more MongoDB Search indexes.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -79086,7 +80329,7 @@
             "$ref": "#/components/responses/serviceUnavailable"
           }
         },
-        "summary": "Return One Atlas Search Index by ID",
+        "summary": "Return One MongoDB Search Index by ID",
         "tags": [
           "Atlas Search"
         ],
@@ -79100,9 +80343,9 @@
         "x-xgen-operation-id-override": "getClusterSearchIndex"
       },
       "patch": {
-        "description": "Updates one Atlas Search index that you identified with its unique ID. Atlas Search indexes define the fields on which to create the index and the analyzers to use when creating the index.",
+        "description": "Updates one MongoDB Search index that you identified with its unique ID. MongoDB Search indexes define the fields on which to create the index and the analyzers to use when creating the index.",
         "externalDocs": {
-          "description": "Atlas Search Indexes",
+          "description": "MongoDB Search Indexes",
           "url": "https://dochub.mongodb.org/core/index-definitions-fts"
         },
         "operationId": "updateGroupClusterSearchIndex",
@@ -79117,7 +80360,7 @@
             "$ref": "#/components/parameters/pretty"
           },
           {
-            "description": "Name of the cluster that contains the collection whose Atlas Search index you want to update.",
+            "description": "Name of the cluster that contains the collection whose MongoDB Search index you want to update.",
             "in": "path",
             "name": "clusterName",
             "required": true,
@@ -79127,7 +80370,7 @@
             }
           },
           {
-            "description": "Unique 24-hexadecimal digit string that identifies the Atlas Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All Atlas Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all Atlas Search indexes.",
+            "description": "Unique 24-hexadecimal digit string that identifies the MongoDB Search [index](https://dochub.mongodb.org/core/index-definitions-fts). Use the [Get All MongoDB Search Indexes for a Collection API](https://docs.atlas.mongodb.com/reference/api/fts-indexes-get-all/) endpoint to find the IDs of all MongoDB Search indexes.",
             "in": "path",
             "name": "indexId",
             "required": true,
@@ -79145,7 +80388,7 @@
               }
             }
           },
-          "description": "Details to update on the Atlas Search index.",
+          "description": "Details to update on the MongoDB Search index.",
           "required": true
         },
         "responses": {
@@ -79190,7 +80433,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Update One Atlas Search Index by ID",
+        "summary": "Update One MongoDB Search Index by ID",
         "tags": [
           "Atlas Search"
         ],
@@ -83552,7 +84795,7 @@
         "x-xgen-operation-id-override": "listDatabaseUsers"
       },
       "post": {
-        "description": "Creates one database user in the specified project. This MongoDB Cloud supports a default limit of 100 and a maximum of 900 database users per project. If you require more than 900 database users on a project, contact Support.",
+        "description": "Creates one database user in the specified project. This MongoDB Cloud supports a default limit of 500 and a maximum of 900 database users per project. If you require more than 900 database users on a project, contact Support.",
         "externalDocs": {
           "description": "Contact MongoDB Support",
           "url": "https://cloud.mongodb.com/support"
@@ -86172,7 +87415,7 @@
     },
     "/api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics": {
       "get": {
-        "description": "Returns all Atlas Search metric types available for one process in the specified project. You must have the Project Read Only or higher role to view the Atlas Search metric types.",
+        "description": "Returns all MongoDB Search metric types available for one process in the specified project. You must have the Project Read Only or higher role to view the MongoDB Search metric types.",
         "operationId": "listGroupHostFtsMetrics",
         "parameters": [
           {
@@ -86224,7 +87467,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return All Atlas Search Metric Types for One Process",
+        "summary": "Return All MongoDB Search Metric Types for One Process",
         "tags": [
           "Monitoring and Logs"
         ],
@@ -86237,7 +87480,7 @@
     },
     "/api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics/indexes/{databaseName}/{collectionName}/measurements": {
       "get": {
-        "description": "Returns the Atlas Search index metrics within the specified time range for one namespace in the specified process.",
+        "description": "Returns the MongoDB Search index metrics within the specified time range for one namespace in the specified process.",
         "operationId": "listGroupHostFtsMetricIndexMeasurements",
         "parameters": [
           {
@@ -86344,7 +87587,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return All Atlas Search Index Metrics for One Namespace",
+        "summary": "Return All MongoDB Search Index Metrics for One Namespace",
         "tags": [
           "Monitoring and Logs"
         ],
@@ -86361,7 +87604,7 @@
     },
     "/api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics/indexes/{databaseName}/{collectionName}/{indexName}/measurements": {
       "get": {
-        "description": "Returns the Atlas Search metrics data series within the provided time range for one namespace and index name on the specified process. You must have the Project Read Only or higher role to view the Atlas Search metric types.",
+        "description": "Returns the MongoDB Search metrics data series within the provided time range for one namespace and index name on the specified process. You must have the Project Read Only or higher role to view the MongoDB Search metric types.",
         "operationId": "getGroupHostFtsMetricIndexMeasurements",
         "parameters": [
           {
@@ -86471,7 +87714,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return Atlas Search Metrics for One Index in One Namespace",
+        "summary": "Return MongoDB Search Metrics for One Index in One Namespace",
         "tags": [
           "Monitoring and Logs"
         ],
@@ -86484,7 +87727,7 @@
     },
     "/api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics/measurements": {
       "get": {
-        "description": "Returns the Atlas Search hardware and status data series within the provided time range for one process in the specified project. You must have the Project Read Only or higher role to view the Atlas Search metric types.",
+        "description": "Returns the MongoDB Search hardware and status data series within the provided time range for one process in the specified project. You must have the Project Read Only or higher role to view the MongoDB Search metric types.",
         "operationId": "listGroupHostFtsMetricMeasurements",
         "parameters": [
           {
@@ -86577,7 +87820,7 @@
             "$ref": "#/components/responses/internalServerError"
           }
         },
-        "summary": "Return Atlas Search Hardware and Status Metrics",
+        "summary": "Return MongoDB Search Hardware and Status Metrics",
         "tags": [
           "Monitoring and Logs"
         ],
@@ -87635,7 +88878,7 @@
         "operationId": "deleteGroupLimit",
         "parameters": [
           {
-            "description": "Human-readable label that identifies this project limit.\n\n| Limit Name | Description | Default | API Override Limit |\n| --- | --- | --- | --- |\n| `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |\n| `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |\n| `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |\n| `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 100 | 900 |\n| `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |\n| `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |\n| `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |\n| `dataFederation.bytesProcessed.daily` | Limit on the number of bytes processed across all Data Federation tenants for the current day | N/A | N/A |\n| `dataFederation.bytesProcessed.weekly` | Limit on the number of bytes processed across all Data Federation tenants for the current week | N/A | N/A |\n| `dataFederation.bytesProcessed.monthly` | Limit on the number of bytes processed across all Data Federation tenants for the current month | N/A | N/A |\n| `atlas.project.deployment.privateServiceConnectionsPerRegionGroup` | Number of Private Service Connections per Region Group | 50 | 100|\n| `atlas.project.deployment.privateServiceConnectionsSubnetMask` | Subnet mask for GCP PSC Networks. Has lower limit of 20. | 27 | 27|\n",
+            "description": "Human-readable label that identifies this project limit.\n\n| Limit Name | Description | Default | API Override Limit |\n| --- | --- | --- | --- |\n| `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |\n| `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |\n| `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |\n| `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 500 | 900 |\n| `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |\n| `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |\n| `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |\n| `dataFederation.bytesProcessed.daily` | Limit on the number of bytes processed across all Data Federation tenants for the current day | N/A | N/A |\n| `dataFederation.bytesProcessed.weekly` | Limit on the number of bytes processed across all Data Federation tenants for the current week | N/A | N/A |\n| `dataFederation.bytesProcessed.monthly` | Limit on the number of bytes processed across all Data Federation tenants for the current month | N/A | N/A |\n| `atlas.project.deployment.privateServiceConnectionsPerRegionGroup` | Number of Private Service Connections per Region Group | 50 | 100|\n| `atlas.project.deployment.privateServiceConnectionsSubnetMask` | Subnet mask for GCP PSC Networks. Has lower limit of 20. | 27 | 27|\n",
             "in": "path",
             "name": "limitName",
             "required": true,
@@ -87721,7 +88964,7 @@
         "operationId": "getGroupLimit",
         "parameters": [
           {
-            "description": "Human-readable label that identifies this project limit.\n\n| Limit Name | Description | Default | API Override Limit |\n| --- | --- | --- | --- |\n| `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |\n| `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |\n| `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |\n| `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 100 | 900 |\n| `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |\n| `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |\n| `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |\n| `dataFederation.bytesProcessed.daily` | Limit on the number of bytes processed across all Data Federation tenants for the current day | N/A | N/A |\n| `dataFederation.bytesProcessed.weekly` | Limit on the number of bytes processed across all Data Federation tenants for the current week | N/A | N/A |\n| `dataFederation.bytesProcessed.monthly` | Limit on the number of bytes processed across all Data Federation tenants for the current month | N/A | N/A |\n| `atlas.project.deployment.privateServiceConnectionsPerRegionGroup` | Number of Private Service Connections per Region Group | 50 | 100|\n| `atlas.project.deployment.privateServiceConnectionsSubnetMask` | Subnet mask for GCP PSC Networks. Has lower limit of 20. | 27 | 27|\n",
+            "description": "Human-readable label that identifies this project limit.\n\n| Limit Name | Description | Default | API Override Limit |\n| --- | --- | --- | --- |\n| `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |\n| `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |\n| `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |\n| `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 500 | 900 |\n| `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |\n| `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |\n| `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |\n| `dataFederation.bytesProcessed.daily` | Limit on the number of bytes processed across all Data Federation tenants for the current day | N/A | N/A |\n| `dataFederation.bytesProcessed.weekly` | Limit on the number of bytes processed across all Data Federation tenants for the current week | N/A | N/A |\n| `dataFederation.bytesProcessed.monthly` | Limit on the number of bytes processed across all Data Federation tenants for the current month | N/A | N/A |\n| `atlas.project.deployment.privateServiceConnectionsPerRegionGroup` | Number of Private Service Connections per Region Group | 50 | 100|\n| `atlas.project.deployment.privateServiceConnectionsSubnetMask` | Subnet mask for GCP PSC Networks. Has lower limit of 20. | 27 | 27|\n",
             "in": "path",
             "name": "limitName",
             "required": true,
@@ -87810,7 +89053,7 @@
         "operationId": "setGroupLimit",
         "parameters": [
           {
-            "description": "Human-readable label that identifies this project limit.\n\n| Limit Name | Description | Default | API Override Limit |\n| --- | --- | --- | --- |\n| `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |\n| `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |\n| `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |\n| `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 100 | 900 |\n| `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |\n| `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |\n| `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |\n| `dataFederation.bytesProcessed.daily` | Limit on the number of bytes processed across all Data Federation tenants for the current day | N/A | N/A |\n| `dataFederation.bytesProcessed.weekly` | Limit on the number of bytes processed across all Data Federation tenants for the current week | N/A | N/A |\n| `dataFederation.bytesProcessed.monthly` | Limit on the number of bytes processed across all Data Federation tenants for the current month | N/A | N/A |\n| `atlas.project.deployment.privateServiceConnectionsPerRegionGroup` | Number of Private Service Connections per Region Group | 50 | 100|\n| `atlas.project.deployment.privateServiceConnectionsSubnetMask` | Subnet mask for GCP PSC Networks. Has lower limit of 20. | 27 | 27|\n",
+            "description": "Human-readable label that identifies this project limit.\n\n| Limit Name | Description | Default | API Override Limit |\n| --- | --- | --- | --- |\n| `atlas.project.deployment.clusters` | Limit on the number of clusters in this project | 25 | 100 |\n| `atlas.project.deployment.nodesPerPrivateLinkRegion` | Limit on AWS PrivateLink addressable target nodes per region in this project. For sharded clusters using optimized (load-balanced) connection strings, `currentUsage` doesn't grow with the number of `mongos` — the load balancer is counted as a single addressable target regardless of how many `mongos` sit behind it. | 50 | 90 |\n| `atlas.project.security.databaseAccess.customRoles` | Limit on the number of custom roles in this project | 100 | 1400 |\n| `atlas.project.security.databaseAccess.users` | Limit on the number of database users in this project | 500 | 900 |\n| `atlas.project.security.networkAccess.crossRegionEntries` | Limit on the number of cross-region network access entries in this project | 40 | 220 |\n| `atlas.project.security.networkAccess.entries` | Limit on the number of network access entries in this project | 200 | 20 |\n| `dataFederation.bytesProcessed.query` | Limit on the number of bytes processed during a single Data Federation query | N/A | N/A |\n| `dataFederation.bytesProcessed.daily` | Limit on the number of bytes processed across all Data Federation tenants for the current day | N/A | N/A |\n| `dataFederation.bytesProcessed.weekly` | Limit on the number of bytes processed across all Data Federation tenants for the current week | N/A | N/A |\n| `dataFederation.bytesProcessed.monthly` | Limit on the number of bytes processed across all Data Federation tenants for the current month | N/A | N/A |\n| `atlas.project.deployment.privateServiceConnectionsPerRegionGroup` | Number of Private Service Connections per Region Group | 50 | 100|\n| `atlas.project.deployment.privateServiceConnectionsSubnetMask` | Subnet mask for GCP PSC Networks. Has lower limit of 20. | 27 | 27|\n",
             "in": "path",
             "name": "limitName",
             "required": true,
@@ -92831,7 +94074,7 @@
         "x-xgen-operation-id-override": "listPrivateEndpointIds"
       },
       "post": {
-        "description": "Adds one private endpoint for Federated Database Instances and Online Archives to the specified projects. If the endpoint ID already exists and the associated comment is unchanged, Atlas Data Federation makes no change to the endpoint ID list. If the endpoint ID already exists and the associated comment is changed, Atlas Data Federation updates the comment value only in the endpoint ID list. If the endpoint ID doesn't exist, Atlas Data Federation appends the new endpoint to the list of endpoints in the endpoint ID list. Each region has an associated service name for the various endpoints. For the latest list of supported regions and their service names, see the external documentation.",
+        "description": "Adds one private endpoint for Federated Database Instances and Online Archives to the specified projects. If the endpoint ID already exists and the associated comment is unchanged, Atlas Data Federation makes no change to the endpoint ID list. If the endpoint ID already exists and the associated comment is changed, Atlas Data Federation updates the comment value only in the endpoint ID list. If the endpoint ID doesn't exist, Atlas Data Federation appends the new endpoint to the list of endpoints in the endpoint ID list. Atlas Data Federation supports AWS and Azure private endpoints. Each region has an associated AWS endpoint service or Azure private link service for the various endpoints. For the latest list of supported regions and their service names, see the external documentation.",
         "externalDocs": {
           "description": "Atlas Data Federation Regions and Service Names",
           "url": "https://www.mongodb.com/docs/atlas/data-federation/tutorial/config-private-endpoint/"
@@ -92905,6 +94148,9 @@
         "x-rolesRequirements": [
           "Project Owner"
         ],
+        "x-xgen-changelog": {
+          "2026-11-05": "Azure private endpoints are supported in all projects."
+        },
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Data-Federation/operation/createGroupPrivateNetworkSettingEndpointId",
         "x-xgen-operation-id-override": "createPrivateEndpointId"
       }
@@ -103771,6 +105017,71 @@
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Invoices/operation/getOrgAssociatedInvoices"
       }
     },
+    "/api/atlas/v2/orgs/{orgId}/backup/schedule": {
+      "get": {
+        "description": "Returns the cascading backup policy configured for the specified organization.",
+        "operationId": "listOrgBackupSchedule",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "$ref": "#/components/parameters/orgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtlasOrgBackupPolicyPreview"
+                },
+                "x-xgen-preview": {
+                  "name": "org-level-cascading-backup-policies",
+                  "public": "false"
+                },
+                "x-xgen-version": "preview"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return the Organization Backup Policy",
+        "tags": [
+          "Cloud Backups"
+        ],
+        "x-rolesRequirements": [
+          "Organization Read Only"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Cloud-Backups/operation/listOrgBackupSchedule"
+      }
+    },
     "/api/atlas/v2/orgs/{orgId}/billing/costExplorer/usage": {
       "post": {
         "description": "Creates a query process within the Cost Explorer for the given parameters. A token is returned that can be used to poll the status of the query and eventually retrieve the results.",
@@ -111685,7 +112996,7 @@
       "name": "Alerts"
     },
     {
-      "description": "Returns, adds, edits, and removes Atlas Search indexes for the specified cluster. Also returns and updates user-defined analyzers for the specified cluster.",
+      "description": "Returns, adds, edits, and removes MongoDB Search indexes for the specified cluster. Also returns and updates user-defined analyzers for the specified cluster.",
       "name": "Atlas Search"
     },
     {
