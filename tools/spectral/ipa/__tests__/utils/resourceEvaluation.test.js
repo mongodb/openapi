@@ -247,6 +247,44 @@ describe('tools/spectral/ipa/rulesets/functions/utils/resourceEvaluation.js', ()
         isSingletonResource: true,
       },
       {
+        description: 'top-level resource marked with x-xgen-IPA-singleton',
+        resourcePathItems: { '/me': { 'x-xgen-IPA-singleton': true, get: {} } },
+        isSingletonResource: true,
+      },
+      {
+        description: 'top-level marked singleton with a custom method',
+        resourcePathItems: {
+          '/me': { 'x-xgen-IPA-singleton': true, get: {} },
+          '/me:reset': { post: {} },
+        },
+        isSingletonResource: true,
+      },
+      {
+        description: 'top-level resource without the marker',
+        resourcePathItems: { '/me': { get: {} } },
+        isSingletonResource: false,
+      },
+      {
+        description: 'top-level resource with marker set to a non-true value',
+        resourcePathItems: { '/me': { 'x-xgen-IPA-singleton': 'true', get: {} } },
+        isSingletonResource: false,
+      },
+      {
+        description: 'top-level marked resource with POST',
+        resourcePathItems: { '/me': { 'x-xgen-IPA-singleton': true, get: {}, post: {} } },
+        isSingletonResource: false,
+      },
+      {
+        description: 'top-level marked resource with an instance path',
+        resourcePathItems: { '/me': { 'x-xgen-IPA-singleton': true, get: {} }, '/me/{id}': { get: {} } },
+        isSingletonResource: false,
+      },
+      {
+        description: 'marked resource that is not top-level',
+        resourcePathItems: { '/a/b': { 'x-xgen-IPA-singleton': true, get: {} } },
+        isSingletonResource: false,
+      },
+      {
         description: 'standard resource with custom methods',
         resourcePathItems: customMethodResource,
         isSingletonResource: false,

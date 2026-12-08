@@ -1,5 +1,6 @@
 export const VERB_OVERRIDE_EXTENSION = 'x-xgen-method-verb-override';
 export const OPERATION_ID_OVERRIDE_EXTENSION = 'x-xgen-operation-id-override';
+export const SINGLETON_EXTENSION = 'x-xgen-IPA-singleton';
 export const SERVER_COMPUTED_WHEN_CLIENT_OMITTED_EXTENSION = 'x-xgen-server-computed-when-client-omitted';
 
 /**
@@ -62,4 +63,14 @@ export function hasOperationIdOverride(operation) {
  */
 export function getOperationIdOverride(endpoint) {
   return endpoint[OPERATION_ID_OVERRIDE_EXTENSION];
+}
+
+/**
+ * Checks if a path item opts in to being a top-level singleton resource with "x-xgen-IPA-singleton: true"
+ *
+ * @param pathItem the path item to evaluate
+ * @returns {boolean} true if the path item has the extension set to true, otherwise false
+ */
+export function hasSingletonExtension(pathItem) {
+  return pathItem !== null && typeof pathItem === 'object' && pathItem[SINGLETON_EXTENSION] === true;
 }

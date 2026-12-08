@@ -1,4 +1,5 @@
 import { hasException } from './exceptions.js';
+import { hasSingletonExtension } from './extensions.js';
 
 export const AUTH_PREFIX = '/api/atlas/v2';
 export const UNAUTH_PREFIX = '/api/atlas/v2/unauth';
@@ -115,7 +116,12 @@ export function isSingletonResource(resourcePathItems) {
 
   const collectionPath = collectionIdentifier[0];
 
-  if (!resourceBelongsToSingleParent(collectionPath) || hasPostMethod(resourcePathItems[collectionPath])) {
+  if (hasPostMethod(resourcePathItems[collectionPath])) {
+    return false;
+  }
+
+  // A top-level resource (no parent) is a singleton only if it explicitly opts in with x-xgen-IPA-singleton: true
+  if (!resourceBelongsToSingleParent(collectionPath) && !isMarkedTopLevelSingleton(collectionPath, resourcePathItems)) {
     return false;
   }
 
@@ -126,6 +132,18 @@ export function isSingletonResource(resourcePathItems) {
   // If there are multiple paths, all additional paths must be custom methods
   const additionalPaths = resourcePaths.filter((p) => p !== collectionPath);
   return additionalPaths.every(isCustomMethodIdentifier);
+}
+
+/**
+ * Checks if the collection path is a top-level path (no parent resource) that opts in to being a singleton with the
+ * extension x-xgen-IPA-singleton: true. For example, '/me' with the extension returns true.
+ *
+ * @param {string} collectionPath the resource collection path
+ * @param {Object} resourcePathItems all path items for the resource
+ * @returns {boolean}
+ */
+export function isMarkedTopLevelSingleton(collectionPath, resourcePathItems) {
+  return isRootLevelResource(collectionPath) && hasSingletonExtension(resourcePathItems[collectionPath]);
 }
 
 /**
