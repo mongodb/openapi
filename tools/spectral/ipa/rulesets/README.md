@@ -184,6 +184,7 @@ For a collection-scoped Operations resource, such as '/resources/operations/{ope
 ##### Implementation details
 Rule checks for the following conditions:
   - Confirms that the existing OperationId is compliant with generated IPA Compliant OperationId
+  - Skips top-level singleton resources marked with `x-xgen-IPA-singleton: true` (e.g. '/me'), whose Operation ID names what the resource represents (e.g. 'getCurrentUser') rather than its path
 
 ##### Configuration
 This rule includes three configuration options:
@@ -198,6 +199,7 @@ Each Get operation, when:
 Except when:
   - the operation is declared a custom method by `x-xgen-method-verb-override` ([`operation.hasCustomMethodOverride`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#operationhascustommethodoverride))
   - the operation is declared a List method by `x-xgen-method-verb-override` ([`operation.hasListVerbOverride`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#operationhaslistverboverride))
+  - the path is a top-level singleton resource ([`resource.isTopLevelSingleton`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#resourceistoplevelsingleton))
 
 #### xgen-IPA-104-operation-id-length
 

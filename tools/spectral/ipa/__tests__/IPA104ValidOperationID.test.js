@@ -151,6 +151,40 @@ testRule('xgen-IPA-104-valid-operation-id', [
     errors: [],
   },
   {
+    name: 'top-level singleton marked with x-xgen-IPA-singleton is not checked',
+    document: {
+      paths: {
+        '/api/atlas/v2/me': {
+          'x-xgen-IPA-singleton': true,
+          get: {
+            operationId: 'getCurrentUser',
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'invalid method on a top-level path without x-xgen-IPA-singleton',
+    document: {
+      paths: {
+        '/api/atlas/v2/me/{userId}': {
+          get: {
+            operationId: 'getCurrentUser',
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        code: 'xgen-IPA-104-valid-operation-id',
+        message: "Invalid OperationID. Found 'getCurrentUser', expected 'getMe'. ",
+        path: ['paths', '/api/atlas/v2/me/{userId}', 'get', 'operationId'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
     name: 'valid method that needs ignoreList',
     document: {
       paths: {

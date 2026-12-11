@@ -7,6 +7,7 @@ import { isCollection, isInstance } from './path.js';
 import {
   anyPathHasException,
   getResponseIsAllReadOnly,
+  isMarkedTopLevelSingleton,
   isSingleResourceIdentifier,
   isSingletonResource,
   stripCustomMethodName,
@@ -85,6 +86,27 @@ export const isSingleton = defineCondition({
         '/groups/{groupId}/settings:reset',
         { '/groups/{groupId}/settings': { get: {} }, '/groups/{groupId}/settings:reset': { post: {} } },
         'the custom method path of a singleton, not its collection path'
+      ),
+    ],
+  },
+});
+
+export const isTopLevelSingleton = defineCondition({
+  id: 'resource.isTopLevelSingleton',
+  label: 'the path is a top-level singleton resource',
+  subject: 'resource',
+  definition:
+    'The path is a top-level collection path (`/me`) that opts in with `x-xgen-IPA-singleton: true`, and the resource it names has the singleton shape.',
+  fn: (ctx) =>
+    isMarkedTopLevelSingleton(ctx.resourcePath, ctx.resourcePathItems) && isSingletonResource(ctx.resourcePathItems),
+  examples: {
+    match: [example('/me', { '/me': { 'x-xgen-IPA-singleton': true, get: {} } }, 'opts in with the extension')],
+    noMatch: [
+      example('/me', { '/me': { get: {} } }, 'no x-xgen-IPA-singleton extension'),
+      example(
+        '/groups/{groupId}/settings',
+        { '/groups/{groupId}/settings': { get: {} } },
+        'singleton that belongs to a parent resource'
       ),
     ],
   },
