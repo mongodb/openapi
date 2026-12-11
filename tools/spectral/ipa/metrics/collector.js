@@ -6,6 +6,17 @@ export const EntryType = Object.freeze({
   ADOPTION: 'adoptions',
 });
 
+// Recorded only when IPA_TRACE=1, for tooling such as scripts/ipa-snapshot.js; the metrics pipeline never sees them.
+// Only rules built with defineRule record ENTERED, SKIPPED and INTERNAL_ERROR.
+export const TraceEntryType = Object.freeze({
+  // The rule function was called for the component
+  ENTERED: 'entered',
+  // A condition in the rule's appliesTo did not hold, so the rule did not apply ({ conditionId, failedAt })
+  SKIPPED: 'skipped',
+  // The rule's check threw ({ error, collected }: whether the error was also collected as an outcome)
+  INTERNAL_ERROR: 'internalErrors',
+});
+
 class Collector {
   static instance = null;
 
@@ -26,6 +37,11 @@ class Collector {
       [EntryType.ADOPTION]: [],
       [EntryType.EXCEPTION]: [],
     };
+
+    this.tracing = process.env.IPA_TRACE === '1';
+    if (this.tracing) {
+      Object.values(TraceEntryType).forEach((type) => (this.entries[type] = []));
+    }
 
     // IPA_COLLECTOR_FILE lets tooling (e.g. scripts/ipa-snapshot.js) direct the log to a private path
     this.fileName = process.env.IPA_COLLECTOR_FILE || 'ipa-collector-results-combined.log';
@@ -52,6 +68,24 @@ class Collector {
 
       this.entries[type].push(entry);
     }
+  }
+
+  /**
+   * Records a trace entry. Does nothing unless tracing is enabled (IPA_TRACE=1).
+   *
+   * @param {string} type one of TraceEntryType
+   * @param {Array<string>} componentId the JSON path of the component
+   * @param {string} ruleName
+   * @param {Object} [details] extra properties for the entry
+   */
+  trace(type, componentId, ruleName, details = {}) {
+    if (!this.tracing) {
+      return;
+    }
+    if (!Object.values(TraceEntryType).includes(type)) {
+      throw new Error(`Invalid trace entry type: ${type}`);
+    }
+    this.entries[type].push({ componentId: componentId.join('.'), ruleName, ...details });
   }
 
   flushToFile() {
