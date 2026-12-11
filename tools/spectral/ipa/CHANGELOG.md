@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+### [ipa-validation-ruleset-v12.1.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v12.0.1...ipa-validation-ruleset-v12.1.0)
+
+> 11 December 2026
+
+- docs(ipa): add AGENTS.md and split the IPA contributing guide [`#1636`](https://github.com/mongodb/openapi/pull/1636)
+- feat(ipa): CLOUDP-485344 support top-level singleton resources [`#1634`](https://github.com/mongodb/openapi/pull/1634)
+- chore(ipa): temporarily exempt MongosTopology effectiveAutoScaling from IPA-111 [`#1617`](https://github.com/mongodb/openapi/pull/1617)
+- chore(ipa): temporarily exempt MongosTopology effectiveAutoScaling from IPA-111 [`#1615`](https://github.com/mongodb/openapi/pull/1615)
+
 ### [ipa-validation-ruleset-v12.0.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v11.4.0...ipa-validation-ruleset-v12.0.0)
 
 > 12 November 2026
@@ -101,7 +110,7 @@ All notable changes to this project will be documented in this file. Dates are d
 
 ### [ipa-validation-ruleset-v10.0.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v9.1.1...ipa-validation-ruleset-v10.0.0)
 
-> 5 February 2026
+> 4 February 2026
 
 - feat(ipa): Support reset custom method for singletons [`#1122`](https://github.com/mongodb/openapi/pull/1122)
 - chore(ipa): bump @stoplight/spectral-core from 1.20.0 to 1.21.0 in /tools/spectral/ipa [`#1121`](https://github.com/mongodb/openapi/pull/1121)
