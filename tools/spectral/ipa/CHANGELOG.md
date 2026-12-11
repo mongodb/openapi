@@ -2,9 +2,7 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
-### [ipa-validation-ruleset-v12.1.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v12.0.1...ipa-validation-ruleset-v12.1.0)
-
-> 11 December 2026
+#### [12.1.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v12.0.1...12.1.0)
 
 - docs(ipa): add AGENTS.md and split the IPA contributing guide [`#1636`](https://github.com/mongodb/openapi/pull/1636)
 - feat(ipa): CLOUDP-485344 support top-level singleton resources [`#1634`](https://github.com/mongodb/openapi/pull/1634)
