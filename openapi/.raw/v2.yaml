@@ -14633,6 +14633,35 @@ components:
                         - CUSTOM
                     type: string
             type: object
+        CurrentUserResponse:
+            description: Identity of the MongoDB Cloud user that this request is authenticated as.
+            properties:
+                displayName:
+                    description: First and last name of the MongoDB Cloud user. Omitted when the user has neither.
+                    readOnly: true
+                    type: string
+                email:
+                    description: Primary email address of the MongoDB Cloud user. Omitted when the user has none.
+                    format: email
+                    readOnly: true
+                    type: string
+                sub:
+                    description: Subject identifier of the MongoDB Cloud user. Matches the `sub` claim in access tokens issued to this user.
+                    readOnly: true
+                    type: string
+                userId:
+                    description: Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. Use this value wherever the API accepts a `{userId}` path parameter.
+                    readOnly: true
+                    type: string
+                username:
+                    description: Username of the MongoDB Cloud user.
+                    readOnly: true
+                    type: string
+            required:
+                - sub
+                - userId
+                - username
+            type: object
         CursorsTotalClientCursorsSizeRawMetricThresholdView:
             properties:
                 metricName:
@@ -52771,7 +52800,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: 8ae8cc49bd07d61d5509d83ed7c736edcfa14c41
+    x-xgen-sha: a7ede1ccbbfdaa8ee8bdb89158a9711f86683e12
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -82491,6 +82520,46 @@ paths:
             x-xgen-owner-team: IAM Authorization
         x-xgen-IPA-exception:
             xgen-IPA-102-path-alternate-resource-name-path-param: API predates IPA validation.
+    /api/atlas/v2/me:
+        get:
+            description: Returns the identity of the MongoDB Cloud user that this request is authenticated as. Requests authenticated as an API key or a service account return 404. Requests authenticated with a temporary API key return 401.
+            operationId: getCurrentUser
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/pretty'
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            schema:
+                                $ref: '#/components/schemas/CurrentUserResponse'
+                            x-xgen-preview:
+                                public: "true"
+                            x-xgen-version: preview
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return the Current MongoDB Cloud User
+            tags:
+                - MongoDB Cloud Users
+            x-xgen-IPA-exception:
+                xgen-IPA-104-valid-operation-id: The path segment 'me' is a caller-relative alias; the resource it addresses is the current user.
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/MongoDB-Cloud-Users/operation/getCurrentUser
+            x-xgen-owner-team: IAM Identity Security
+        x-xgen-IPA-singleton: true
     /api/atlas/v2/openapi/info:
         get:
             description: This resource returns general information about the MongoDB Atlas Administration API OpenAPI Specification.

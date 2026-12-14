@@ -2797,6 +2797,35 @@ components:
                     pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
                     type: string
             type: object
+        CurrentUserResponse:
+            description: Identity of the MongoDB Cloud user that this request is authenticated as.
+            properties:
+                displayName:
+                    description: First and last name of the MongoDB Cloud user. Omitted when the user has neither.
+                    readOnly: true
+                    type: string
+                email:
+                    description: Primary email address of the MongoDB Cloud user. Omitted when the user has none.
+                    format: email
+                    readOnly: true
+                    type: string
+                sub:
+                    description: Subject identifier of the MongoDB Cloud user. Matches the `sub` claim in access tokens issued to this user.
+                    readOnly: true
+                    type: string
+                userId:
+                    description: Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user. Use this value wherever the API accepts a `{userId}` path parameter.
+                    readOnly: true
+                    type: string
+                username:
+                    description: Username of the MongoDB Cloud user.
+                    readOnly: true
+                    type: string
+            required:
+                - sub
+                - userId
+                - username
+            type: object
         DedicatedHardwareSpec20240805:
             description: The current hardware specifications for read only nodes in the region.
             oneOf:
@@ -4748,7 +4777,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: 8ae8cc49bd07d61d5509d83ed7c736edcfa14c41
+    x-xgen-sha: a7ede1ccbbfdaa8ee8bdb89158a9711f86683e12
 openapi: 3.0.1
 paths:
     /api/atlas/v2/defaultGroupLimits:
@@ -7038,6 +7067,67 @@ paths:
             x-sunset: "2026-11-12"
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Streams/operation/getGroupStreamsWorkspacePrivateEndpoint
             x-xgen-operation-id-override: getWorkspacePrivateEndpoint
+    /api/atlas/v2/me:
+        get:
+            description: |-
+                This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.
+
+                 Returns the identity of the MongoDB Cloud user that this request is authenticated as. Requests authenticated as an API key or a service account return 404. Requests authenticated with a temporary API key return 401.
+            operationId: getCurrentUser
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/pretty'
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            schema:
+                                $ref: '#/components/schemas/CurrentUserResponse'
+                            x-xgen-preview:
+                                public: "true"
+                            x-xgen-version: preview
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return the Current MongoDB Cloud User
+            tags:
+                - MongoDB Cloud Users
+            x-beta: true
+            x-codeSamples:
+                - label: Atlas CLI
+                  lang: cURL
+                  source: atlas api mongoDbCloudUsers getCurrentUser --help
+                - label: curl (Service Accounts)
+                  lang: cURL
+                  source: |-
+                    curl --include --header "Authorization: Bearer ${ACCESS_TOKEN}" \
+                      --header "Accept: application/vnd.atlas.preview+json" \
+                      -X GET "https://cloud.mongodb.com/api/atlas/v2/me?pretty=true"
+                - label: curl (Digest)
+                  lang: cURL
+                  source: |-
+                    curl --user "${PUBLIC_KEY}:${PRIVATE_KEY}" \
+                      --digest --include \
+                      --header "Accept: application/vnd.atlas.preview+json" \
+                      -X GET "https://cloud.mongodb.com/api/atlas/v2/me?pretty=true"
+            x-state:
+                color: '#B89D09'
+                label: PREVIEW
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/MongoDB-Cloud-Users/operation/getCurrentUser
+        x-xgen-IPA-singleton: true
     /api/atlas/v2/openapi/info:
         get:
             deprecated: true
@@ -7673,6 +7763,8 @@ tags:
       name: Flex Clusters
     - description: Returns User-Configurable Project Limits.
       name: Limit Description
+    - description: Returns, adds, and edits MongoDB Cloud users.
+      name: MongoDB Cloud Users
     - description: Returns information about the MongoDB Atlas Specification.
       name: OpenAPI
     - description: You can continually export mongod, mongos, and audit logs to an AWS S3 bucket. The new `/logIntegrations` API provides 1-minute log export on a best-effort basis. The existing `/pushBasedLogExport` API provides 5-minute log export and will be deprecated in the future. The log export integrations are managed at the project level.
