@@ -4,7 +4,7 @@ A new version of the IPA package is released when the version in `tools/spectral
 
 Prerequisites:
 
-- Node set up with `asdf install`, see [CONTRIBUTING.md](../../../../CONTRIBUTING.md#prerequisites).
+- Node set up with `asdf install` or `mise install`, see [CONTRIBUTING.md](../../../../CONTRIBUTING.md#prerequisites).
 - The changelog is generated from git tags, so run `git fetch --tags` first.
 
 Steps:
