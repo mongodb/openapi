@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- Node.js v20 or later
+- Node.js, managed with [asdf](https://asdf-vm.com/). The version is pinned in `tools/.tool-versions` and `tools/spectral/.tool-versions`. Run `asdf install` from the folder you work in (for example `tools/spectral/`) before any `npm` or `node` command.
 - npm v8 or later
 - Git
 - Go 1.21 or later (for CLI development)
