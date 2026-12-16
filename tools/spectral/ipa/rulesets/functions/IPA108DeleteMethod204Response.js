@@ -1,10 +1,12 @@
 import { evaluateAndCollectAdoptionStatus, handleInternalError } from './utils/collectionUtils.js';
 import { isSingleResourceIdentifier } from './utils/resourceEvaluation.js';
+import { isNonLegacyLongRunningOperation } from './utils/longRunningOperations.js';
 
 const ERROR_MESSAGE = 'DELETE method should return 204 No Content status code.';
 
 /**
- * Delete method should return 204 No Content status code
+ * Delete method should return 204 No Content status code, unless it starts a long-running operation
+ * defined by IPA-132, which returns 202 Accepted and is validated by the IPA-132 rules
  *
  * @param {object} input - The delete operation object
  * @param {object} _ - Unused
@@ -16,6 +18,10 @@ export default (input, _, { path, rule }) => {
   // Extract the path from context.path which is an array
   const pathString = path[1]; // Assuming path is ['paths', '/resource/{id}', 'delete']
   if (!isSingleResourceIdentifier(pathString)) {
+    return;
+  }
+
+  if (isNonLegacyLongRunningOperation(input)) {
     return;
   }
 

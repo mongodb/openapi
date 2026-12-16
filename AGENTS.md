@@ -21,3 +21,13 @@ Assisted-by: Claude Opus 4.5
 ```
 
 Add the trailer as the last line of the commit message, after a blank line. Do not add it to commits you wrote without an agent.
+
+### Pull request titles
+
+PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and CI checks them. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$` (the `IPA Commit Check` workflow). Put a Jira key, when there is one, in the description, not in the scope:
+
+```text
+feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations
+```
+
+Other PRs use the scope of the area they change, for example `fix(foascli): ...`. The title is the squash commit message, so write it for the changelog.

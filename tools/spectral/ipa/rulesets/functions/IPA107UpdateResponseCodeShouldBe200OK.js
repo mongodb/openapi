@@ -5,6 +5,7 @@ import {
   isSingleResourceIdentifier,
   isSingletonResource,
 } from './utils/resourceEvaluation.js';
+import { isNonLegacyLongRunningOperation } from './utils/longRunningOperations.js';
 import { checkResponseCodeAndReturnErrors } from './utils/validations/checkResponseCodeAndReturnErrors.js';
 
 const ERROR_MESSAGE =
@@ -20,6 +21,11 @@ export default (input, _, { path, documentInventory, rule }) => {
     !isSingleResourceIdentifier(resourcePath) &&
     !(isResourceCollectionIdentifier(resourcePath) && isSingletonResource(resourcePaths))
   ) {
+    return;
+  }
+
+  // An Update that starts a long-running operation returns 202 Accepted and is validated by the IPA-132 rules
+  if (isNonLegacyLongRunningOperation(input)) {
     return;
   }
 

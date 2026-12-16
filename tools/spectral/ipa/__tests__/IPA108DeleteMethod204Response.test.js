@@ -20,6 +20,49 @@ testRule('xgen-IPA-108-delete-method-return-204-response', [
     errors: [],
   },
   {
+    name: 'valid DELETE that starts a long-running operation returns 202',
+    document: {
+      paths: {
+        '/resource/{id}': {
+          delete: {
+            responses: {
+              202: {
+                description: 'Accepted',
+                headers: { Location: { schema: { type: 'string' } } },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'invalid DELETE with a legacy 202 response',
+    document: {
+      paths: {
+        '/resource/{id}': {
+          delete: {
+            'x-xgen-long-running-operation': { legacy: true },
+            responses: {
+              202: {
+                description: 'Accepted',
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        code: 'xgen-IPA-108-delete-method-return-204-response',
+        message: 'DELETE method should return 204 No Content status code.',
+        path: ['paths', '/resource/{id}', 'delete'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
     name: 'invalid DELETE with no responses',
     document: {
       paths: {
