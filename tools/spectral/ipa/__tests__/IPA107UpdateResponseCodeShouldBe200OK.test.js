@@ -4,6 +4,21 @@ import { DiagnosticSeverity } from '@stoplight/types';
 // Put
 testRule('xgen-IPA-107-update-method-response-code-is-200', [
   {
+    name: 'valid update that starts a long-running operation returns 202',
+    document: {
+      paths: {
+        '/resource/{id}': {
+          patch: {
+            responses: {
+              202: { description: 'Accepted', headers: { Location: { schema: { type: 'string' } } } },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
     name: 'valid methods',
     document: {
       paths: {
@@ -63,7 +78,7 @@ testRule('xgen-IPA-107-update-method-response-code-is-200', [
         '/resource/{id}/singleton': {
           put: {
             responses: {
-              202: {},
+              203: {},
               400: {},
               500: {},
             },
@@ -132,7 +147,7 @@ testRule('xgen-IPA-107-update-method-response-code-is-200', [
         '/resource/{id}/singleton': {
           put: {
             responses: {
-              202: {},
+              203: {},
               400: {},
               500: {},
             },
@@ -209,7 +224,7 @@ testRule('xgen-IPA-107-update-method-response-code-is-200', [
         '/resource/{id}/singleton': {
           patch: {
             responses: {
-              202: {},
+              203: {},
               400: {},
               500: {},
             },
@@ -278,7 +293,7 @@ testRule('xgen-IPA-107-update-method-response-code-is-200', [
         '/resource/{id}/singleton': {
           patch: {
             responses: {
-              202: {},
+              203: {},
               400: {},
               500: {},
             },

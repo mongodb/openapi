@@ -3,6 +3,21 @@ import { DiagnosticSeverity } from '@stoplight/types';
 
 testRule('xgen-IPA-106-create-method-response-code-is-201', [
   {
+    name: 'valid create that starts a long-running operation returns 202',
+    document: {
+      paths: {
+        '/resource': {
+          post: {
+            responses: {
+              202: { description: 'Accepted', headers: { Location: { schema: { type: 'string' } } } },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
     name: 'valid methods',
     document: {
       paths: {

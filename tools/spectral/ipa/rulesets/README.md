@@ -382,6 +382,7 @@ Create methods must return a 201 Created response code.
 ##### Implementation details
 Rule checks for the following conditions:
   - Applies only to POST methods on resource collection paths (non-singleton resources)
+  - Skips methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Verifies the 201 Created response code is present
   - Fails if the method lacks a 201 Created response or defines a different 2xx status code
 
@@ -470,6 +471,7 @@ The Update method response status code should be 200 OK.
 ##### Implementation details
 Validation checks the PATCH/PUT methods for single resource paths and [singleton resources](https://go/ipa/113).
 
+  - Skips methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Operation objects with `x-xgen-IPA-exception` for this rule are excluded from validation
 #### xgen-IPA-107-update-method-response-is-get-method-response
 
