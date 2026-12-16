@@ -4,7 +4,7 @@ Spectral rules that validate the Atlas OpenAPI spec against the MongoDB IPA guid
 
 ## Setup
 
-Run `asdf install` from `tools/spectral/` before any `npm` or `node` command, and check `node -v` (see [CONTRIBUTING.md](../../../CONTRIBUTING.md#prerequisites)). If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. A change to the pinned version also changes `node-version` in `.github/workflows/`.
+Run `asdf install` before any `npm` or `node` command, and check `node -v` (see [CONTRIBUTING.md](../../../CONTRIBUTING.md#prerequisites)). If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. A change to the pinned version also changes `node-version` in `.github/workflows/`.
 
 ## Commands
 
