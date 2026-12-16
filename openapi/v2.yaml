@@ -23470,6 +23470,60 @@ components:
                 - id
             title: ReplicaSet Events
             type: object
+        FreeClusterBackupSnapshot20261209Response:
+            description: Details for one snapshot of a free (M0) cluster.
+            properties:
+                expiration:
+                    description: Date and time when the download link no longer works. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                finishTime:
+                    description: Date and time when MongoDB Cloud completed writing this snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                id:
+                    description: Unique 24-hexadecimal digit string that identifies the snapshot.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                links:
+                    description: List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.
+                    externalDocs:
+                        description: Web Linking Specification (RFC 5988)
+                        url: https://datatracker.ietf.org/doc/html/rfc5988
+                    items:
+                        $ref: '#/components/schemas/Link'
+                    readOnly: true
+                    type: array
+                mongoDbVersion:
+                    description: MongoDB host version that the snapshot runs.
+                    readOnly: true
+                    type: string
+                scheduledTime:
+                    description: Date and time when MongoDB Cloud will take the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                startTime:
+                    description: Date and time when MongoDB Cloud began taking the snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                status:
+                    description: Phase of the workflow for this snapshot at the time this resource made this request.
+                    enum:
+                        - PENDING
+                        - QUEUED
+                        - RUNNING
+                        - FAILED
+                        - COMPLETED
+                    readOnly: true
+                    type: string
+            title: Free Cluster Backup Snapshot
+            type: object
         FreeComputeAutoScalingRules:
             description: Collection of settings that configures how a cluster might scale its cluster tier and whether the cluster can scale down.
             properties:
@@ -36288,6 +36342,32 @@ components:
                     description: List of returned documents that MongoDB Cloud provides when completing this request.
                     items:
                         $ref: '#/components/schemas/FlexBackupSnapshot20241113'
+                    readOnly: true
+                    type: array
+                totalCount:
+                    description: Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact.
+                    format: int32
+                    minimum: 0
+                    readOnly: true
+                    type: integer
+            required:
+                - results
+            type: object
+        PaginatedApiAtlasFreeClusterBackupSnapshot20261209View:
+            properties:
+                links:
+                    description: List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.
+                    externalDocs:
+                        description: Web Linking Specification (RFC 5988)
+                        url: https://datatracker.ietf.org/doc/html/rfc5988
+                    items:
+                        $ref: '#/components/schemas/Link'
+                    readOnly: true
+                    type: array
+                results:
+                    description: List of returned documents that MongoDB Cloud provides when completing this request.
+                    items:
+                        $ref: '#/components/schemas/FreeClusterBackupSnapshot20261209Response'
                     readOnly: true
                     type: array
                 totalCount:
@@ -50465,7 +50545,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: e342dc5e819d9acc83a00603febf1b118f0b4491
+    x-xgen-sha: cfe33088911ee09ec73572ae9b459678b992990b
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -67276,6 +67356,110 @@ paths:
                 "2026-05-07": Updated NO_PAYMENT_INFORMATION_FOUND error message to include a link for users to add a payment method when no payment info is found.
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Flex-Clusters/operation/tenantGroupFlexClusterUpgrade
             x-xgen-operation-id-override: tenantUpgrade
+    /api/atlas/v2/groups/{groupId}/freeClusters/{name}/backupSnapshots:
+        get:
+            description: Returns all snapshots of one free (M0) cluster from the specified project.
+            operationId: listGroupFreeClusterBackupSnapshots
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - $ref: '#/components/parameters/includeCount'
+                - $ref: '#/components/parameters/itemsPerPage'
+                - $ref: '#/components/parameters/pageNum'
+                - description: Human-readable label that identifies the free (M0) cluster.
+                  in: path
+                  name: name
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/PaginatedApiAtlasFreeClusterBackupSnapshot20261209View'
+                            x-xgen-version: "2026-12-09"
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return All Snapshots for One Free Cluster
+            tags:
+                - Free Cluster Snapshots
+            x-rolesRequirements:
+                - Project Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Free-Cluster-Snapshots/operation/listGroupFreeClusterBackupSnapshots
+            x-xgen-operation-id-override: listFreeBackupSnapshots
+    /api/atlas/v2/groups/{groupId}/freeClusters/{name}/backupSnapshots/{snapshotId}:
+        get:
+            description: Returns one snapshot of one free (M0) cluster from the specified project.
+            operationId: getGroupFreeClusterBackupSnapshot
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - description: Human-readable label that identifies the free (M0) cluster.
+                  in: path
+                  name: name
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+                - description: Unique 24-hexadecimal digit string that identifies the desired snapshot.
+                  in: path
+                  name: snapshotId
+                  required: true
+                  schema:
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/FreeClusterBackupSnapshot20261209Response'
+                            x-xgen-version: "2026-12-09"
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return One Snapshot for One Free Cluster
+            tags:
+                - Free Cluster Snapshots
+            x-rolesRequirements:
+                - Project Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Free-Cluster-Snapshots/operation/getGroupFreeClusterBackupSnapshot
+            x-xgen-operation-id-override: getFreeBackupSnapshot
     /api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics:
         get:
             description: Returns all MongoDB Search metric types available for one process in the specified project. You must have the Project Read Only or higher role to view the MongoDB Search metric types.
