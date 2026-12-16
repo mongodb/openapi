@@ -24,7 +24,7 @@ Add the trailer as the last line of the commit message, after a blank line. Do n
 
 ### Pull request titles
 
-PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and CI checks them. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$` (the `IPA Commit Check` workflow). Put a Jira key, when there is one, in the description, not in the scope:
+PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and, for IPA changes, the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$` (the `IPA Commit Check` workflow). Put a Jira key, when there is one, in the description, not in the scope:
 
 ```text
 feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations
