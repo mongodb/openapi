@@ -15,7 +15,7 @@ Run every command from the repository root. Use a recent rule as a model, for ex
 5. **Run the tests:** `npm test`.
 6. **Regenerate the docs:** `npm run gen-ipa-docs`, and commit the changes to `rulesets/README.md` and `rulesets/CONDITIONS.md`. Do not edit those two files by hand.
 7. **Format and lint:** `npm run format` and `npm run lint-js`.
-8. **Open the PR** with a conventional title scoped to IPA, for example `feat(ipa): add IPA-XXX rule for ...`.
+8. **Open the PR** with a conventional title scoped to IPA, for example `feat(ipa): add IPA-XXX rule for ...`. CI requires the pattern `^[a-z]+\(ipa\): .+$`.
 
 ## Choosing `given` and `then`
 

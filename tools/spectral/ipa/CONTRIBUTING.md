@@ -35,6 +35,6 @@ npm run lint-js        # ESLint
 - [ ] The code builds and CI tests pass
 - [ ] Unit tests are added or updated
 - [ ] `npm run gen-ipa-docs` was run and its output committed
-- [ ] The PR title is conventional and scoped to IPA, for example `fix(ipa): my fix`
+- [ ] The PR title is conventional and scoped to IPA, for example `fix(ipa): my fix`; CI requires the pattern `^[a-z]+\(ipa\): .+$`
 - [ ] Related issues are referenced, for example `Closes #123`
 - [ ] `CHANGELOG.md`, the version in `package.json` and `package-lock.json` are not changed (release PRs only)
