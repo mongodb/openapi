@@ -4,7 +4,7 @@ Spectral rules that validate the Atlas OpenAPI spec against the MongoDB IPA guid
 
 ## Setup
 
-Node comes from the root `.tool-versions`. Before any `npm` or `node` command, use whichever of `asdf` or `mise` is installed (`asdf install` or `mise install`) and check `node -v`. If neither is installed, ask the user how to install one; do not install a Node version manually. If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. See [CONTRIBUTING.md](../../../CONTRIBUTING.md#prerequisites). A change to the pinned version also changes `node-version` in `.github/workflows/`.
+Set up Node as described in the [root AGENTS.md](../../../AGENTS.md#setup) before running any command below.
 
 ## Commands
 

@@ -6,6 +6,12 @@ Working in `tools/spectral/ipa/` (IPA rules, tests, rule docs)? Read [`tools/spe
 
 For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Setup
+
+Node comes from the root `.tool-versions`. Before any `npm` or `node` command, use whichever of `asdf` or `mise` is installed (`asdf install` or `mise install`) and check `node -v`. If neither is installed, ask the user how to install one; do not install a Node version manually. If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. See [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites).
+
+CI uses the same Node major in every `actions/setup-node` step. A change to `.tool-versions` also changes `node-version` in `.github/workflows/` (`grep -rn node-version .github/workflows`), and the other way round.
+
 ## Commits
 
 Commits made with an AI agent end with an `Assisted-by` trailer naming the agent, the model and its version, taken from what is actually running, not guessed:
