@@ -4,7 +4,7 @@ A new version of the IPA package is released when the version in `tools/spectral
 
 Prerequisites:
 
-- Node is managed with [asdf](https://asdf-vm.com/). The version is pinned in `tools/spectral/.tool-versions`. Run `asdf install` from `tools/spectral/ipa` once, and again whenever the pinned version changes. Without the pinned version installed, `node` and `npm` fail with "No version is set for nodejs".
+- Node set up with asdf, see the [quick start](../CONTRIBUTING.md#quick-start). Without the pinned version installed, `node` and `npm` fail with "No version is set for nodejs".
 - The changelog is generated from git tags, so run `git fetch --tags` first.
 
 Steps:
