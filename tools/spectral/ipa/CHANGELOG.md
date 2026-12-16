@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
 
+#### [13.0.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v12.1.0...13.0.0)
+
+- feat(ipa): CLOUDP-493084 Skip IPA-106, IPA-107 and IPA-108 status checks for long-running operations [`#1652`](https://github.com/mongodb/openapi/pull/1652)
+
+#### [ipa-validation-ruleset-v12.1.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v12.0.1...ipa-validation-ruleset-v12.1.0)
+
+> 11 December 2026
+
+- docs(ipa): add AGENTS.md and split the IPA contributing guide [`#1636`](https://github.com/mongodb/openapi/pull/1636)
+- feat(ipa): CLOUDP-485344 support top-level singleton resources [`#1634`](https://github.com/mongodb/openapi/pull/1634)
+- chore(ipa): temporarily exempt MongosTopology effectiveAutoScaling from IPA-111 [`#1617`](https://github.com/mongodb/openapi/pull/1617)
+- chore(ipa): temporarily exempt MongosTopology effectiveAutoScaling from IPA-111 [`#1615`](https://github.com/mongodb/openapi/pull/1615)
+
 ### [ipa-validation-ruleset-v12.0.0](https://github.com/mongodb/openapi/compare/ipa-validation-ruleset-v11.4.0...ipa-validation-ruleset-v12.0.0)
 
 > 12 November 2026

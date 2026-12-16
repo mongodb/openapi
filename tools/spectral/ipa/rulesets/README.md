@@ -383,6 +383,7 @@ Create methods must return a 201 Created response code.
 Rule checks for the following conditions:
   - Applies only to POST methods on resource collection paths (non-singleton resources)
   - Verifies the 201 Created response code is present
+  - Skips methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Fails if the method lacks a 201 Created response or defines a different 2xx status code
 
 #### xgen-IPA-106-create-method-response-is-get-method-response
@@ -470,6 +471,7 @@ The Update method response status code should be 200 OK.
 ##### Implementation details
 Validation checks the PATCH/PUT methods for single resource paths and [singleton resources](https://go/ipa/113).
 
+  - Skips methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Operation objects with `x-xgen-IPA-exception` for this rule are excluded from validation
 #### xgen-IPA-107-update-method-response-is-get-method-response
 
@@ -590,11 +592,12 @@ Rule checks for the following conditions:
 #### xgen-IPA-108-delete-method-return-204-response
 
  ![error](https://img.shields.io/badge/error-red) 
-DELETE method must return 204 No Content.
+DELETE method must return 204 No Content, unless it starts a long-running operation.
 
 ##### Implementation details
 Rule checks for the following conditions:
   - Applies to all DELETE methods for single resource endpoints (with path parameters)
+  - Skips DELETE methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Verifies the 204 No Content response code is present
   - Fails if the method lacks a 204 No Content response or defines a different 2xx status code
   - Ensures no other 2xx response codes are defined
