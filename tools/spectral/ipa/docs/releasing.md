@@ -12,4 +12,4 @@ A new version of the IPA package is released when the version in `tools/spectral
 5. Run `npm run gen-ipa-changelog` from `tools/spectral/ipa` and commit the result. The changelog must be updated alongside a new release.
 6. Open a PR with a conventional title scoped to IPA: `ci(ipa): release new version x.x.x`.
 
-When the PR is approved and merged to main, the package is published to the npm registry automatically.
+When the PR is approved and merged to main, the package is published to the npm registry automatically, by the `Release IPA Package` workflow: it creates the `ipa-validation-ruleset-vX.X.X` tag, publishes to npm, then creates the GitHub release page with the version's changelog section as notes. The release page is only created after a successful publish. If a run failed after the tag was created, the tag exists without a release page: re-run the failed jobs of that workflow run.
