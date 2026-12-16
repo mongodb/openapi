@@ -95,6 +95,7 @@ jobs:
     if: >-
       !cancelled()
       && needs.publish.result == 'success'
+      && (needs.check-version.outputs.version_changed == 'true' || inputs.use_existing_tag == 'true')
       && (needs.create-tag.result == 'success' || needs.create-tag.result == 'skipped')
     env:
       GH_TOKEN: ${{ github.token }}
@@ -120,7 +121,7 @@ jobs:
           if [ ! -s release-notes.md ]; then
             echo "See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${TAG}/tools/spectral/ipa/CHANGELOG.md)." > release-notes.md
           fi
-          gh release create "${TAG}" --verify-tag --title "IPA Validation Ruleset v${VERSION}" --notes-file release-notes.md
+          gh release create "${TAG}" --verify-tag --latest=false --title "IPA Validation Ruleset v${VERSION}" --notes-file release-notes.md
 
   failure-handler:
     name: Failure Handler
