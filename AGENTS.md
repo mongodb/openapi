@@ -30,4 +30,4 @@ PR titles use the [conventional commits](https://www.conventionalcommits.org/en/
 feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations
 ```
 
-Other PRs use the scope of the area they change, for example `fix(foascli): ...`. The title is the squash commit message, so write it for the changelog.
+Other PRs use the scope of the area they change, for example `fix(foascli): ...`. The valid types and scopes are the `types` and `scopes` lists in [`.github/workflows/semantic-commit.yml`](.github/workflows/semantic-commit.yml) (the `Check Semantic PRs titles` check), so read them there instead of guessing. A new area needs its scope added to that list in the same PR. The title is the squash commit message, so write it for the changelog.
