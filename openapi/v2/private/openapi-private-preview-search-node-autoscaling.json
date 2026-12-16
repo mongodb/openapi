@@ -503,6 +503,16 @@
         ],
         "type": "object"
       },
+      "ApiSearchAutoScalingRequestView": {
+        "description": "Settings that let Atlas change the Search Node tier on its own. Bounds apply to the whole deployment, and Atlas scales each region and shard independently within them. Omit to preserve existing settings. Set to null to disable autoscaling and remove its settings. New deployments start with autoscaling off unless configured.",
+        "nullable": true,
+        "properties": {
+          "compute": {
+            "$ref": "#/components/schemas/ApiSearchComputeAutoScalingView"
+          }
+        },
+        "type": "object"
+      },
       "ApiSearchAutoScalingView": {
         "description": "Settings that let Atlas change the Search Node tier on its own. Bounds apply to the whole deployment, and Atlas scales each region and shard independently within them. Omit to keep autoscaling off.",
         "properties": {
@@ -650,14 +660,6 @@
             "description": "Autoscaling settings configured for this Search deployment.",
             "readOnly": true
           },
-          "baselineSpecs": {
-            "description": "List of starting settings for the Search Nodes in each cluster region.",
-            "items": {
-              "$ref": "#/components/schemas/ApiSearchDeploymentEffectiveSpecView"
-            },
-            "readOnly": true,
-            "type": "array"
-          },
           "effectiveSpecs": {
             "description": "List of settings that configure the Search Nodes for your cluster. Each entry describes one region or, when `shardId` is present, one shard in one region.",
             "items": {
@@ -697,8 +699,7 @@
             "type": "string"
           },
           "specs": {
-            "deprecated": true,
-            "description": "Deprecated: `specs` will be removed in a future release. We strongly recommend that you use `effectiveSpecs` instead.",
+            "description": "Resolved baseline settings for the Search Nodes in each cluster region. Autoscaling changes are reflected in `effectiveSpecs`.",
             "items": {
               "$ref": "#/components/schemas/ApiSearchDeploymentSpecView"
             },
@@ -787,12 +788,7 @@
       "ApiSearchDeploymentRequestView": {
         "properties": {
           "autoScaling": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ApiSearchAutoScalingView"
-              }
-            ],
-            "description": "Settings that let Atlas change the Search Node tier on its own. Bounds apply to the whole deployment, and Atlas scales each region and shard independently within them. Omit to keep autoscaling off."
+            "$ref": "#/components/schemas/ApiSearchAutoScalingRequestView"
           },
           "defaultNodeCount": {
             "description": "Default number of Search Nodes per region. Applied to a region without an explicit override.",
@@ -948,13 +944,13 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "42f35cf56210b74aa9e8b94ac73858df9dc338e9"
+    "x-xgen-sha": "d53e0f3f3fdd2a6e489d7d64550cca85d5f38722"
   },
   "openapi": "3.0.1",
   "paths": {
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/search/deployment": {
       "delete": {
-        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Deletes the Search Nodes for the specified cluster. Deprecated versions: v2-{2024-05-30}",
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Deletes the Search Nodes for the specified cluster. Deprecated versions: v2-{2026-12-09}, v2-{2024-05-30}",
         "operationId": "deleteGroupClusterSearchDeployment",
         "parameters": [
           {
@@ -1053,7 +1049,7 @@
         "x-xgen-operation-id-override": "deleteClusterSearchDeployment"
       },
       "get": {
-        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Returns the Search Nodes for the specified cluster. Deprecated versions: v2-{2025-03-12}, v2-{2024-05-30}, v2-{2023-01-01}",
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Returns the Search Nodes for the specified cluster. Deprecated versions: v2-{2026-12-09}, v2-{2025-03-12}, v2-{2024-05-30}, v2-{2023-01-01}",
         "operationId": "getGroupClusterSearchDeployment",
         "parameters": [
           {
@@ -1159,7 +1155,7 @@
         "x-xgen-operation-id-override": "getClusterSearchDeployment"
       },
       "patch": {
-        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Updates the Search Nodes for the specified cluster. Deprecated versions: v2-{2024-05-30}, v2-{2023-01-01}",
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Updates the Search Nodes for the specified cluster. Deprecated versions: v2-{2026-12-09}, v2-{2024-05-30}, v2-{2023-01-01}",
         "operationId": "updateGroupClusterSearchDeployment",
         "parameters": [
           {
@@ -1277,7 +1273,7 @@
         "x-xgen-operation-id-override": "updateClusterSearchDeployment"
       },
       "post": {
-        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Creates Search Nodes for the specified cluster. Deprecated versions: v2-{2024-05-30}",
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Creates Search Nodes for the specified cluster. Deprecated versions: v2-{2026-12-09}, v2-{2024-05-30}",
         "operationId": "createGroupClusterSearchDeployment",
         "parameters": [
           {
@@ -1411,7 +1407,7 @@
   ],
   "tags": [
     {
-      "description": "Returns, adds, edits, and removes Atlas Search indexes for the specified cluster. Also returns and updates user-defined analyzers for the specified cluster.",
+      "description": "Returns, adds, edits, and removes MongoDB Search indexes for the specified cluster. Also returns and updates user-defined analyzers for the specified cluster.",
       "name": "Atlas Search"
     }
   ],
