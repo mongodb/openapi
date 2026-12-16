@@ -590,11 +590,12 @@ Rule checks for the following conditions:
 #### xgen-IPA-108-delete-method-return-204-response
 
  ![error](https://img.shields.io/badge/error-red) 
-DELETE method must return 204 No Content.
+DELETE method must return 204 No Content, unless it starts a long-running operation.
 
 ##### Implementation details
 Rule checks for the following conditions:
   - Applies to all DELETE methods for single resource endpoints (with path parameters)
+  - Skips DELETE methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Verifies the 204 No Content response code is present
   - Fails if the method lacks a 204 No Content response or defines a different 2xx status code
   - Ensures no other 2xx response codes are defined
