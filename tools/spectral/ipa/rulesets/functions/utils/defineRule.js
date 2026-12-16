@@ -1,4 +1,5 @@
 // @ts-check
+import collector, { TraceEntryType } from '../../../metrics/collector.js';
 import { evaluateAndCollectAdoptionStatus, handleInternalError } from './collectionUtils.js';
 import { createRuleContext } from './ruleContext.js';
 
@@ -37,6 +38,10 @@ import { createRuleContext } from './ruleContext.js';
  * The conditions are attached to the function as `meta`, for generated docs and reports: `appliesTo`, and `checkUses` for
  * conditions the check evaluates itself (e.g. to pick an error message), which have no effect on whether the rule applies.
  *
+ * With IPA_TRACE=1 every call is traced (see TraceEntryType): `entered`, then either `skipped` with the condition that
+ * failed, or the collected outcome, or `internalErrors`. So for each rule and component:
+ *   entered = skipped + adoptions + violations + exceptions + internalErrors not collected as an outcome
+ *
  * @param {Object} spec
  * @param {Array<Condition>} [spec.appliesTo] conditions that must all hold, evaluated in order; the first that fails skips the
  *   rule, so a later condition may assume the earlier ones held. They run outside any try: a condition that throws fails the
@@ -64,14 +69,20 @@ export function defineRule({
   const collect = (ctx, errors) =>
     evaluateAndCollectAdoptionStatus(errors, ctx.ruleName, exceptionTarget(ctx), ctx.path);
 
+  const traceInternalError = (ctx, e, collected) =>
+    collector.trace(TraceEntryType.INTERNAL_ERROR, ctx.path, ctx.ruleName, { error: String(e), collected });
+
   const ruleFunction = (input, options, spectralContext) => {
     const ctx = createRuleContext(input, options, spectralContext, document);
     // Spectral names the function in the error when it throws, and every rule here would otherwise be 'ruleFunction'
     Object.defineProperty(ruleFunction, 'name', { value: ctx.ruleName });
+    collector.trace(TraceEntryType.ENTERED, ctx.path, ctx.ruleName);
 
     // Conditions are evaluated outside any try, so a condition that throws fails the lint run
     for (const condition of appliesTo) {
-      if (!ctx.is(condition)) {
+      const { pass, failedAt } = ctx.evaluate(condition);
+      if (!pass) {
+        collector.trace(TraceEntryType.SKIPPED, ctx.path, ctx.ruleName, { conditionId: condition.id, failedAt });
         return;
       }
     }
@@ -84,6 +95,7 @@ export function defineRule({
         try {
           errors = check(ctx);
         } catch (e) {
+          traceInternalError(ctx, e, true);
           errors = handleInternalError(ctx.ruleName, ctx.path, e);
         }
         return collect(ctx, errors);
@@ -92,6 +104,7 @@ export function defineRule({
         try {
           return collect(ctx, check(ctx));
         } catch (e) {
+          traceInternalError(ctx, e, false);
           return handleInternalError(ctx.ruleName, ctx.path, e);
         }
       case 'throw':

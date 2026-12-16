@@ -67,6 +67,16 @@ function compareByJson(a, b) {
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
+function withoutTrace(env) {
+  const rest = { ...env };
+  delete rest.IPA_TRACE;
+  return rest;
+}
+
+// Git hooks export GIT_INDEX_FILE (relative to the repo) and similar variables; inherited by a git command that runs
+// in another directory they point it at the wrong index and make `git worktree add` fail
+const gitEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+
 /**
  * Checks out a git ref into a temporary worktree that shares this checkout's node_modules, so the ruleset of that ref
  * can be run without touching the working tree. Nothing needs building.
@@ -76,16 +86,31 @@ function compareByJson(a, b) {
  */
 export function checkoutWorktree(ref) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ipa-worktree-'));
-  execFileSync('git', ['worktree', 'add', '--detach', dir, ref], { cwd: REPO_ROOT, stdio: 'ignore' });
+  execFileSync('git', ['worktree', 'add', '--detach', dir, ref], { cwd: REPO_ROOT, stdio: 'ignore', env: gitEnv() });
   fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(dir, 'node_modules'));
   return {
     dir,
     ruleset: path.join(dir, IPA_DIR_IN_REPO, 'ipa-spectral.yaml'),
-    remove: () => execFileSync('git', ['worktree', 'remove', '--force', dir], { cwd: REPO_ROOT, stdio: 'ignore' }),
+    remove: () =>
+      execFileSync('git', ['worktree', 'remove', '--force', dir], {
+        cwd: REPO_ROOT,
+        stdio: 'ignore',
+        env: gitEnv(),
+      }),
   };
 }
 
-export function takeSnapshot({ spec, out, ruleset = DEFAULT_RULESET }) {
+/**
+ * Lints a spec with Spectral in a subprocess and returns the raw findings and collector log.
+ *
+ * @param {Object} params
+ * @param {string} params.spec
+ * @param {string} params.ruleset
+ * @param {string} params.out a directory for Spectral's output files; they are removed afterwards
+ * @param {Object} [params.env] extra environment variables, e.g. { IPA_TRACE: '1' }
+ * @returns {{findings: Array<Object>, entries: Object<string, Array<Object>>}}
+ */
+export function runSpectral({ spec, ruleset, out, env = {} }) {
   fs.mkdirSync(out, { recursive: true });
   const rawFindingsFile = path.resolve(out, 'spectral-output.json');
   const rawCollectorFile = path.resolve(out, DEFAULT_COLLECTOR_FILE_NAME);
@@ -99,7 +124,8 @@ export function takeSnapshot({ spec, out, ruleset = DEFAULT_RULESET }) {
       cwd: out,
       encoding: 'utf-8',
       maxBuffer: 100 * 1024 * 1024,
-      env: { ...process.env, IPA_COLLECTOR_FILE: rawCollectorFile },
+      // Tracing adds entries to the collector log, so it is off unless the caller asks for it
+      env: { ...withoutTrace(process.env), ...env, IPA_COLLECTOR_FILE: rawCollectorFile },
     }
   );
 
@@ -115,15 +141,17 @@ export function takeSnapshot({ spec, out, ruleset = DEFAULT_RULESET }) {
   }
 
   const findings = normalizeFindings(JSON.parse(fs.readFileSync(rawFindingsFile, 'utf-8')));
-  const collectorEntries = fs.existsSync(rawCollectorFile)
-    ? normalizeCollectorEntries(JSON.parse(fs.readFileSync(rawCollectorFile, 'utf-8')))
-    : {};
-
-  fs.writeFileSync(path.join(out, 'findings.json'), JSON.stringify(findings, null, 2));
-  fs.writeFileSync(path.join(out, 'collector.json'), JSON.stringify(collectorEntries, null, 2));
+  const entries = fs.existsSync(rawCollectorFile) ? JSON.parse(fs.readFileSync(rawCollectorFile, 'utf-8')) : {};
   fs.rmSync(rawFindingsFile, { force: true });
   fs.rmSync(rawCollectorFile, { force: true });
+  return { findings, entries };
+}
 
+export function takeSnapshot({ spec, out, ruleset = DEFAULT_RULESET }) {
+  const { findings, entries } = runSpectral({ spec, ruleset, out });
+  const collectorEntries = normalizeCollectorEntries(entries);
+  fs.writeFileSync(path.join(out, 'findings.json'), JSON.stringify(findings, null, 2));
+  fs.writeFileSync(path.join(out, 'collector.json'), JSON.stringify(collectorEntries, null, 2));
   return { findings, collectorEntries };
 }
 

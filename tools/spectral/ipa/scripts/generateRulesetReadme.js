@@ -212,7 +212,9 @@ async function getConditionsFileContent() {
     'To change where several rules apply, change the condition once. ' +
     'Conditions are defined in [rulesets/functions/utils/conditions](https://github.com/mongodb/openapi/tree/main/tools/spectral/ipa/rulesets/functions/utils/conditions); ' +
     'to add one, see [CONTRIBUTING.md](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/CONTRIBUTING.md). ' +
-    'Only conditions used by at least one rule are listed.\n\n';
+    'Only conditions used by at least one rule are listed.\n\n' +
+    'Use `node tools/spectral/ipa/scripts/ipa-report.js conditions --spec <oas-file>` to see how many paths match each ' +
+    'condition.\n\n';
 
   const sorted = [...named.values()].sort((a, b) => a.id.localeCompare(b.id));
   sorted.forEach((condition) => {

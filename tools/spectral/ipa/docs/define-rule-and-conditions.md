@@ -63,3 +63,13 @@ export const isReset = defineCondition({
 - Reuse an existing condition. If a rule needs a different definition of the same concept, add a condition with `variantOf` and a `divergence` note instead of changing the shared one.
 - Combine conditions with `of: allOf(...)`, as `resource.isSingleton` does.
 - "Applies to" in `rulesets/README.md` and `rulesets/CONDITIONS.md` are generated from `label`s and `note`s by `npm run gen-ipa-docs`. Do not describe where a rule applies in its yaml description.
+
+## Tracing rules and conditions
+
+To see the effect of rules and conditions on a spec (see the header of each script for options):
+
+- `node tools/spectral/ipa/scripts/ipa-report.js funnel --spec <oas-file> --rule <name>`: how many components each condition excludes, and the outcomes. `--by-team` splits the counts by `x-xgen-owner-team`.
+- `node tools/spectral/ipa/scripts/ipa-report.js conditions --spec <oas-file>`: how many paths match each condition, and which rules use it.
+- `node tools/spectral/ipa/scripts/ipa-report.js diff --spec <oas-file> --base <git-ref>`: what changes when a definition changes. Both sides must include rule tracing; `--base-dir` takes an existing checkout instead of a ref.
+
+The reports turn tracing on themselves. To record a trace from a normal run, set `IPA_TRACE=1`; it is off by default and does not change findings.
