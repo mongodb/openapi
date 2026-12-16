@@ -4,9 +4,7 @@ Spectral rules that validate the Atlas OpenAPI spec against the MongoDB IPA guid
 
 ## Setup
 
-Node is managed with [asdf](https://asdf-vm.com/) for every operation in `tools/spectral/` (tests, lint, docs generation, snapshot compare, releases). The version is pinned in `tools/spectral/.tool-versions`. Before running any `npm` or `node` command, run `asdf install` from `tools/spectral/` and check with `node -v`. If a command fails with "No version is set for nodejs", the pinned version is not installed: install it, do not work around it with `ASDF_NODEJS_VERSION` or another installed Node, and do not edit `.tool-versions` unless the task is to change the pinned version.
-
-Keep CI in sync: every `actions/setup-node` step in `.github/workflows/` sets `node-version: '24.x'`, the same major as `.tool-versions`. A task that changes one must change the other in the same PR. List the steps with `grep -rn node-version .github/workflows`.
+Run `asdf install` from `tools/spectral/` before any `npm` or `node` command, and check `node -v` (see [CONTRIBUTING.md](../../../CONTRIBUTING.md#prerequisites)). If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. A change to the pinned version also changes `node-version` in `.github/workflows/`.
 
 ## Commands
 
