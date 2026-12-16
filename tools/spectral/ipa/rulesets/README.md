@@ -382,8 +382,8 @@ Create methods must return a 201 Created response code.
 ##### Implementation details
 Rule checks for the following conditions:
   - Applies only to POST methods on resource collection paths (non-singleton resources)
-  - Skips methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Verifies the 201 Created response code is present
+  - Skips methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Fails if the method lacks a 201 Created response or defines a different 2xx status code
 
 #### xgen-IPA-106-create-method-response-is-get-method-response
