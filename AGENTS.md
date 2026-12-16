@@ -4,6 +4,13 @@ This repository holds the Atlas OpenAPI specs, the Go tooling around them, and t
 
 Working in `tools/spectral/ipa/` (IPA rules, tests, rule docs)? Read [`tools/spectral/ipa/AGENTS.md`](tools/spectral/ipa/AGENTS.md) first. It has the commands, the hard rules and links to the guides.
 
+Working in the Go tooling? Read the guide of the module first. Each has its development loop:
+
+- [`tools/cli/AGENTS.md`](tools/cli/AGENTS.md): `foascli`, the CLI that generates the Federated OpenAPI spec and the API changelog.
+- [`tools/foas/AGENTS.md`](tools/foas/AGENTS.md): `foas`, the library `foascli` consumes. A change here can break `foascli`.
+
+Changing a file in `.github/workflows/`? CI lints workflow files with actionlint. Prefer pinning actions to a commit SHA, as most workflows do.
+
 For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Setup
