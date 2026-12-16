@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- Node.js, managed with [asdf](https://asdf-vm.com/). The version is pinned in `tools/.tool-versions` and `tools/spectral/.tool-versions`. Run `asdf install` from the folder you work in (for example `tools/spectral/`) before any `npm` or `node` command.
+- Node.js, managed with [asdf](https://asdf-vm.com/). The version is pinned in `tools/.tool-versions` and `tools/spectral/.tool-versions`. Run `asdf install` from the folder you work in (for example `tools/spectral/`) before any `npm` or `node` command. CI pins the same major in every `actions/setup-node` step (`node-version: '24.x'` in `.github/workflows/`). When you change the version in `.tool-versions`, update `node-version` in all those workflows in the same PR, and the other way round (`grep -rn node-version .github/workflows`).
 - npm v8 or later
 - Git
 - Go 1.21 or later (for CLI development)
