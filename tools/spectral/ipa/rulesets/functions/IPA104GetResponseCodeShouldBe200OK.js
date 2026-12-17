@@ -9,5 +9,5 @@ const ERROR_MESSAGE =
 export default defineRule({
   appliesTo: [isGetTarget],
   onInternalError: 'throw',
-  check: ({ input, path, ruleName }) => checkResponseCodeAndReturnErrors(input, '201', path, ruleName, ERROR_MESSAGE),
+  check: ({ input, path, ruleName }) => checkResponseCodeAndReturnErrors(input, '200', path, ruleName, ERROR_MESSAGE),
 });
