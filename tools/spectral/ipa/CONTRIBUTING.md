@@ -16,6 +16,7 @@ AI coding agents: start with [AGENTS.md](./AGENTS.md).
 | Understand `defineRule` and conditions           | [defineRule and conditions](./docs/define-rule-and-conditions.md) |
 | Handle exceptions, adoptions and violations      | [Exceptions and metrics](./docs/exceptions-and-metrics.md)        |
 | Work with resources and singletons               | [Resource evaluation](./docs/resource-evaluation.md)              |
+| See what a rule or condition change affects      | [ipa-report](./docs/define-rule-and-conditions.md#tracing-rules-and-conditions) |
 | Write tests, or check a refactor changes nothing | [Testing](./docs/testing.md)                                      |
 | Release a new package version                    | [Releasing](./docs/releasing.md)                                  |
 

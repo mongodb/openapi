@@ -25,7 +25,7 @@ export default defineRule({
 - `checkUses`: conditions the check evaluates itself, for example to pick an error message. They do not affect where the rule applies and are listed for the generated docs.
 - `exceptionTarget(ctx)`: the object that carries the exception, defaults to the input. Use it when the exception lives on another object, for example `ctx.pathItem`.
 - `document`: `'resolved'` (default) or `'unresolved'`. Use the unresolved document when the rule needs to see `$ref`s.
-- `onInternalError`: what happens if `check` throws: `'violation'` (default), `'return'` or `'throw'`.
+- `onInternalError`: what happens if `check` throws: `'violation'` (default), `'return'` or `'throw'`. With `'throw'` the exception ends the lint run, so for that component the count of entered equals outcomes in a trace does not hold.
 - `beforeCheck`: runs once the rule applies, outside any try, for failures that must stop the lint run.
 
 ## `RuleContext`
@@ -69,7 +69,7 @@ export const isReset = defineCondition({
 To see the effect of rules and conditions on a spec (see the header of each script for options):
 
 - `node tools/spectral/ipa/scripts/ipa-report.js funnel --spec <oas-file> --rule <name>`: how many components each condition excludes, and the outcomes. `--by-team` splits the counts by `x-xgen-owner-team`.
-- `node tools/spectral/ipa/scripts/ipa-report.js conditions --spec <oas-file>`: how many paths match each condition, and which rules use it.
+- `node tools/spectral/ipa/scripts/ipa-report.js conditions --spec <oas-file>`: how many paths match each path-level condition (conditions on paths, resources and path items; conditions on operations, responses and media types are not listed), and which rules use it.
 - `node tools/spectral/ipa/scripts/ipa-report.js diff --spec <oas-file> --base <git-ref>`: what changes when a definition changes. Both sides must include rule tracing; `--base-dir` takes an existing checkout instead of a ref.
 
 The reports turn tracing on themselves. To record a trace from a normal run, set `IPA_TRACE=1`; it is off by default and does not change findings.
