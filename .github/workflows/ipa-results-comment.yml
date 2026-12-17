@@ -2,12 +2,12 @@ name: IPA Rule Results Comment
 
 # Comments on pull requests that change the IPA ruleset with how the change moves the results on the raw spec:
 # per rule, the findings and collector entries (adoptions, violations, exceptions) it adds or removes. Informational
-# only, it never fails the pull request. Intentional rule changes are expected to move results.
+# only, it never fails the pull request. Intentional rule changes are expected to move results. It runs when the pull
+# request changes the IPA ruleset or already has this comment, and otherwise ends after one API call.
 on:
+  # No paths filter: a pull request that reverts all its IPA changes no longer matches one, and its earlier comment
+  # would stay out of date. The first step decides whether there is anything to do.
   pull_request:
-    paths:
-      - 'tools/spectral/ipa/**'
-      - '.github/workflows/ipa-results-comment.yml'
 
 permissions:
   contents: read
@@ -21,7 +21,27 @@ jobs:
   compare:
     runs-on: ubuntu-latest
     steps:
+      - name: Check whether the pull request changes the IPA ruleset or has a comment to update
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
+          comment=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- ipa-results-comment -->"))) | .id')
+          if grep -Eq '^(tools/spectral/ipa/|\.github/workflows/ipa-results-comment\.yml$)' <<< "$files"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$comment" ]; then
+            echo "The pull request no longer changes the IPA ruleset, but has a comment to update."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to do: no IPA changes and no earlier comment."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Checkout repository
+        if: steps.gate.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           # The merge commit and its parents. The first parent is the base branch as GitHub merged it, so a rule change
@@ -30,14 +50,17 @@ jobs:
           # The job runs the pull request's rule functions, so the token is not left in .git/config for them
           persist-credentials: false
       - name: Setup Node
+        if: steps.gate.outputs.run == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: '24.x'
           cache: 'npm'
       - name: Install npm dependencies
+        if: steps.gate.outputs.run == 'true'
         run: npm ci
       - name: Compare IPA results with the base
         id: compare
+        if: steps.gate.outputs.run == 'true'
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         # The script reports its own errors as status=error; this also covers one that stops it from starting.
