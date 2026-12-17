@@ -116,20 +116,43 @@ function sum(list) {
   return list.reduce((total, entry) => total + entry.count, 0);
 }
 
-function printSection(title, diff, verbose, describe) {
+function formatSection(title, diff, verbose, describe) {
   if (diff.size === 0) {
-    console.log(`${title}: identical`);
-    return;
+    return [`${title}: identical`];
   }
-  console.log(`${title}:`);
+  const lines = [`${title}:`];
   for (const rule of [...diff.keys()].sort()) {
     const { added, removed } = diff.get(rule);
-    console.log(`  ${rule}: +${sum(added)} -${sum(removed)}`);
+    lines.push(`  ${rule}: +${sum(added)} -${sum(removed)}`);
     if (verbose) {
-      removed.forEach((e) => console.log(`    - ${describe(e)}${e.count > 1 ? ` (x${e.count})` : ''}`));
-      added.forEach((e) => console.log(`    + ${describe(e)}${e.count > 1 ? ` (x${e.count})` : ''}`));
+      removed.forEach((e) => lines.push(`    - ${describe(e)}${e.count > 1 ? ` (x${e.count})` : ''}`));
+      added.forEach((e) => lines.push(`    + ${describe(e)}${e.count > 1 ? ` (x${e.count})` : ''}`));
     }
   }
+  return lines;
+}
+
+/**
+ * Formats a comparison as the lines this script prints: per section, the rules that gained (+) or lost (-) entries.
+ *
+ * @param {{findings: Map, collector: Object<string, Map>}} comparison see compareSnapshots
+ * @param {{verbose?: boolean}} [options] verbose also lists the entries themselves
+ * @returns {string[]}
+ */
+export function formatComparison({ findings, collector }, { verbose = false } = {}) {
+  const lines = formatSection('Findings', findings, verbose, (f) => `${f.path}: ${f.message}`);
+  for (const [type, diff] of Object.entries(collector)) {
+    lines.push(...formatSection(`Collector ${type}`, diff, verbose, (e) => e.componentId));
+  }
+  return lines;
+}
+
+/**
+ * @param {{findings: Map, collector: Object<string, Map>}} comparison see compareSnapshots
+ * @returns {boolean} true when both sides have the same findings and collector entries
+ */
+export function isIdentical({ findings, collector }) {
+  return findings.size === 0 && Object.values(collector).every((diff) => diff.size === 0);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -152,12 +175,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2);
   }
 
-  const { findings, collector } = byRef ? compareRefs(values) : compareSnapshots(positionals[0], positionals[1]);
-  printSection('Findings', findings, values.verbose, (f) => `${f.path}: ${f.message}`);
-  for (const [type, diff] of Object.entries(collector)) {
-    printSection(`Collector ${type}`, diff, values.verbose, (e) => e.componentId);
-  }
-
-  const identical = findings.size === 0 && Object.values(collector).every((diff) => diff.size === 0);
-  process.exit(identical ? 0 : 1);
+  const comparison = byRef ? compareRefs(values) : compareSnapshots(positionals[0], positionals[1]);
+  formatComparison(comparison, { verbose: values.verbose }).forEach((line) => console.log(line));
+  process.exit(isIdentical(comparison) ? 0 : 1);
 }
