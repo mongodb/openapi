@@ -1,32 +1,11 @@
-import { evaluateAndCollectAdoptionStatus } from './utils/collectionUtils.js';
-import { isSingleResourceIdentifier } from './utils/resourceEvaluation.js';
+// @ts-check
+import { defineRule } from './utils/defineRule.js';
+import { isInstance } from './utils/conditions/path.js';
 
 const ERROR_MESSAGE = 'DELETE method should not have a request body.';
 
-/**
- * Delete method should not have a request body
- *
- * @param {object} input - The delete operation object
- * @param {object} _ - Unused
- * @param {object} context - The context object containing the path
- */
-export default (input, _, { path, rule }) => {
-  // Check if the path is for a single resource (e.g., has path parameter)
-  // Extract the path from context.path which is an array
-  const ruleName = rule.name;
-  const pathString = path[1]; // Assuming path is ['paths', '/resource/{id}', 'delete']
-  if (!isSingleResourceIdentifier(pathString)) {
-    return;
-  }
-
-  let errors = [];
-  if (input.requestBody) {
-    errors = [
-      {
-        path,
-        message: ERROR_MESSAGE,
-      },
-    ];
-  }
-  return evaluateAndCollectAdoptionStatus(errors, ruleName, input, path);
-};
+export default defineRule({
+  appliesTo: [isInstance],
+  onInternalError: 'throw',
+  check: ({ input, path }) => (input.requestBody ? [{ path, message: ERROR_MESSAGE }] : []),
+});
