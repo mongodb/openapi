@@ -1,3 +1,4 @@
+// @ts-check
 import collector, { EntryType } from '../../../metrics/collector.js';
 import { EXCEPTION_EXTENSION, getUnnecessaryExceptionError, hasException } from './exceptions.js';
 
