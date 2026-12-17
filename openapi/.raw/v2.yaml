@@ -21999,6 +21999,7 @@ components:
                     - SQL_INTERFACE_ENABLED
                     - SQL_INTERFACE_DISABLED
                     - AUTO_EMBEDDING_INFERENCE_SCOPE_UPDATED
+                    - RERANK_INFERENCE_SCOPE_UPDATED
                     - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_REQUESTED
                     - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_STARTED
                     - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START
@@ -25002,6 +25003,90 @@ components:
                 - eventTypeName
                 - id
             title: ReplicaSet Events
+            type: object
+        FreeClusterBackupRestoreJob20261209Response:
+            description: Details for one restore job of a free (M0) cluster.
+            properties:
+                deliveryType:
+                    description: Means by which this resource returns the snapshot to the requesting MongoDB Cloud user.
+                    enum:
+                        - RESTORE
+                        - DOWNLOAD
+                    readOnly: true
+                    type: string
+                expirationDate:
+                    description: Date and time when the download link no longer works. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                groupId:
+                    description: Unique 24-hexadecimal digit string that identifies the project from which the restore job originated.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                id:
+                    description: Unique 24-hexadecimal digit string that identifies the restore job.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                links:
+                    description: List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.
+                    externalDocs:
+                        description: Web Linking Specification (RFC 5988)
+                        url: https://datatracker.ietf.org/doc/html/rfc5988
+                    items:
+                        $ref: '#/components/schemas/Link'
+                    readOnly: true
+                    type: array
+                restoreFinishedDate:
+                    description: Date and time when MongoDB Cloud completed writing this snapshot. MongoDB Cloud changes the status of the restore job to `CLOSED`. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                restoreScheduledDate:
+                    description: Date and time when MongoDB Cloud will restore this snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                snapshotFinishedDate:
+                    description: Date and time when MongoDB Cloud completed writing this snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.
+                    format: date-time
+                    readOnly: true
+                    type: string
+                snapshotId:
+                    description: Unique 24-hexadecimal digit string that identifies the snapshot to restore.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                snapshotUrl:
+                    description: 'Internet address from which you can download the compressed snapshot files. The resource returns this parameter when  `"deliveryType" : "DOWNLOAD"`.'
+                    readOnly: true
+                    type: string
+                status:
+                    description: Phase of the restore workflow for this job at the time this resource made this request.
+                    enum:
+                        - PENDING
+                        - QUEUED
+                        - RUNNING
+                        - FAILED
+                        - COMPLETED
+                    readOnly: true
+                    type: string
+                targetDeploymentItemName:
+                    description: Human-readable label that identifies the instance or cluster on the target project to which you want to restore the snapshot. You can restore the snapshot to another free, flex, or dedicated cluster tier.
+                    pattern: ^[\p{L}\p{N}\-_.(),:&@+']{1,64}$
+                    readOnly: true
+                    type: string
+                targetGroupId:
+                    description: Unique 24-hexadecimal digit string that identifies the project that contains the instance or cluster to which you want to restore the snapshot.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+            title: Free Cluster Backup Restore Job
             type: object
         FreeClusterBackupSnapshot20261209Response:
             description: Details for one snapshot of a free (M0) cluster.
@@ -33429,6 +33514,7 @@ components:
                 - SQL_INTERFACE_ENABLED
                 - SQL_INTERFACE_DISABLED
                 - AUTO_EMBEDDING_INFERENCE_SCOPE_UPDATED
+                - RERANK_INFERENCE_SCOPE_UPDATED
                 - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_REQUESTED
                 - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_STARTED
                 - CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START
@@ -39643,7 +39729,7 @@ components:
                 - results
             type: object
         PaginatedOperationResponse:
-            description: Paginated Auto-Embedding inference scope operations.
+            description: Paginated inference scope operations.
             properties:
                 links:
                     description: List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.
@@ -42813,6 +42899,34 @@ components:
                 - effective
                 - mutable
                 - source
+            type: object
+        RerankInferenceScopeUpdateRequest:
+            description: Request to update the configured inference scope for reranking queries.
+            properties:
+                configured:
+                    $ref: '#/components/schemas/RerankInferenceScopeUpdateRequestConfigured'
+            type: object
+        RerankInferenceScopeUpdateRequestConfigured:
+            description: Cloud and geographic dimensions to configure atomically. Use "AUTO" on both cloud and geography together to return to Atlas-managed scope. Unsupported (cloud, geography) combinations return 400 Bad Request.
+            properties:
+                cloud:
+                    description: Cloud provider scope. Use "AUTO" with geography "AUTO" for Atlas-managed scope, or "ANY" for a cloud-agnostic explicit scope. Additional cloud values may be supported in future API versions.
+                    enum:
+                        - AUTO
+                        - ANY
+                        - AWS
+                    type: string
+                geography:
+                    description: Geographic scope. Use "AUTO" with cloud "AUTO" for Atlas-managed scope, or "ANY" for a geography-agnostic explicit scope. Additional geography values may be supported in future API versions.
+                    enum:
+                        - AUTO
+                        - ANY
+                        - EU
+                        - US
+                    type: string
+            required:
+                - cloud
+                - geography
             type: object
         ResourceEventTypeView:
             description: Unique identifier of event type.
@@ -52998,7 +53112,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: b9054af42ad09d29b805a22fb4fe0f319d95e46b
+    x-xgen-sha: 5890cfa326b223d1cd40801293293991b6af7d10
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -64537,8 +64651,248 @@ paths:
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/getGroupClusterRerankInference
             x-xgen-operation-id-override: getRerankInference
             x-xgen-owner-team: search-ai
-        x-xgen-IPA-exception:
-            xgen-IPA-113-singleton-should-have-update-method: The update operation is defined in a stacked follow-up change.
+        patch:
+            description: Updates the configured inference scope for reranking queries on the specified cluster.
+            operationId: updateGroupClusterRerankInference
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Name of the cluster for which to update the inference scope.
+                  in: path
+                  name: clusterName
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+            requestBody:
+                content:
+                    application/vnd.atlas.preview+json:
+                        schema:
+                            $ref: '#/components/schemas/RerankInferenceScopeUpdateRequest'
+                        x-xgen-preview:
+                            public: "true"
+                        x-xgen-version: preview
+                description: Reranking inference scope update.
+                required: true
+            responses:
+                "202":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            x-xgen-preview:
+                                public: "true"
+                            x-xgen-version: preview
+                    description: Accepted
+                    headers:
+                        Location:
+                            description: URI of the Operation resource to poll.
+                            required: true
+                            schema:
+                                description: URI of the Operation resource to poll.
+                                format: uri
+                                type: string
+                            style: simple
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "409":
+                    $ref: '#/components/responses/conflict'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Update the Reranking Inference Scope for One Cluster
+            tags:
+                - Clusters
+            x-rolesRequirements:
+                - Project Search Index Editor
+            x-xgen-IPA-exception:
+                xgen-IPA-107-update-method-response-code-is-200: Inference scope updates are asynchronous and return an Operation resource location for polling.
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/updateGroupClusterRerankInference
+            x-xgen-long-running-operation:
+                legacy: false
+            x-xgen-operation-id-override: updateRerankInference
+            x-xgen-owner-team: search-ai
+    /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/rerankInference/operations:
+        get:
+            description: Returns tracked reranking inference scope operations for one cluster.
+            operationId: listGroupClusterRerankInferenceOperations
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/itemsPerPage'
+                - $ref: '#/components/parameters/includeCount'
+                - $ref: '#/components/parameters/pageNum'
+                - $ref: '#/components/parameters/pretty'
+                - description: Name of the cluster for which to return operations.
+                  in: path
+                  name: clusterName
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            schema:
+                                $ref: '#/components/schemas/PaginatedOperationResponse'
+                            x-xgen-preview:
+                                public: "true"
+                            x-xgen-version: preview
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return Reranking Inference Scope Operations for One Cluster
+            tags:
+                - Clusters
+            x-rolesRequirements:
+                - Project Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/listGroupClusterRerankInferenceOperations
+            x-xgen-operation-id-override: listRerankInferenceOperations
+            x-xgen-owner-team: search-ai
+    /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/rerankInference/operations/{operationId}:
+        get:
+            description: Returns one tracked reranking inference scope operation.
+            operationId: getGroupClusterRerankInferenceOperation
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Name of the cluster for which to return an operation.
+                  in: path
+                  name: clusterName
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+                - description: Unique identifier of the operation.
+                  in: path
+                  name: operationId
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            schema:
+                                $ref: '#/components/schemas/OperationResponse'
+                            x-xgen-preview:
+                                public: "true"
+                            x-xgen-version: preview
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return One Reranking Inference Scope Operation
+            tags:
+                - Clusters
+            x-rolesRequirements:
+                - Project Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/getGroupClusterRerankInferenceOperation
+            x-xgen-operation-id-override: getRerankInferenceOperation
+            x-xgen-owner-team: search-ai
+    /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/rerankInference:reset:
+        post:
+            description: Resets the explicit inference scope so that Atlas manages the reranking scope.
+            operationId: resetGroupClusterRerankInference
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Name of the cluster for which to reset the inference scope.
+                  in: path
+                  name: clusterName
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+            responses:
+                "202":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            x-xgen-preview:
+                                public: "true"
+                            x-xgen-version: preview
+                    description: Accepted
+                    headers:
+                        Location:
+                            description: URI of the Operation resource to poll.
+                            required: true
+                            schema:
+                                description: URI of the Operation resource to poll.
+                                format: uri
+                                type: string
+                            style: simple
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "409":
+                    $ref: '#/components/responses/conflict'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Reset the Reranking Inference Scope for One Cluster
+            tags:
+                - Clusters
+            x-rolesRequirements:
+                - Project Search Index Editor
+            x-xgen-IPA-exception:
+                xgen-IPA-113-reset-method-must-return-200-OK: Inference scope resets are asynchronous and return an Operation resource location for polling.
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/resetGroupClusterRerankInference
+            x-xgen-long-running-operation:
+                legacy: false
+            x-xgen-operation-id-override: resetRerankInference
+            x-xgen-owner-team: search-ai
     /api/atlas/v2/groups/{groupId}/clusters/{clusterName}/restartPrimaries:
         post:
             description: Starts a failover test for the specified cluster in the specified project. Clusters contain a group of hosts that maintain the same data set. A failover test checks how MongoDB Cloud handles the failure of the cluster's primary node. During the test, MongoDB Cloud shuts down the primary node and elects a new primary.
@@ -71266,6 +71620,66 @@ paths:
             x-xgen-hidden-env:
                 envs: qa,stage,prod
             x-xgen-operation-id-override: getFreeBackupSnapshot
+            x-xgen-owner-team: Atlas Growth
+    /api/atlas/v2/groups/{groupId}/freeClusters/{name}/backupSnapshots/{snapshotId}:download:
+        post:
+            description: Requests one snapshot for the specified free (M0) cluster. This resource returns a `snapshotUrl` that you can use to download the snapshot. This `snapshotUrl` remains active for six hours after you make the request.
+            operationId: downloadGroupFreeClusterBackupSnapshot
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Human-readable label that identifies the free (M0) cluster.
+                  in: path
+                  name: name
+                  required: true
+                  schema:
+                    pattern: ^[a-zA-Z0-9][a-zA-Z0-9-]*$
+                    type: string
+                - description: Unique 24-hexadecimal digit string that identifies the snapshot to download.
+                  in: path
+                  name: snapshotId
+                  required: true
+                  schema:
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/FreeClusterBackupRestoreJob20261209Response'
+                            x-xgen-version: "2026-12-09"
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "409":
+                    $ref: '#/components/responses/conflict'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Download One Free Cluster Snapshot
+            tags:
+                - Free Cluster Snapshots
+            x-rolesRequirements:
+                - Project Backup Export Operator
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Free-Cluster-Snapshots/operation/downloadGroupFreeClusterBackupSnapshot
+            x-xgen-hidden-env:
+                envs: qa,stage,prod
+            x-xgen-operation-id-override: downloadFreeBackupSnapshot
             x-xgen-owner-team: Atlas Growth
     /api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics:
         get:

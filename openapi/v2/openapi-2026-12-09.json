@@ -23118,6 +23118,7 @@
               "SQL_INTERFACE_ENABLED",
               "SQL_INTERFACE_DISABLED",
               "AUTO_EMBEDDING_INFERENCE_SCOPE_UPDATED",
+              "RERANK_INFERENCE_SCOPE_UPDATED",
               "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_REQUESTED",
               "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_STARTED",
               "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START",
@@ -26903,6 +26904,109 @@
           "id"
         ],
         "title": "ReplicaSet Events",
+        "type": "object"
+      },
+      "FreeClusterBackupRestoreJob20261209Response": {
+        "description": "Details for one restore job of a free (M0) cluster.",
+        "properties": {
+          "deliveryType": {
+            "description": "Means by which this resource returns the snapshot to the requesting MongoDB Cloud user.",
+            "enum": [
+              "RESTORE",
+              "DOWNLOAD"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "expirationDate": {
+            "description": "Date and time when the download link no longer works. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "groupId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the project from which the restore job originated.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique 24-hexadecimal digit string that identifies the restore job.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "links": {
+            "description": "List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.",
+            "externalDocs": {
+              "description": "Web Linking Specification (RFC 5988)",
+              "url": "https://datatracker.ietf.org/doc/html/rfc5988"
+            },
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "restoreFinishedDate": {
+            "description": "Date and time when MongoDB Cloud completed writing this snapshot. MongoDB Cloud changes the status of the restore job to `CLOSED`. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "restoreScheduledDate": {
+            "description": "Date and time when MongoDB Cloud will restore this snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "snapshotFinishedDate": {
+            "description": "Date and time when MongoDB Cloud completed writing this snapshot. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "snapshotId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the snapshot to restore.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "snapshotUrl": {
+            "description": "Internet address from which you can download the compressed snapshot files. The resource returns this parameter when  `\"deliveryType\" : \"DOWNLOAD\"`.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Phase of the restore workflow for this job at the time this resource made this request.",
+            "enum": [
+              "PENDING",
+              "QUEUED",
+              "RUNNING",
+              "FAILED",
+              "COMPLETED"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "targetDeploymentItemName": {
+            "description": "Human-readable label that identifies the instance or cluster on the target project to which you want to restore the snapshot. You can restore the snapshot to another free, flex, or dedicated cluster tier.",
+            "pattern": "^[\\p{L}\\p{N}\\-_.(),:&@+']{1,64}$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "targetGroupId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the project that contains the instance or cluster to which you want to restore the snapshot.",
+            "example": "32b6e34b3d91647abb20e7b8",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "title": "Free Cluster Backup Restore Job",
         "type": "object"
       },
       "FreeClusterBackupSnapshot20261209Response": {
@@ -36716,6 +36820,7 @@
           "SQL_INTERFACE_ENABLED",
           "SQL_INTERFACE_DISABLED",
           "AUTO_EMBEDDING_INFERENCE_SCOPE_UPDATED",
+          "RERANK_INFERENCE_SCOPE_UPDATED",
           "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_REQUESTED",
           "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_STARTED",
           "CLUSTER_OVERLOAD_PROTECTION_SIMULATION_FAILED_TO_START",
@@ -59792,7 +59897,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "b9054af42ad09d29b805a22fb4fe0f319d95e46b"
+    "x-xgen-sha": "5890cfa326b223d1cd40801293293991b6af7d10"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -89329,6 +89434,117 @@
         ],
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Free-Cluster-Snapshots/operation/getGroupFreeClusterBackupSnapshot",
         "x-xgen-operation-id-override": "getFreeBackupSnapshot"
+      }
+    },
+    "/api/atlas/v2/groups/{groupId}/freeClusters/{name}/backupSnapshots/{snapshotId}:download": {
+      "post": {
+        "description": "Requests one snapshot for the specified free (M0) cluster. This resource returns a `snapshotUrl` that you can use to download the snapshot. This `snapshotUrl` remains active for six hours after you make the request.",
+        "operationId": "downloadGroupFreeClusterBackupSnapshot",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "description": "Human-readable label that identifies the free (M0) cluster.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique 24-hexadecimal digit string that identifies the snapshot to download.",
+            "in": "path",
+            "name": "snapshotId",
+            "required": true,
+            "schema": {
+              "example": "32b6e34b3d91647abb20e7b8",
+              "pattern": "^([a-f0-9]{24})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.2026-12-09+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeClusterBackupRestoreJob20261209Response"
+                },
+                "x-xgen-version": "2026-12-09"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Download One Free Cluster Snapshot",
+        "tags": [
+          "Free Cluster Snapshots"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Atlas CLI",
+            "source": "atlas api freeClusterSnapshots downloadFreeBackupSnapshot --help"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "import (\n\t\"os\"\n\t\"context\"\n\t\"log\"\n\tsdk \"go.mongodb.org/atlas-sdk/v20261209001/admin\"\n)\n\nfunc main() {\n\tctx := context.Background()\n\tclientID := os.Getenv(\"MONGODB_ATLAS_CLIENT_ID\")\n\tclientSecret := os.Getenv(\"MONGODB_ATLAS_CLIENT_SECRET\")\n\n\t// See https://dochub.mongodb.org/core/atlas-go-sdk-oauth\n\tclient, err := sdk.NewClient(sdk.UseOAuthAuth(clientID, clientSecret))\n\n\tif err != nil {\n\t\tlog.Fatalf(\"Error: %v\", err)\n\t}\n\n\tparams = &sdk.DownloadGroupFreeClusterBackupSnapshotApiParams{}\n\tsdkResp, httpResp, err := client.FreeClusterSnapshotsApi.\n\t\tDownloadGroupFreeClusterBackupSnapshotWithParams(ctx, params).\n\t\tExecute()\n}\n"
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Service Accounts)",
+            "source": "curl --include --header \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --header \"Accept: application/vnd.atlas.2026-12-09+json\" \\\n  --header \"Content-Type: application/json\" \\\n  -X POST \"https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/freeClusters/{name}/backupSnapshots/{snapshotId}:download\" \\\n  -d '{ <Payload> }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Digest)",
+            "source": "curl --user \"${PUBLIC_KEY}:${PRIVATE_KEY}\" \\\n  --digest --include \\\n  --header \"Accept: application/vnd.atlas.2026-12-09+json\" \\\n  --header \"Content-Type: application/json\" \\\n  -X POST \"https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/freeClusters/{name}/backupSnapshots/{snapshotId}:download\" \\\n  -d '{ <Payload> }'"
+          }
+        ],
+        "x-rolesRequirements": [
+          "Project Backup Export Operator"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Free-Cluster-Snapshots/operation/downloadGroupFreeClusterBackupSnapshot",
+        "x-xgen-operation-id-override": "downloadFreeBackupSnapshot"
       }
     },
     "/api/atlas/v2/groups/{groupId}/hosts/{processId}/fts/metrics": {
