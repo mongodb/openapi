@@ -5411,6 +5411,107 @@
         "title": "Replication Specifications",
         "type": "object"
       },
+      "RerankConfiguredInferenceScope": {
+        "description": "Configured cloud and geographic dimensions. Both values are AUTO when Atlas selects the scope.",
+        "properties": {
+          "cloud": {
+            "description": "Configured cloud provider scope.",
+            "enum": [
+              "AUTO",
+              "ANY",
+              "AWS"
+            ],
+            "type": "string"
+          },
+          "geography": {
+            "description": "Configured geographic scope.",
+            "enum": [
+              "AUTO",
+              "ANY",
+              "EU",
+              "US"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "cloud",
+          "geography"
+        ],
+        "type": "object"
+      },
+      "RerankEffectiveInferenceScope": {
+        "description": "Cloud and geographic dimensions that Atlas applies to this cluster.",
+        "properties": {
+          "cloud": {
+            "description": "Effective cloud provider scope.",
+            "enum": [
+              "ANY",
+              "AWS"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "geography": {
+            "description": "Effective geographic scope.",
+            "enum": [
+              "ANY",
+              "EU",
+              "US"
+            ],
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "readOnly": true,
+        "required": [
+          "cloud",
+          "geography"
+        ],
+        "type": "object"
+      },
+      "RerankInferenceScopeResponse": {
+        "description": "Configured and effective inference scope for reranking queries on one cluster.",
+        "properties": {
+          "configured": {
+            "$ref": "#/components/schemas/RerankConfiguredInferenceScope"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/RerankEffectiveInferenceScope"
+          },
+          "mutable": {
+            "description": "Flag that indicates whether the inference scope can be configured.",
+            "readOnly": true,
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Reason code that explains why the inference scope cannot be configured.",
+            "enum": [
+              "UNSUPPORTED_QUERY_TIER",
+              "UNSUPPORTED_CLUSTER_TYPE"
+            ],
+            "nullable": true,
+            "readOnly": true,
+            "type": "string"
+          },
+          "source": {
+            "description": "Source from which Atlas derived the effective inference scope.",
+            "enum": [
+              "DEFAULT",
+              "CONFIGURED"
+            ],
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "configured",
+          "effective",
+          "mutable",
+          "source"
+        ],
+        "type": "object"
+      },
       "ResourcePolicyReference": {
         "description": "Atlas Resource Policy that caused the request to be denied.",
         "properties": {
@@ -5804,7 +5905,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "c0c64a50d981f1184a15d2e17d08e3b5eab3ab02"
+    "x-xgen-sha": "422aa5aaf1dfa4297930785a6989eb88f7ad6a85"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -7551,6 +7652,106 @@
         },
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/updateGroupClusterPrivateEndpointConnectionString",
         "x-xgen-operation-id-override": "updateEndpointConnectionString"
+      }
+    },
+    "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/rerankInference": {
+      "get": {
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Returns the configured and effective inference scope for reranking queries on the specified cluster.",
+        "operationId": "getGroupClusterRerankInference",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          },
+          {
+            "description": "Name of the cluster for which to return the inference scope.",
+            "in": "path",
+            "name": "clusterName",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9-]*$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RerankInferenceScopeResponse"
+                },
+                "x-xgen-preview": {
+                  "public": "true"
+                },
+                "x-xgen-version": "preview"
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/HeaderRateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/HeaderRateLimitRemaining"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/tooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return the Reranking Inference Scope for One Cluster",
+        "tags": [
+          "Clusters"
+        ],
+        "x-beta": true,
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Atlas CLI",
+            "source": "atlas api clusters getRerankInference --help"
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Service Accounts)",
+            "source": "curl --include --header \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --header \"Accept: application/vnd.atlas.preview+json\" \\\n  -X GET \"https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/rerankInference?pretty=true\""
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Digest)",
+            "source": "curl --user \"${PUBLIC_KEY}:${PRIVATE_KEY}\" \\\n  --digest --include \\\n  --header \"Accept: application/vnd.atlas.preview+json\" \\\n  -X GET \"https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/rerankInference?pretty=true\""
+          }
+        ],
+        "x-rolesRequirements": [
+          "Project Read Only"
+        ],
+        "x-state": {
+          "label": "PREVIEW",
+          "color": "#B89D09"
+        },
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Clusters/operation/getGroupClusterRerankInference",
+        "x-xgen-operation-id-override": "getRerankInference"
       }
     },
     "/api/atlas/v2/groups/{groupId}/clusters/{clusterName}/sqlInterface": {
