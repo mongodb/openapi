@@ -21,7 +21,7 @@ AI coding agents: start with [AGENTS.md](./AGENTS.md).
 
 ## Quick start
 
-Install dependencies with `npm install` and run these from the repository root:
+Set up Node with `asdf install` or `mise install` (see [CONTRIBUTING.md](../../../CONTRIBUTING.md#prerequisites)), install dependencies with `npm install` and run these from the repository root:
 
 ```sh
 npm test               # Jest tests
