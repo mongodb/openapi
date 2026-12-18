@@ -12,6 +12,7 @@ import '../../rulesets/functions/utils/conditions/path';
 import '../../rulesets/functions/utils/conditions/resource';
 import '../../rulesets/functions/utils/conditions/operation';
 import { is2xx, isJson } from '../../rulesets/functions/utils/conditions/response';
+import '../../rulesets/functions/utils/conditions/lro';
 
 function contextFrom({ input, options, path, paths = {} }) {
   return new RuleContext({ input, options, path, ruleName: 'test-rule', oas: { paths } });
