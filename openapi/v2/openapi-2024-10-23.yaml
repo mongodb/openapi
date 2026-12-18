@@ -35641,7 +35641,6 @@ components:
                         - GCPPubSub
                         - DataCatalog
                     type: string
-            readOnly: true
             type: object
         StreamsDLQ:
             description: Dead letter queue for the stream processor.
@@ -35881,7 +35880,7 @@ components:
                     readOnly: true
                     type: array
                 mechanism:
-                    description: Style of authentication. Can be one of PLAIN, SCRAM-256, SCRAM-512, or OAUTHBEARER.
+                    description: Style of authentication. Can be one of PLAIN, SCRAM-256, SCRAM-512, OAUTHBEARER, `AWS_MSK_IAM`, or an empty string for mutual TLS.
                     type: string
                 method:
                     description: SASL OAUTHBEARER authentication method. Currently, only OIDC is supported.
@@ -40061,7 +40060,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: 23789bab7926b32ffcc5a68edf432499b612224d
+    x-xgen-sha: f41743dbb754dfbf809ca6787d4b813aecee2746
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -73780,11 +73779,16 @@ paths:
                 - $ref: '#/components/parameters/itemsPerPage'
                 - $ref: '#/components/parameters/pageNum'
                 - $ref: '#/components/parameters/pretty'
-                - description: Human-readable label of the organization to use to filter the returned list. Performs a case-insensitive search for an organization that starts with the specified name.
+                - description: Case-insensitive organization name filter. By default, Atlas matches the start of organization names. Use `nameSearchType` to match a fragment anywhere in the name. An omitted or empty value applies no name filter. Atlas returns `ORG_NAME_NOT_FOUND` (HTTP 404) if a non-empty value matches no organizations you can access.
                   in: query
                   name: name
                   schema:
                     type: string
+                - description: Controls how Atlas matches the `name` filter. `PREFIX` (default) matches the start of the name. `SUBSTRING` matches a literal sequence of characters anywhere in the name. Atlas returns `INVALID_QUERY_PARAMETER` (HTTP 400) for unsupported values.
+                  in: query
+                  name: nameSearchType
+                  schema:
+                    $ref: '#/components/schemas/NameSearchType'
             responses:
                 "200":
                     content:
