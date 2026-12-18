@@ -7,7 +7,7 @@
 - Node.js, at the version in `.tool-versions` at the repository root. Install it with [asdf](https://asdf-vm.com/) or [mise](https://mise.jdx.dev/) (both read that file): run `asdf install` or `mise install` before any `npm` or `node` command. CI uses the same major in every `actions/setup-node` step (`grep -rn node-version .github/workflows`), so change them together.
 - npm v8 or later
 - Git
-- Go 1.21 or later (for CLI development)
+- Go, at the version in `tools/cli/go.mod` and `tools/foas/go.mod` (for CLI development), see [Updating Go](docs/update-go.md)
 
 ### Installation
 
