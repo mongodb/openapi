@@ -1,3 +1,4 @@
+// @ts-check
 import { resolveObject } from './componentUtils.js';
 
 export const EXCEPTION_EXTENSION = 'x-xgen-IPA-exception';
@@ -45,7 +46,7 @@ export function getUnnecessarySchemaExceptionError(objectPath, ruleName) {
  * @param {Object} oas - The OpenAPI Specification object containing path definitions.
  * @param {string} currentPath - The path to start searching for exceptions.
  * @param {string} ruleName - The name of the rule to check for exceptions.
- * @param {string} jsonPath - The JSON path to the current operation or entity being checked.
+ * @param {Array<string>} jsonPath - The JSON path to the current operation or entity being checked.
  * @return {string|null|Object} The parent path with the rule exception if found, or null if no exceptions exist.
  */
 export function findExceptionInPathHierarchy(oas, currentPath, ruleName, jsonPath) {

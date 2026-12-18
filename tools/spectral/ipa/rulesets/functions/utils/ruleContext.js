@@ -25,7 +25,7 @@ export class RuleContext {
    * @param {Object} params.options the rule's functionOptions
    * @param {Array<string>} params.path the JSON path of the input, e.g. ['paths', '/groups/{groupId}', 'get']
    * @param {string} params.ruleName
-   * @param {{paths: Object}} params.oas the document the rule reads, see {@link DocumentKind}
+   * @param {import('./types.d.ts').Document} params.oas the document the rule reads, see {@link DocumentKind}
    */
   constructor({ input, options, path, ruleName, oas }) {
     this.input = input;
@@ -44,12 +44,12 @@ export class RuleContext {
     return this.path[1];
   }
 
-  /** @returns {Object} the path items of the resource at resourcePath, see getResourcePathItems */
+  /** @returns {import('./types.d.ts').ResourcePathItems} the path items of the resource at resourcePath, see getResourcePathItems */
   get resourcePathItems() {
     return this.memo('resourcePathItems', () => getResourcePathItems(this.resourcePath, this.oas.paths));
   }
 
-  /** @returns {Object|undefined} the path item at resourcePath */
+  /** @returns {import('./types.d.ts').PathItem|undefined} the path item at resourcePath */
   get pathItem() {
     return this.oas.paths[this.resourcePath];
   }
@@ -118,7 +118,7 @@ export class RuleContext {
  *
  * @param {*} input
  * @param {Object} options
- * @param {{path: Array<string>, documentInventory: {resolved: Object, unresolved: Object}, rule: {name: string}}} spectralContext
+ * @param {import('./types.d.ts').SpectralContext} spectralContext
  * @param {DocumentKind} document which document the rule reads; independent of the rule's YAML `resolved` flag
  * @returns {RuleContext}
  */
