@@ -1,0 +1,116 @@
+name: IPA Rule Results Comment
+
+# Comments on pull requests that change the IPA ruleset with how the change moves the results on the raw spec:
+# per rule, the findings and collector entries (adoptions, violations, exceptions) it adds or removes. Informational
+# only, it never fails the pull request. Intentional rule changes are expected to move results. It runs when the pull
+# request changes the IPA ruleset or already has this comment, and otherwise ends after one API call.
+on:
+  # No paths filter: a pull request that reverts all its IPA changes no longer matches one, and its earlier comment
+  # would stay out of date. The first step decides whether there is anything to do.
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ipa-results-comment-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check whether the pull request changes the IPA ruleset or has a comment to update
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
+          comment=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- ipa-results-comment -->"))) | .id')
+          if grep -Eq '^(tools/spectral/ipa/|\.github/workflows/ipa-results-comment\.yml$)' <<< "$files"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$comment" ]; then
+            echo "The pull request no longer changes the IPA ruleset, but has a comment to update."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to do: no IPA changes and no earlier comment."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout repository
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # The merge commit and its parents. The first parent is the base branch as GitHub merged it, so a rule change
+          # merged to the base after the pull request was opened is not counted as this pull request's.
+          fetch-depth: 2
+          # The job runs the pull request's rule functions, so the token is not left in .git/config for them
+          persist-credentials: false
+      - name: Setup Node
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          cache: 'npm'
+      - name: Install npm dependencies
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci
+      - name: Compare IPA results with the base
+        id: compare
+        if: steps.gate.outputs.run == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # The script reports its own errors as status=error; this also covers one that stops it from starting.
+        # openapi/.raw/v2.json still has the x-xgen-IPA-exception entries, as in the IPA metrics workflow; openapi/v2.json
+        # has them stripped, so its results differ from the ones that are enforced.
+        run: |
+          node tools/spectral/ipa/scripts/ipa-pr-comment.js --spec openapi/.raw/v2.json --base HEAD^1 \
+            --head-sha "$HEAD_SHA" --out "$RUNNER_TEMP/ipa-results-comment.md" \
+            || echo "::warning::IPA rule results could not be compared, see the log of this step."
+      - name: Post or update the comment
+        # Also runs when the comparison failed, to mark an earlier comment as out of date
+        if: ${{ !cancelled() && steps.compare.conclusion != 'skipped' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          STATUS: ${{ steps.compare.outputs.status }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BODY_FILE: ${{ runner.temp }}/ipa-results-comment.md
+        run: |
+          # Pull requests from forks get a read-only token; the report is in the job summary instead
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "Pull request from a fork: not commenting, see the job summary."
+            exit 0
+          fi
+          # Assigned on its own so a failed lookup stops the step instead of posting a second comment
+          ids=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- ipa-results-comment -->"))) | .id')
+          id=$(printf '%s\n' "$ids" | head -n 1)
+          if [ "$STATUS" != "changed" ] && [ "$STATUS" != "unchanged" ]; then
+            if [ -z "$id" ]; then
+              echo "The comparison failed and there is no earlier comment to mark."
+              exit 0
+            fi
+            # Replace any earlier note, so repeated failures leave one
+            body=$(gh api "repos/$REPO/issues/comments/$id" --jq .body)
+            body="${body%%$'\n\n<!-- ipa-results-stale -->'*}"
+            printf '%s\n\n<!-- ipa-results-stale -->\n> The comparison for commit %s failed, so the results above may be out of date. See the [workflow run](%s).\n' \
+              "$body" "${HEAD_SHA:0:10}" "$RUN_URL" > "$BODY_FILE"
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$BODY_FILE" > /dev/null
+            echo "Marked comment $id as out of date."
+          elif [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$BODY_FILE" > /dev/null
+            echo "Updated comment $id ($STATUS)."
+          elif [ "$STATUS" = "changed" ]; then
+            gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@"$BODY_FILE" > /dev/null
+            echo "Created a comment."
+          else
+            echo "No changes and no earlier comment: nothing to post."
+          fi
