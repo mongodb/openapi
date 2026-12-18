@@ -4,6 +4,13 @@ This repository holds the Atlas OpenAPI specs, the Go tooling around them, and t
 
 Working in `tools/spectral/ipa/` (IPA rules, tests, rule docs)? Read [`tools/spectral/ipa/AGENTS.md`](tools/spectral/ipa/AGENTS.md) first. It has the commands, the hard rules and links to the guides.
 
+Working in the Go tooling? Read that module's guide first. It has the setup and the development loop:
+
+- [`tools/cli/AGENTS.md`](tools/cli/AGENTS.md): `foascli`, the CLI that generates the Federated OpenAPI spec and the API changelog.
+- [`tools/foas/AGENTS.md`](tools/foas/AGENTS.md): `foas`, the library `foascli` consumes. A change here can break `foascli`.
+
+Changing a file in `.github/workflows/`? CI lints workflow files with actionlint. Prefer pinning actions to a commit SHA, as most workflows do.
+
 For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Setup
@@ -28,9 +35,11 @@ Assisted-by: Claude Opus 4.5
 
 Add the trailer as the last line of the commit message, after a blank line. Do not add it to commits you wrote without an agent.
 
-### Pull request titles
+A pre-commit hook (husky) formats and lints staged files and runs their tests. Let it run, fix what it reports and do not bypass it with `--no-verify`. See [CONTRIBUTING.md](CONTRIBUTING.md#git-hooks).
 
-PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and, for IPA changes, the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$` (the `IPA Commit Check` workflow). Put a Jira key, when there is one, in the description, not in the scope:
+## Pull request titles
+
+PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$`. Put a Jira key, when there is one, in the description, not in the scope:
 
 ```text
 feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations
