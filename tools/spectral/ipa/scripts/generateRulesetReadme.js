@@ -214,7 +214,7 @@ async function getConditionsFileContent() {
     'to add one, see [CONTRIBUTING.md](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/CONTRIBUTING.md). ' +
     'Only conditions used by at least one rule are listed.\n\n' +
     'Use `node tools/spectral/ipa/scripts/ipa-report.js conditions --spec <oas-file>` to see how many paths match each ' +
-    'condition.\n\n';
+    'path-level condition.\n\n';
 
   const sorted = [...named.values()].sort((a, b) => a.id.localeCompare(b.id));
   sorted.forEach((condition) => {
