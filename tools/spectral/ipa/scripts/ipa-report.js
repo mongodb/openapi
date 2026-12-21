@@ -25,7 +25,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import * as yaml from 'js-yaml';
+import { load } from 'js-yaml';
 import { checkoutWorktree, runSpectral } from './ipa-snapshot.js';
 import { diffEntries } from './ipa-snapshot-compare.js';
 
@@ -533,7 +533,7 @@ async function main() {
     assertTraced(entries, `The ruleset ${ruleset}`);
     let groupOf;
     if (values['by-team']) {
-      const oas = yaml.load(fs.readFileSync(values.spec, 'utf-8'));
+      const oas = load(fs.readFileSync(values.spec, 'utf-8'));
       if (!Object.keys(ownerTeamsByPath(oas)).length) {
         console.error(`Warning: ${values.spec} has no x-xgen-owner-team, so every component is in "(no owner)"`);
       }

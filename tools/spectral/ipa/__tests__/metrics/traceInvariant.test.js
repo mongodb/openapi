@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as yaml from 'js-yaml';
+import { load } from 'js-yaml';
 import { Spectral } from '@stoplight/spectral-core';
 import collector, { EntryType, TraceEntryType } from '../../metrics/collector';
 
@@ -12,7 +12,7 @@ async function loadRuleset() {
   const rules = {};
   let aliases = {};
   for (const name of RULESETS) {
-    const ruleset = yaml.load(fs.readFileSync(path.join(__dirname, '../../rulesets', `${name}.yaml`), 'utf-8'));
+    const ruleset = load(fs.readFileSync(path.join(__dirname, '../../rulesets', `${name}.yaml`), 'utf-8'));
     aliases = { ...aliases, ...ruleset.aliases };
     for (const [ruleName, rule] of Object.entries(ruleset.rules)) {
       const module = await import(`../../rulesets/functions/${rule.then.function}.js`);
