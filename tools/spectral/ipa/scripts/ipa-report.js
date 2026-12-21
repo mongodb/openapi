@@ -25,7 +25,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { checkoutWorktree, runSpectral } from './ipa-snapshot.js';
 import { diffEntries } from './ipa-snapshot-compare.js';
 
