@@ -9,7 +9,7 @@ Working in the Go tooling? Read that module's guide first. It has the setup and 
 - [`tools/cli/AGENTS.md`](tools/cli/AGENTS.md): `foascli`, the CLI that generates the Federated OpenAPI spec and the API changelog.
 - [`tools/foas/AGENTS.md`](tools/foas/AGENTS.md): `foas`, the library `foascli` consumes. A change here can break `foascli`.
 
-Changing a file in `.github/workflows/`? CI lints workflow files with actionlint. Prefer pinning actions to a commit SHA, as most workflows do.
+Changing a file in `.github/workflows/`? CI lints workflow files with actionlint. Pin every action to a commit SHA and keep the tag as a comment, for example `actions/setup-node@<sha> # v7`.
 
 For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
