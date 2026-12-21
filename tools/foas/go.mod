@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/iancoleman/strcase v0.3.0
-	github.com/oasdiff/oasdiff v1.43.0
+	github.com/oasdiff/oasdiff v1.44.0
 	github.com/spf13/afero v1.16.1
 	github.com/stretchr/testify v1.12.1
 	go.uber.org/mock v0.6.0
