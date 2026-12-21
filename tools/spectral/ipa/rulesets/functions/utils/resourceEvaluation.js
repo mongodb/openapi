@@ -1,3 +1,4 @@
+// @ts-check
 import { hasException } from './exceptions.js';
 import { hasSingletonExtension } from './extensions.js';
 

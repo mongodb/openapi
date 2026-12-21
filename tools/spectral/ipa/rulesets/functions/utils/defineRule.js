@@ -6,7 +6,7 @@ import { createRuleContext } from './ruleContext.js';
 /**
  * @typedef {import('./conditions/registry.js').Condition} Condition
  * @typedef {import('./ruleContext.js').RuleContext} RuleContext
- * @typedef {Array<{path?: Array<string>, message: string}>} RuleErrors
+ * @typedef {Array<import('./types.d.ts').RuleError>} RuleErrors
  */
 
 /**

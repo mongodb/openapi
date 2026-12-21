@@ -1,3 +1,4 @@
+// @ts-check
 import * as fs from 'node:fs';
 
 export const EntryType = Object.freeze({
@@ -5,6 +6,8 @@ export const EntryType = Object.freeze({
   VIOLATION: 'violations',
   ADOPTION: 'adoptions',
 });
+
+/** @typedef {typeof TraceEntryType[keyof typeof TraceEntryType]} TraceEntry */
 
 // Recorded only when IPA_TRACE=1, for tooling such as scripts/ipa-snapshot.js; the metrics pipeline never sees them.
 // Only rules built with defineRule record ENTERED, SKIPPED and INTERNAL_ERROR.
@@ -73,7 +76,7 @@ class Collector {
   /**
    * Records a trace entry. Does nothing unless tracing is enabled (IPA_TRACE=1).
    *
-   * @param {string} type one of TraceEntryType
+   * @param {TraceEntry} type
    * @param {Array<string>} componentId the JSON path of the component
    * @param {string} ruleName
    * @param {Object} [details] extra properties for the entry
