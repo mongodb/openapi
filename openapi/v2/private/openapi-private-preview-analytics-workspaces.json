@@ -457,8 +457,33 @@
         ],
         "type": "string"
       },
+      "AnalyticsWorkspaceRequest": {
+        "description": "The Analytics Workspace to create.",
+        "properties": {
+          "name": {
+            "description": "Human-readable label that identifies the workspace, unique among the project's workspaces: 1 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit.",
+            "example": "sales-analytics",
+            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+            "type": "string"
+          },
+          "providerName": {
+            "$ref": "#/components/schemas/AnalyticsProviderName"
+          },
+          "regionName": {
+            "description": "Atlas name of the region that hosts the workspace.",
+            "example": "US_EAST_1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "providerName",
+          "regionName"
+        ],
+        "type": "object"
+      },
       "AnalyticsWorkspaceResponse": {
-        "description": "The regional home of a project's analytics data. A project has at most one Analytics Workspace for each cloud provider and region.",
+        "description": "The regional home of a project's analytics data. A project has at most one live Analytics Workspace in each AWS or Azure region, and one on GCP.",
         "properties": {
           "createdAt": {
             "description": "Date and time when Atlas created the workspace. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
@@ -702,7 +727,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "6996487c663c53fb1bd48bb625af3a286bf0887b"
+    "x-xgen-sha": "4c49a7690184d10bbb43845b8f7f82c11f70ae24"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -792,6 +817,102 @@
           "color": "#B89D09"
         },
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/listGroupAnalyticsWorkspaces"
+      },
+      "post": {
+        "description": "This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.\n\n Creates an Analytics Workspace in the specified project, cloud provider and region. A project has at most one live workspace in each AWS or Azure region, and one on GCP. The workspace starts in the CREATING state while Atlas provisions it.",
+        "operationId": "createGroupAnalyticsWorkspace",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/vnd.atlas.preview+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsWorkspaceRequest"
+              },
+              "x-xgen-preview": {
+                "name": "analytics-workspaces",
+                "public": "false"
+              },
+              "x-xgen-version": "private-preview-analytics-workspaces"
+            }
+          },
+          "description": "The Analytics Workspace to create.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsWorkspaceResponse"
+                },
+                "x-xgen-preview": {
+                  "name": "analytics-workspaces",
+                  "public": "false"
+                },
+                "x-xgen-version": "private-preview-analytics-workspaces"
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Create One Analytics Workspace",
+        "tags": [
+          "Analytics"
+        ],
+        "x-beta": true,
+        "x-codeSamples": [
+          {
+            "lang": "cURL",
+            "label": "Atlas CLI",
+            "source": "atlas api analytics createGroupAnalyticsWorkspace --help"
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Service Accounts)",
+            "source": "curl --include --header \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --header \"Accept: application/vnd.atlas.preview+json\" \\\n  --header \"Content-Type: application/json\" \\\n  -X POST \"https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/analyticsWorkspaces\" \\\n  -d '{ <Payload> }'"
+          },
+          {
+            "lang": "cURL",
+            "label": "curl (Digest)",
+            "source": "curl --user \"${PUBLIC_KEY}:${PRIVATE_KEY}\" \\\n  --digest --include \\\n  --header \"Accept: application/vnd.atlas.preview+json\" \\\n  --header \"Content-Type: application/json\" \\\n  -X POST \"https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/analyticsWorkspaces\" \\\n  -d '{ <Payload> }'"
+          }
+        ],
+        "x-rolesRequirements": [
+          "Project Owner"
+        ],
+        "x-state": {
+          "label": "PREVIEW",
+          "color": "#B89D09"
+        },
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/createGroupAnalyticsWorkspace"
       }
     },
     "/api/atlas/v2/groups/{groupId}/analyticsWorkspaces/{workspaceId}": {
