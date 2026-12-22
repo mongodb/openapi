@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/mongodb/openapi/tools/foas v0.0.0
-	github.com/oasdiff/oasdiff v1.43.0
+	github.com/oasdiff/oasdiff v1.45.0
 	github.com/spf13/afero v1.16.1
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
