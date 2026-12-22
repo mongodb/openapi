@@ -12,10 +12,8 @@ rules:
 
       ##### Implementation details
       Rule checks for the following conditions:
-        - Applies to 204 responses in DELETE methods for single resource endpoints (with path parameters)
         - Verifies that the response does not contain a schema property
         - Fails if any content type in the response has a defined schema as reference
-        - Skips validation for collection endpoints (without path parameters)
     message: '{{error}} https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-response-should-be-empty'
     severity: error
     given: '#DeleteOperationObject.responses[204]'
@@ -28,13 +26,10 @@ rules:
 
       ##### Implementation details
       Rule checks for the following conditions:
-        - Applies to all DELETE methods for single resource endpoints (with path parameters)
-        - Skips DELETE methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
         - Verifies the 204 No Content response code is present
         - Fails if the method lacks a 204 No Content response or defines a different 2xx status code
         - Ensures no other 2xx response codes are defined
         - Fails if the 204 status code is missing or if other 2xx responses exist
-        - Skips validation for collection endpoints (without path parameters)
     message: '{{error}} https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-method-return-204-response'
     severity: error
     given: '#DeleteOperationObject'
@@ -47,10 +42,8 @@ rules:
 
       ##### Implementation details
       Rule checks for the following conditions:
-        - Applies to all DELETE methods for single resource endpoints (with path parameters)
         - Verifies that the operation object does not contain a requestBody property
         - Fails if any requestBody is defined for the DELETE method
-        - Skips validation for collection endpoints (without path parameters)
     message: '{{error}} https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-request-no-body'
     severity: error
     given: '#DeleteOperationObject'
@@ -62,10 +55,6 @@ rules:
 
       ##### Implementation details
       Rule checks for the following conditions:
-        - Applies to DELETE methods on single resource paths and singleton resources
-        - Checks if the resource is a read-only resource (all properties in GET response have readOnly:true)
-        - If a resource does not have a standard GET method, it is not considered read-only (cannot determine the resource schema)
-        - Resources with a standard Create method (POST on the resource collection path) are excluded, since a resource that can be created can be deleted. The Create method is evaluated by xgen-IPA-106-readonly-resource-should-not-have-create-method
         - Fails if a Delete method is defined on a read-only resource
         - Operation objects with `x-xgen-IPA-exception` for this rule are excluded from validation
     message: '{{error}} https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method'
@@ -80,7 +69,6 @@ rules:
 
       ##### Implementation details
       Rule checks for the following conditions:
-        - Applies only to DELETE methods that are not [custom methods](https://mongodb.github.io/ipa/109)
         - Confirms that the existing OperationId is compliant with generated IPA Compliant OperationId
       ##### Configuration
       This rule includes two configuration options:
@@ -102,7 +90,6 @@ rules:
 
       ##### Implementation details
       Rule checks for the following conditions:
-        - Applies only to DELETE methods that are not [custom methods](https://mongodb.github.io/ipa/109)
         - Verifies that the operation ID is not longer than 4 words
         - If the operation ID is longer than 4 words, requires an 'x-xgen-operation-id-override' extension
         - Can be exempted using 'x-xgen-IPA-exception' for APIs where long operation IDs are intentional

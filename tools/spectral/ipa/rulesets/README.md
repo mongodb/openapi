@@ -584,10 +584,12 @@ Delete method response should not have schema reference to object.
 
 ##### Implementation details
 Rule checks for the following conditions:
-  - Applies to 204 responses in DELETE methods for single resource endpoints (with path parameters)
   - Verifies that the response does not contain a schema property
   - Fails if any content type in the response has a defined schema as reference
-  - Skips validation for collection endpoints (without path parameters)
+
+##### Applies to
+Each 204 response of each Delete operation, when:
+  - the path is a single resource (instance) path ([`path.isInstance`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#pathisinstance))
 
 #### xgen-IPA-108-delete-method-return-204-response
 
@@ -596,13 +598,17 @@ DELETE method must return 204 No Content, unless it starts a long-running operat
 
 ##### Implementation details
 Rule checks for the following conditions:
-  - Applies to all DELETE methods for single resource endpoints (with path parameters)
-  - Skips DELETE methods that start a non-legacy long-running operation (a 202 response), which are validated by the IPA-132 rules
   - Verifies the 204 No Content response code is present
   - Fails if the method lacks a 204 No Content response or defines a different 2xx status code
   - Ensures no other 2xx response codes are defined
   - Fails if the 204 status code is missing or if other 2xx responses exist
-  - Skips validation for collection endpoints (without path parameters)
+
+##### Applies to
+Each Delete operation, when:
+  - the path is a single resource (instance) path ([`path.isInstance`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#pathisinstance))
+
+Except when:
+  - the operation is a long-running operation (returns 202 Accepted) and not a legacy one ([`operation.isLongRunning`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#operationislongrunning))
 
 #### xgen-IPA-108-delete-request-no-body
 
@@ -611,10 +617,12 @@ DELETE method must not have request body.
 
 ##### Implementation details
 Rule checks for the following conditions:
-  - Applies to all DELETE methods for single resource endpoints (with path parameters)
   - Verifies that the operation object does not contain a requestBody property
   - Fails if any requestBody is defined for the DELETE method
-  - Skips validation for collection endpoints (without path parameters)
+
+##### Applies to
+Each Delete operation, when:
+  - the path is a single resource (instance) path ([`path.isInstance`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#pathisinstance))
 
 #### xgen-IPA-108-readonly-resource-should-not-have-delete-method
 
@@ -623,12 +631,16 @@ Read-only resources must not define the Delete method.
 
 ##### Implementation details
 Rule checks for the following conditions:
-  - Applies to DELETE methods on single resource paths and singleton resources
-  - Checks if the resource is a read-only resource (all properties in GET response have readOnly:true)
-  - If a resource does not have a standard GET method, it is not considered read-only (cannot determine the resource schema)
-  - Resources with a standard Create method (POST on the resource collection path) are excluded, since a resource that can be created can be deleted. The Create method is evaluated by xgen-IPA-106-readonly-resource-should-not-have-create-method
   - Fails if a Delete method is defined on a read-only resource
   - Operation objects with `x-xgen-IPA-exception` for this rule are excluded from validation
+
+##### Applies to
+Each Delete operation, when:
+  - the path is a single resource path or a singleton resource ([`path.isGetTarget`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#pathisgettarget))
+  - the resource is read-only ([`resource.isReadOnly`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#resourceisreadonly))
+
+Except when:
+  - the resource has a standard Create method ([`resource.hasStandardCreateMethod`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#resourcehasstandardcreatemethod))
 
 #### xgen-IPA-108-valid-operation-id
 
@@ -638,12 +650,16 @@ The noun(s) in the Operation ID should be the collection identifiers from the re
 
 ##### Implementation details
 Rule checks for the following conditions:
-  - Applies only to DELETE methods that are not [custom methods](https://mongodb.github.io/ipa/109)
   - Confirms that the existing OperationId is compliant with generated IPA Compliant OperationId
 ##### Configuration
 This rule includes two configuration options:
   - `methodName`: The verb to be used in the OperationIds
   - `ignoreSingularizationList`: Words that are allowed to maintain their assumed plurality (e.g., "Fts")
+
+##### Applies to
+Each Delete operation,
+except when:
+  - the operation is a custom method, by path or by `x-xgen-method-verb-override` ([`operation.isCustomMethod`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#operationiscustommethod))
 
 #### xgen-IPA-108-operation-id-length
 
@@ -653,7 +669,6 @@ add an 'x-xgen-operation-id-override' extension with a shorter operation ID.
 
 ##### Implementation details
 Rule checks for the following conditions:
-  - Applies only to DELETE methods that are not [custom methods](https://mongodb.github.io/ipa/109)
   - Verifies that the operation ID is not longer than 4 words
   - If the operation ID is longer than 4 words, requires an 'x-xgen-operation-id-override' extension
   - Can be exempted using 'x-xgen-IPA-exception' for APIs where long operation IDs are intentional
@@ -663,6 +678,11 @@ This rule includes three configuration options:
   - `methodName`: The verb to be used in the OperationIds
   - `ignoreSingularizationList`: Words that are allowed to maintain their assumed plurality (e.g., "Fts")
   - `maxLength`: The maximum number of words allowed in the operation ID (default: 4)
+
+##### Applies to
+Each Delete operation,
+except when:
+  - the operation is a custom method, by path or by `x-xgen-method-verb-override` ([`operation.isCustomMethod`](https://github.com/mongodb/openapi/blob/main/tools/spectral/ipa/rulesets/CONDITIONS.md#operationiscustommethod))
 
 
 

@@ -61,7 +61,7 @@ Does not match:
 - `/groups/{groupId} get` (no verb override)
 - `/groups/{groupId} get` (verb override `get` with customMethod: false)
 
-Used by: [xgen-IPA-104-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-operation-id-length), [xgen-IPA-104-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-valid-operation-id)
+Used by: [xgen-IPA-104-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-operation-id-length), [xgen-IPA-104-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-valid-operation-id), [xgen-IPA-108-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-operation-id-length), [xgen-IPA-108-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-valid-operation-id)
 
 ### operation.hasListVerbOverride
 
@@ -90,6 +90,38 @@ Does not match:
 - `/groups/{groupId} get` (no verb override, rule methodName `get`)
 
 Used by: [xgen-IPA-104-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-operation-id-length), [xgen-IPA-104-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-valid-operation-id)
+
+### operation.isCustomMethod
+
+Evaluated on: operation
+
+The path is a custom method (contains `:`), or the operation declares itself a custom method with `x-xgen-method-verb-override` and `customMethod: true`.
+
+Defined as: any of: the path is a custom method ([`path.isCustomMethod`](#pathiscustommethod)); the operation is declared a custom method by `x-xgen-method-verb-override` ([`operation.hasCustomMethodOverride`](#operationhascustommethodoverride))
+
+Matches:
+- `/groups/{groupId}:migrate post` (custom method path)
+- `/groups/{groupId} get` (legacy custom method declared by verb override)
+
+Does not match:
+- `/groups/{groupId} get` (standard method, no verb override)
+
+Used by: [xgen-IPA-108-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-operation-id-length), [xgen-IPA-108-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-valid-operation-id)
+
+### operation.isLongRunning
+
+Evaluated on: operation
+
+The operation defines a 202 response, is not marked `x-xgen-long-running-operation: { legacy: true }`, and its operation ID is not in the list of legacy long-running operations. The extension is derived from the 202 during the merge step, so this behaves the same on merged and per-service specs.
+
+Matches:
+- `/groups/{groupId}/clusters post` (returns 202)
+
+Does not match:
+- `/groups/{groupId}/clusters post` (returns 201)
+- `/groups/{groupId}/clusters post` (marked legacy)
+
+Used by: [xgen-IPA-108-delete-method-return-204-response](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-method-return-204-response)
 
 ### path.hasSingletonExtension
 
@@ -121,7 +153,22 @@ Does not match:
 - `/api/atlas/v2/groups/clusters`
 - `/api/atlas/v2/groups:search`
 
-Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-104-resource-has-GET](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-resource-has-GET), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-104-resource-has-GET](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-resource-has-GET), [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+
+### path.isCustomMethod
+
+Evaluated on: path
+
+The path contains `:`, e.g. `/groups/{groupId}:migrate`. Custom methods declared by the `x-xgen-method-verb-override` extension are not detected (see `operation.hasCustomMethodOverride`).
+
+Matches:
+- `/api/atlas/v2/groups/{groupId}:migrate`
+- `/api/atlas/v2/groups:search`
+
+Does not match:
+- `/api/atlas/v2/groups/{groupId}`
+
+Used by: [xgen-IPA-108-operation-id-length](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-operation-id-length), [xgen-IPA-108-valid-operation-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-valid-operation-id)
 
 ### path.isGetTarget
 
@@ -139,7 +186,7 @@ Does not match:
 - `/groups` (collection of a standard resource)
 - `/groups/settings/{name}` (not an instance path)
 
-Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource)
+Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method)
 
 ### path.isInstance
 
@@ -156,7 +203,7 @@ Does not match:
 - `/api/atlas/v2/groups/{groupId}/clusters`
 - `/api/atlas/v2/groups/settings/{name}`
 
-Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource)
+Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-108-delete-method-return-204-response](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-method-return-204-response), [xgen-IPA-108-delete-request-no-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-request-no-body), [xgen-IPA-108-delete-response-should-be-empty](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-delete-response-should-be-empty), [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method)
 
 ### path.isLegacyGetTarget
 
@@ -216,7 +263,7 @@ Matches:
 Does not match:
 - `/groups/{groupId}/settings` (the Get response has a writable property)
 
-Used by: [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-not-on-readonly-singleton), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+Used by: [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method), [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-not-on-readonly-singleton), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
 
 ### resource.hasResourceHasGetException
 
@@ -230,7 +277,7 @@ Matches:
 Does not match:
 - `/groups/{groupId}/settings` (no exception)
 
-Used by: [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-not-on-readonly-singleton), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+Used by: [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method), [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-not-on-readonly-singleton), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
 
 ### resource.hasSingletonShape
 
@@ -247,7 +294,21 @@ Does not match:
 - `/settings` (no parent resource and no x-xgen-IPA-singleton extension)
 - `/settings` (opts in as a top-level singleton but has Create)
 
-Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-104-resource-has-GET](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-resource-has-GET), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-104-resource-has-GET](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-resource-has-GET), [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+
+### resource.hasStandardCreateMethod
+
+Evaluated on: resource
+
+The resource is not a custom method and its collection path has a Create (POST) method. A resource that can be created is managed, so it is not treated as read-only for Delete.
+
+Matches:
+- `/groups/{groupId}/clusters/{clusterName}` (the collection path has a POST)
+
+Does not match:
+- `/groups/{groupId}/clusters/{clusterName}` (the collection path has no POST)
+
+Used by: [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method)
 
 ### resource.isReadOnly
 
@@ -265,7 +326,7 @@ Matches:
 Does not match:
 - `/groups/{groupId}/settings` (the same read-only Get response, but the path has an xgen-IPA-104-resource-has-GET exception)
 
-Used by: [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-not-on-readonly-singleton), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+Used by: [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method), [xgen-IPA-113-reset-method-not-on-readonly-singleton](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-not-on-readonly-singleton), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
 
 ### resource.isSingleton
 
@@ -281,7 +342,7 @@ Matches:
 Does not match:
 - `/groups/{groupId}/settings:reset` (the custom method path of a singleton, not its collection path)
 
-Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
+Used by: [xgen-IPA-104-get-method-no-request-body](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-no-request-body), [xgen-IPA-104-get-method-response-code-is-200](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-code-is-200), [xgen-IPA-104-get-method-response-has-no-input-fields](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-response-has-no-input-fields), [xgen-IPA-104-get-method-returns-response-suffixed-object](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-response-suffixed-object), [xgen-IPA-104-get-method-returns-single-resource](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-104-get-method-returns-single-resource), [xgen-IPA-108-readonly-resource-should-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-108-readonly-resource-should-not-have-delete-method), [xgen-IPA-113-reset-method-only-on-singleton-resources](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-reset-method-only-on-singleton-resources), [xgen-IPA-113-singleton-must-not-have-delete-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-delete-method), [xgen-IPA-113-singleton-must-not-have-id](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-must-not-have-id), [xgen-IPA-113-singleton-should-have-update-method](https://mdb.link/mongodb-atlas-openapi-validation#xgen-IPA-113-singleton-should-have-update-method)
 
 ### response.is2xx
 

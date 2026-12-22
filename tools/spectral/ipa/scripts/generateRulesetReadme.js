@@ -15,6 +15,8 @@ const GIVEN_DESCRIPTIONS = {
   '$.paths[*]': 'each path item',
   '$.paths[*].post': 'each POST operation',
   '#GetOperationObject': 'each Get operation',
+  '#DeleteOperationObject': 'each Delete operation',
+  '#DeleteOperationObject.responses[204]': 'each 204 response of each Delete operation',
   '#GetOperationObject.responses[*].content': 'each media type of each Get response',
   '$.paths[*].post.responses.200.content': 'each media type of each POST 200 response',
 };
@@ -148,12 +150,12 @@ function getAppliesToSection(rule) {
   // not(...) conditions read better as a separate list than as "when: unless ..."
   const required = rule.meta.appliesTo.filter((c) => c.op !== 'not' || c.label);
   const excluded = rule.meta.appliesTo.filter((c) => c.op === 'not' && !c.label).map((c) => c.children[0]);
-  let section = `##### Applies to\n${subject}${required.length ? ', when:' : ''}\n`;
+  let section = `##### Applies to\n${subject}${required.length ? ', when:' : excluded.length ? ',' : ''}\n`;
   required.forEach((condition) => {
     section += `  - ${describeCondition(condition)}\n`;
   });
   if (excluded.length) {
-    section += `${required.length ? '\nExcept' : 'Except'} when:\n`;
+    section += `${required.length ? '\nExcept' : 'except'} when:\n`;
     excluded.forEach((condition) => {
       section += `  - ${describeCondition(condition)}\n`;
     });
