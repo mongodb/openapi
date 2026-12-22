@@ -5,7 +5,8 @@
 // Commands:
 //   funnel      per rule: components the rule's `given` matched, how many remain after each appliesTo condition,
 //               then the outcomes. --by-team splits the counts by x-xgen-owner-team.
-//   conditions  per named condition: how many paths satisfy it, and which rules use it.
+//   conditions  per named path-level condition (path, resource, pathItem subjects): how many paths satisfy it, and which
+//               rules use it.
 //   diff        how conditions, outcomes and findings change between two checkouts, e.g. before and after a definition
 //               change. Each side is a git ref (--base, --head), checked out into a temporary worktree, or an existing
 //               checkout's root directory (--base-dir, --head-dir). The head defaults to this checkout.
