@@ -57,3 +57,4 @@ node tools/spectral/ipa/scripts/ipa-snapshot-compare.js --spec openapi/v2.json -
 - The ref is checked out into a temporary worktree that is removed afterwards, so your working tree is not touched. Nothing needs building.
 - Without `--head`, the head is this checkout as it is now, including uncommitted changes. Pass `--head <git-ref>` to compare two refs.
 - Add `--verbose` to list the entries. A full run on `openapi/v2.json` takes about 15 seconds.
+- On pull requests that change `tools/spectral/ipa/`, the `IPA Rule Results Comment` workflow runs the same comparison against the base branch and posts the per-rule counts on `openapi/.raw/v2.json` as a comment on pull requests from this repository, updated on each push, including a push that removes all IPA changes. A failed comparison never fails the pull request: the comment is marked out of date and the error is in the workflow run. Pull requests from forks get the report in the job summary instead.
