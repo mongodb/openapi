@@ -15,7 +15,11 @@
 package filter
 
 import (
+	"encoding/json"
+	"fmt"
 	"log"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -27,8 +31,9 @@ const (
 	hiddenEnvsExtKey    = "envs"
 )
 
-// HiddenEnvsFilter removes paths, operations, request/response bodies and content types
-// that are hidden for the target environment.
+// HiddenEnvsFilter removes paths, operations, parameters, request/response bodies, headers, content types,
+// schemas and the fields nested in schemas that are hidden for the target environment, then fails if any
+// x-xgen-hidden-env extension for the target environment is left.
 type HiddenEnvsFilter struct {
 	oas      *openapi3.T
 	metadata *Metadata
@@ -45,6 +50,7 @@ func (f *HiddenEnvsFilter) Apply() error {
 	}
 
 	for path, pathItem := range f.oas.Paths.Map() {
+		pathItem.Parameters = f.applyOnParameters(pathItem.Parameters)
 		if err := f.applyOnPath(pathItem); err != nil {
 			return err
 		}
@@ -53,90 +59,304 @@ func (f *HiddenEnvsFilter) Apply() error {
 		}
 	}
 
-	if f.oas.Components == nil || f.oas.Components.Schemas == nil {
-		return nil
-	}
+	f.applyOnComponents()
 
-	return f.applyOnSchemas(f.oas.Components.Schemas)
+	return f.checkNoHiddenMarkersLeft()
 }
 
-func (f *HiddenEnvsFilter) applyOnSchemas(schemas openapi3.Schemas) error {
-	for name, schema := range schemas {
-		if err := f.removeSchemaIfHiddenForEnv(name, schema, schemas); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (f *HiddenEnvsFilter) removeSchemaIfHiddenForEnv(name string, schema *openapi3.SchemaRef, schemas openapi3.Schemas) error {
-	if schema == nil {
-		return nil
-	}
-
-	// Remove the schema if it is hidden for the target environment
-	if extension, ok := schema.Extensions[hiddenEnvsExtension]; ok {
-		log.Printf("Found x-hidden-envs in schema: K: %q, V: %q", hiddenEnvsExtension, extension)
-		if isHiddenExtensionEqualToTargetEnv(extension, f.metadata.targetEnv) {
-			log.Printf("Removing schema: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
-			delete(schemas, name)
-			return nil
-		}
-
-		// Remove the Hidden extension from the final OAS
-		delete(schema.Extensions, hiddenEnvsExtension)
-	}
-
-	if schema.Value == nil {
-		return nil
-	}
-
-	if schema.Value.Extensions != nil {
-		if extension, ok := schema.Value.Extensions[hiddenEnvsExtension]; ok {
-			log.Printf("Found x-hidden-envs in schema: K: %q, V: %q", hiddenEnvsExtension, extension)
-			if isHiddenExtensionEqualToTargetEnv(extension, f.metadata.targetEnv) {
-				log.Printf("Removing schema: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
-				delete(schemas, name)
-				return nil
-			}
-
-			// Remove the Hidden extension from the final OAS
-			delete(schema.Value.Extensions, hiddenEnvsExtension)
-		}
-	}
-
-	// Remove properties and items if they are hidden for the target environment
-	if schema.Value.Properties != nil {
-		if err := f.applyOnSchemas(schema.Value.Properties); err != nil {
-			return err
-		}
-	}
-
-	f.removeItemsIfHiddenForEnv(schema)
-	return nil
-}
-
-func (f *HiddenEnvsFilter) removeItemsIfHiddenForEnv(schema *openapi3.SchemaRef) {
-	if schema.Value == nil || schema.Value.Items == nil {
+// applyOnComponents removes the components, and the fields nested in them, that are hidden for the target environment.
+func (f *HiddenEnvsFilter) applyOnComponents() {
+	if f.oas.Components == nil {
 		return
 	}
 
-	if extension, ok := schema.Value.Items.Extensions[hiddenEnvsExtension]; ok {
-		log.Printf("Found x-hidden-envs in items: K: %q, V: %q", hiddenEnvsExtension, extension)
-		if isHiddenExtensionEqualToTargetEnv(extension, f.metadata.targetEnv) {
-			log.Printf("Removing items because is hidden for target env: %q", f.metadata.targetEnv)
-			schema.Value.Items = nil
-		} else {
-			// Remove the Hidden extension from the final OAS
-			delete(schema.Value.Items.Extensions, hiddenEnvsExtension)
+	f.applyOnSchemas(f.oas.Components.Schemas)
+
+	for name, parameter := range f.oas.Components.Parameters {
+		if f.isParameterHiddenForEnv(parameter) {
+			log.Printf("Removing parameter: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(f.oas.Components.Parameters, name)
+		}
+	}
+
+	f.applyOnHeaders(f.oas.Components.Headers)
+
+	for name, requestBody := range f.oas.Components.RequestBodies {
+		if f.isRequestBodyHiddenForEnv(requestBody) {
+			log.Printf("Removing requestBody: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(f.oas.Components.RequestBodies, name)
+			continue
+		}
+		removeHiddenEnvsExtension(requestBody.Extensions)
+		if requestBody.Value != nil {
+			f.applyOnContent(requestBody.Value.Content)
+		}
+	}
+
+	for name, response := range f.oas.Components.Responses {
+		if f.isResponseHiddenForEnv(response) {
+			log.Printf("Removing response: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(f.oas.Components.Responses, name)
+			continue
+		}
+		f.applyOnResponseValue(response)
+	}
+}
+
+// applyOnSchemas removes the schemas hidden for the target environment from the map
+// and, in the schemas that are kept, every nested field hidden for the target environment.
+func (f *HiddenEnvsFilter) applyOnSchemas(schemas openapi3.Schemas) {
+	for name, schema := range schemas {
+		if f.isSchemaHiddenForEnv(schema) {
+			log.Printf("Removing schema: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(schemas, name)
 		}
 	}
 }
+
+// isSchemaHiddenForEnv reports whether the schema is hidden for the target environment, in which case the caller
+// must remove it. Otherwise, it strips the hidden extension from the schema and filters the schemas nested in it.
+func (f *HiddenEnvsFilter) isSchemaHiddenForEnv(schema *openapi3.SchemaRef) bool {
+	if schema == nil {
+		return false
+	}
+
+	// Extensions next to a $ref, for example {"$ref": "...", "x-xgen-hidden-env": {...}}
+	if f.isHiddenAndStrip(schema.Extensions) {
+		return true
+	}
+
+	// A referenced schema is a component and is filtered on its own.
+	if schema.Ref != "" || schema.Value == nil {
+		return false
+	}
+
+	if f.isHiddenAndStrip(schema.Value.Extensions) {
+		return true
+	}
+
+	f.applyOnSchemaValue(schema.Value)
+	return false
+}
+
+// applyOnSchemaValue removes the fields hidden for the target environment from every schema nested in the schema:
+// properties, items, additionalProperties, not, and the branches of allOf, oneOf and anyOf.
+func (f *HiddenEnvsFilter) applyOnSchemaValue(schema *openapi3.Schema) {
+	for name, property := range schema.Properties {
+		if f.isSchemaHiddenForEnv(property) {
+			log.Printf("Removing property: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(schema.Properties, name)
+			schema.Required = slices.DeleteFunc(schema.Required, func(r string) bool { return r == name })
+		}
+	}
+	if len(schema.Required) == 0 {
+		schema.Required = nil
+	}
+
+	if f.isSchemaHiddenForEnv(schema.Items) {
+		log.Printf("Removing items because is hidden for target env: %q", f.metadata.targetEnv)
+		schema.Items = nil
+	}
+
+	if f.isSchemaHiddenForEnv(schema.AdditionalProperties.Schema) {
+		log.Printf("Removing additionalProperties because is hidden for target env: %q", f.metadata.targetEnv)
+		schema.AdditionalProperties.Schema = nil
+	}
+
+	if f.isSchemaHiddenForEnv(schema.Not) {
+		log.Printf("Removing not because is hidden for target env: %q", f.metadata.targetEnv)
+		schema.Not = nil
+	}
+
+	schema.AllOf = f.applyOnSchemaRefs(schema.AllOf)
+	schema.OneOf = f.applyOnSchemaRefs(schema.OneOf)
+	schema.AnyOf = f.applyOnSchemaRefs(schema.AnyOf)
+}
+
+// applyOnSchemaRefs returns the schemas that are not hidden for the target environment, filtered.
+func (f *HiddenEnvsFilter) applyOnSchemaRefs(schemas openapi3.SchemaRefs) openapi3.SchemaRefs {
+	if schemas == nil {
+		return nil
+	}
+
+	filtered := slices.DeleteFunc(schemas, f.isSchemaHiddenForEnv)
+	if len(filtered) == 0 {
+		return nil
+	}
+
+	return filtered
+}
+
+// applyOnParameters returns the parameters that are not hidden for the target environment, filtered.
+func (f *HiddenEnvsFilter) applyOnParameters(parameters openapi3.Parameters) openapi3.Parameters {
+	if parameters == nil {
+		return nil
+	}
+
+	filtered := slices.DeleteFunc(parameters, f.isParameterHiddenForEnv)
+	if len(filtered) == 0 {
+		return nil
+	}
+
+	return filtered
+}
+
+// isParameterHiddenForEnv reports whether the parameter, or its schema, is hidden for the target environment.
+// Otherwise, it strips the hidden extension and filters the schemas of the parameter.
+func (f *HiddenEnvsFilter) isParameterHiddenForEnv(parameter *openapi3.ParameterRef) bool {
+	if parameter == nil {
+		return false
+	}
+
+	if f.isHiddenAndStrip(parameter.Extensions) {
+		log.Printf("Removing parameter because is hidden for target env: %q", f.metadata.targetEnv)
+		return true
+	}
+
+	// A referenced parameter is a component and is filtered on its own.
+	if parameter.Ref != "" || parameter.Value == nil {
+		return false
+	}
+
+	if f.isHiddenAndStrip(parameter.Value.Extensions) || f.isSchemaHiddenForEnv(parameter.Value.Schema) {
+		log.Printf("Removing parameter: %q because is hidden for target env: %q", parameter.Value.Name, f.metadata.targetEnv)
+		return true
+	}
+
+	f.applyOnContent(parameter.Value.Content)
+	return false
+}
+
+// applyOnHeaders removes the headers hidden for the target environment and filters the schemas of the others.
+func (f *HiddenEnvsFilter) applyOnHeaders(headers openapi3.Headers) {
+	for name, header := range headers {
+		if header == nil {
+			continue
+		}
+
+		if f.isHiddenAndStrip(header.Extensions) {
+			log.Printf("Removing header: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(headers, name)
+			continue
+		}
+
+		// A referenced header is a component and is filtered on its own.
+		if header.Ref != "" || header.Value == nil {
+			continue
+		}
+
+		if f.isHiddenAndStrip(header.Value.Extensions) || f.isSchemaHiddenForEnv(header.Value.Schema) {
+			log.Printf("Removing header: %q because is hidden for target env: %q", name, f.metadata.targetEnv)
+			delete(headers, name)
+			continue
+		}
+
+		f.applyOnContent(header.Value.Content)
+	}
+}
+
+// applyOnContent removes the content types that are hidden for the target environment, or whose schema is,
+// and filters the schemas of the others.
+func (f *HiddenEnvsFilter) applyOnContent(content openapi3.Content) {
+	for k, contentType := range content {
+		if contentType == nil {
+			continue
+		}
+
+		if isContentTypeHiddenForEnv(contentType, f.metadata.targetEnv) || f.isSchemaHiddenForEnv(contentType.Schema) {
+			log.Printf("Removing contentType: %q because is hidden for target env: %q", k, f.metadata.targetEnv)
+			// Remove ContentType if it is hidden for the target environment
+			delete(content, k)
+			continue
+		}
+
+		// Remove the Hidden extension from the final OAS
+		removeHiddenEnvsExtension(contentType.Extensions)
+	}
+}
+
+// applyOnResponseValue strips the hidden extension from the response value and filters its content and headers.
+func (f *HiddenEnvsFilter) applyOnResponseValue(response *openapi3.ResponseRef) {
+	removeHiddenEnvsExtension(response.Extensions)
+	if response.Value == nil {
+		return
+	}
+
+	removeHiddenEnvsExtension(response.Value.Extensions)
+	f.applyOnContent(response.Value.Content)
+	f.applyOnHeaders(response.Value.Headers)
+}
+
+// isHiddenAndStrip reports whether the extensions hide the object for the target environment.
+// When they do not, it removes the hidden extension so it is not published.
+func (f *HiddenEnvsFilter) isHiddenAndStrip(extensions map[string]any) bool {
+	extension, ok := extensions[hiddenEnvsExtension]
+	if !ok {
+		return false
+	}
+
+	log.Printf("Found x-hidden-envs: K: %q, V: %q", hiddenEnvsExtension, extension)
+	if isHiddenExtensionEqualToTargetEnv(extension, f.metadata.targetEnv) {
+		return true
+	}
+
+	// Remove the Hidden extension from the final OAS
+	delete(extensions, hiddenEnvsExtension)
+	return false
+}
+
+func removeHiddenEnvsExtension(extensions map[string]any) {
+	delete(extensions, hiddenEnvsExtension)
+}
+
+// checkNoHiddenMarkersLeft returns an error if the filtered OAS still has an x-xgen-hidden-env extension
+// for the target environment, so a spec that would publish a hidden object is never released.
+func (f *HiddenEnvsFilter) checkNoHiddenMarkersLeft() error {
+	data, err := json.Marshal(f.oas)
+	if err != nil {
+		return fmt.Errorf("failed to marshal the filtered OpenAPI spec: %w", err)
+	}
+
+	var doc any
+	if err := json.Unmarshal(data, &doc); err != nil {
+		return fmt.Errorf("failed to unmarshal the filtered OpenAPI spec: %w", err)
+	}
+
+	var leftovers []string
+	findHiddenMarkers(doc, "#", f.metadata.targetEnv, &leftovers)
+	if len(leftovers) == 0 {
+		return nil
+	}
+
+	slices.Sort(leftovers)
+	return fmt.Errorf("%d %s extensions for target env %q remain after filtering: %s",
+		len(leftovers), hiddenEnvsExtension, f.metadata.targetEnv, strings.Join(leftovers, ", "))
+}
+
+// findHiddenMarkers appends the JSON pointer of every object under node that is hidden for the target environment.
+func findHiddenMarkers(node any, pointer, targetEnv string, leftovers *[]string) {
+	switch v := node.(type) {
+	case map[string]any:
+		if extension, ok := v[hiddenEnvsExtension]; ok && isHiddenExtensionEqualToTargetEnv(extension, targetEnv) {
+			*leftovers = append(*leftovers, pointer)
+		}
+		for key, child := range v {
+			findHiddenMarkers(child, pointer+"/"+jsonPointerEscaper.Replace(key), targetEnv, leftovers)
+		}
+	case []any:
+		for i, child := range v {
+			findHiddenMarkers(child, pointer+"/"+strconv.Itoa(i), targetEnv, leftovers)
+		}
+	}
+}
+
+var jsonPointerEscaper = strings.NewReplacer("~", "~0", "/", "~1")
 
 // Remove OpenAPI Response, RequestBody and Operation if they are hidden for the specific environment.
 // Note: removeOperationIfHiddenForEnv must run after removeResponseIfHiddenForEnv.
 func (f *HiddenEnvsFilter) applyOnPath(pathItem *openapi3.PathItem) error {
 	for k, operation := range pathItem.Operations() {
+		operation.Parameters = f.applyOnParameters(operation.Parameters)
 		f.removeResponseIfHiddenForEnv(operation)
 		f.removeRequestBodyIfHiddenForEnv(operation)
 		f.removeOperationIfHiddenForEnv(k, pathItem, operation)
@@ -167,54 +387,35 @@ func (f *HiddenEnvsFilter) removeOperationIfHiddenForEnv(pathName string, pathIt
 }
 
 func (f *HiddenEnvsFilter) removeRequestBodyIfHiddenForEnv(operation *openapi3.Operation) {
-	if isRequestBodyHiddenForEnv := f.isRequestBodyHiddenForEnv(operation.RequestBody); isRequestBodyHiddenForEnv {
-		log.Printf("Removing requestBody from operationID: %q because is hidden for target env: %q", operation.OperationID, f.metadata.targetEnv)
-		operation.RequestBody = nil // Remove RequestBody if it is hidden for the target environment
-	} else if operation.RequestBody != nil && operation.RequestBody.Extensions != nil {
-		// Remove the Hidden extension from the final OAS
-		delete(operation.RequestBody.Extensions, hiddenEnvsExtension)
-	}
-
-	if operation.RequestBody == nil || operation.RequestBody.Value == nil || operation.RequestBody.Value.Content == nil {
+	if operation.RequestBody == nil {
 		return
 	}
 
-	for k, contentType := range operation.RequestBody.Value.Content {
-		if isContentTypeHiddenForEnv := isContentTypeHiddenForEnv(contentType, f.metadata.targetEnv); isContentTypeHiddenForEnv {
-			log.Printf("Removing contentType: %q because is hidden for target env: %q", contentType.Schema.Ref, f.metadata.targetEnv)
-			// Remove ContentType if it is hidden for the target environment
-			delete(operation.RequestBody.Value.Content, k)
-		} else if contentType.Extensions != nil {
-			// Remove the Hidden extension from the final OAS
-			delete(contentType.Extensions, hiddenEnvsExtension)
-		}
+	if f.isRequestBodyHiddenForEnv(operation.RequestBody) {
+		log.Printf("Removing requestBody from operationID: %q because is hidden for target env: %q", operation.OperationID, f.metadata.targetEnv)
+		operation.RequestBody = nil // Remove RequestBody if it is hidden for the target environment
+		return
 	}
+
+	// Remove the Hidden extension from the final OAS
+	removeHiddenEnvsExtension(operation.RequestBody.Extensions)
+	if operation.RequestBody.Value == nil {
+		return
+	}
+
+	removeHiddenEnvsExtension(operation.RequestBody.Value.Extensions)
+	f.applyOnContent(operation.RequestBody.Value.Content)
 }
 
 func (f *HiddenEnvsFilter) removeResponseIfHiddenForEnv(operation *openapi3.Operation) {
 	for k, response := range operation.Responses.Map() {
-		if isResponseHiddenForEnv := f.isResponseHiddenForEnv(response); isResponseHiddenForEnv {
+		if f.isResponseHiddenForEnv(response) {
 			log.Printf("Removing response: %q from operationID: %q because is hidden for target env: %q", k, operation.OperationID, f.metadata.targetEnv)
 			operation.Responses.Delete(k) // Remove Response if it is hidden for the target environment
-		} else if response.Extensions != nil {
-			// Remove the Hidden extension from the final OAS
-			delete(response.Extensions, hiddenEnvsExtension)
-		}
-
-		if response.Value == nil || response.Value.Content == nil {
 			continue
 		}
 
-		for k, contentType := range response.Value.Content {
-			if isContentTypeHiddenForEnv := isContentTypeHiddenForEnv(contentType, f.metadata.targetEnv); isContentTypeHiddenForEnv {
-				log.Printf("Removing contentType: %q because is hidden for target env: %q", contentType.Schema.Ref, f.metadata.targetEnv)
-				// Remove ContentType if it is hidden for the target environment
-				delete(response.Value.Content, k)
-			} else if contentType.Extensions != nil {
-				// Remove the Hidden extension from the final OAS
-				delete(contentType.Extensions, hiddenEnvsExtension)
-			}
-		}
+		f.applyOnResponseValue(response)
 	}
 }
 
@@ -299,6 +500,13 @@ func (f *HiddenEnvsFilter) isRequestBodyHiddenForEnv(requestBody *openapi3.Reque
 	if extension, ok := requestBody.Extensions[hiddenEnvsExtension]; ok {
 		log.Printf("Found x-hidden-envs: K: %q, V: %q", hiddenEnvsExtension, extension)
 		return isHiddenExtensionEqualToTargetEnv(extension, f.metadata.targetEnv)
+	}
+
+	if requestBody.Value != nil {
+		if extension, ok := requestBody.Value.Extensions[hiddenEnvsExtension]; ok {
+			log.Printf("Found x-hidden-envs: K: %q, V: %q", hiddenEnvsExtension, extension)
+			return isHiddenExtensionEqualToTargetEnv(extension, f.metadata.targetEnv)
+		}
 	}
 
 	return false

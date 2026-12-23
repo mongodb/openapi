@@ -587,11 +587,7 @@ func TestApplyOnPath(t *testing.T) {
 					Responses: openapi3.NewResponses(
 						openapi3.WithName("200",
 							&openapi3.Response{
-								Extensions: map[string]any{
-									hiddenEnvsExtension: map[string]any{
-										"envs": "prod",
-									},
-								},
+								Extensions: map[string]any{},
 							}),
 						openapi3.WithName("400", &openapi3.Response{}),
 					),
@@ -1105,8 +1101,7 @@ func TestApplyOnSchemas(t *testing.T) {
 			filter := HiddenEnvsFilter{
 				metadata: &Metadata{targetEnv: tt.targetEnv},
 			}
-			err := filter.applyOnSchemas(tt.schemas)
-			require.NoError(t, err)
+			filter.applyOnSchemas(tt.schemas)
 			assert.Equal(t, tt.expected, tt.schemas)
 		})
 	}
