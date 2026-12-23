@@ -1099,9 +1099,10 @@ func TestApplyOnSchemas(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			filter := HiddenEnvsFilter{
+				oas:      &openapi3.T{Components: &openapi3.Components{Schemas: tt.schemas}},
 				metadata: &Metadata{targetEnv: tt.targetEnv},
 			}
-			filter.applyOnSchemas(tt.schemas)
+			filter.applyOnComponents()
 			assert.Equal(t, tt.expected, tt.schemas)
 		})
 	}

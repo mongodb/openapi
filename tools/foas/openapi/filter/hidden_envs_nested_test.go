@@ -377,3 +377,106 @@ func TestHiddenEnvsFilter_LeftoverMarkers(t *testing.T) {
 		})
 	}
 }
+
+func TestHiddenEnvsFilter_RefsToRemovedComponents(t *testing.T) {
+	t.Parallel()
+
+	input := specWithPaths(`"/test": {"post": {
+		"parameters": [
+			{"$ref": "#/components/parameters/Keep"},
+			{"$ref": "#/components/parameters/Hidden"},
+			{"$ref": "#/components/parameters/HiddenSchema"}
+		],
+		"requestBody": {"$ref": "#/components/requestBodies/Hidden"},
+		"responses": {
+			"200": {
+				"description": "OK",
+				"headers": {"X-Hidden": {"$ref": "#/components/headers/Hidden"}},
+				"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Request"}}}
+			},
+			"400": {"$ref": "#/components/responses/Hidden"}
+		}
+	}}`, fmt.Sprintf(`
+		"schemas": {
+			"Request": {"type": "object", "required": ["keep", "hidden"], "properties": {
+				"keep": {"$ref": "#/components/schemas/Keep"},
+				"hidden": {"$ref": "#/components/schemas/Hidden"},
+				"composed": {"allOf": [{"$ref": "#/components/schemas/Keep"}, {"$ref": "#/components/schemas/Hidden"}]}
+			}},
+			"Keep": {"type": "string"},
+			"Hidden": {"type": "string", %[1]s}
+		},
+		"parameters": {
+			"Keep": {"name": "keep", "in": "query", "schema": {"type": "string"}},
+			"Hidden": {"name": "hidden", "in": "query", "schema": {"type": "string"}, %[1]s},
+			"HiddenSchema": {"name": "hiddenSchema", "in": "query", "schema": {"$ref": "#/components/schemas/Hidden"}}
+		},
+		"headers": {"Hidden": {"schema": {"type": "string"}, %[1]s}},
+		"requestBodies": {"Hidden": {"content": {"application/json": {"schema": {"type": "string"}}}, %[1]s}},
+		"responses": {"Hidden": {"description": "Bad request", %[1]s}}`, hiddenInProd))
+
+	expected := specWithPaths(`"/test": {"post": {
+		"parameters": [{"$ref": "#/components/parameters/Keep"}],
+		"responses": {"200": {
+			"description": "OK",
+			"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Request"}}}
+		}}
+	}}`, `
+		"schemas": {
+			"Request": {"type": "object", "required": ["keep"], "properties": {
+				"keep": {"$ref": "#/components/schemas/Keep"},
+				"composed": {"allOf": [{"$ref": "#/components/schemas/Keep"}]}
+			}},
+			"Keep": {"type": "string"}
+		},
+		"parameters": {"Keep": {"name": "keep", "in": "query", "schema": {"type": "string"}}}`)
+
+	got, err := applyHiddenEnvsOnJSON(t, "prod", input)
+	require.NoError(t, err)
+	assert.JSONEq(t, expected, got)
+}
+
+func TestHiddenEnvsFilter_NilComponentEntries(t *testing.T) {
+	t.Parallel()
+
+	oas := &openapi3.T{
+		Paths: openapi3.NewPaths(),
+		Components: &openapi3.Components{
+			Schemas:       openapi3.Schemas{"Nil": nil},
+			Parameters:    openapi3.ParametersMap{"Nil": nil},
+			Headers:       openapi3.Headers{"Nil": nil},
+			RequestBodies: openapi3.RequestBodies{"Nil": nil},
+			Responses:     openapi3.ResponseBodies{"Nil": nil},
+		},
+	}
+
+	filter := HiddenEnvsFilter{oas: oas, metadata: &Metadata{targetEnv: "prod"}}
+	require.NotPanics(t, func() { require.NoError(t, filter.Apply()) })
+}
+
+func TestIsHiddenExtensionEqualToTargetEnv(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		envs   string
+		target string
+		want   bool
+	}{
+		{envs: "prod", target: "prod", want: true},
+		{envs: "qa,stage,prod", target: "prod", want: true},
+		{envs: "qa, stage, prod", target: "stage", want: true},
+		{envs: "preprod", target: "prod", want: false},
+		{envs: "prod-gov", target: "prod", want: false},
+		{envs: "qa,stage", target: "prod", want: false},
+		{envs: "", target: "prod", want: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%q in %q", tt.target, tt.envs), func(t *testing.T) {
+			t.Parallel()
+
+			got := isHiddenExtensionEqualToTargetEnv(map[string]any{hiddenEnvsExtKey: tt.envs}, tt.target)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
