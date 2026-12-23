@@ -567,7 +567,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: d6a862ddd5383504a3f4364f57947fa217730ef7
+    x-xgen-sha: bbdeaeb26cab6c241422921ba01f33fb0eaf9a7d
 openapi: 3.0.1
 paths:
     /api/atlas/v2/groups/{groupId}/analyticsWorkspaces:
@@ -708,6 +708,73 @@ paths:
                 label: PREVIEW
             x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/createGroupAnalyticsWorkspace
     /api/atlas/v2/groups/{groupId}/analyticsWorkspaces/{workspaceId}:
+        delete:
+            description: |-
+                This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.
+
+                 Deletes an Analytics Workspace in the specified project. The workspace shows the DELETING state while Atlas removes it, and returns 404 once it is gone. Delete the workspace's syncs and compute groups first.
+            operationId: deleteGroupAnalyticsWorkspace
+            parameters:
+                - $ref: '#/components/parameters/groupId'
+                - description: Unique 24-hexadecimal digit string that identifies the workspace.
+                  in: path
+                  name: workspaceId
+                  required: true
+                  schema:
+                    pattern: ^([a-f0-9]{24})$
+                    type: string
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/pretty'
+            responses:
+                "202":
+                    content:
+                        application/vnd.atlas.preview+json:
+                            x-xgen-preview:
+                                name: analytics-workspaces
+                                public: "false"
+                            x-xgen-version: private-preview-analytics-workspaces
+                    description: Accepted
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "409":
+                    $ref: '#/components/responses/conflict'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Delete One Analytics Workspace
+            tags:
+                - Analytics
+            x-beta: true
+            x-codeSamples:
+                - label: Atlas CLI
+                  lang: cURL
+                  source: atlas api analytics deleteGroupAnalyticsWorkspace --help
+                - label: curl (Service Accounts)
+                  lang: cURL
+                  source: |-
+                    curl --include --header "Authorization: Bearer ${ACCESS_TOKEN}" \
+                      --header "Accept: application/vnd.atlas.preview+json" \
+                      -X DELETE "https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/analyticsWorkspaces/{workspaceId}"
+                - label: curl (Digest)
+                  lang: cURL
+                  source: |-
+                    curl --user "${PUBLIC_KEY}:${PRIVATE_KEY}" \
+                      --digest --include \
+                      --header "Accept: application/vnd.atlas.preview+json" \
+                      -X DELETE "https://cloud.mongodb.com/api/atlas/v2/groups/{groupId}/analyticsWorkspaces/{workspaceId}"
+            x-rolesRequirements:
+                - Project Owner
+            x-state:
+                color: '#B89D09'
+                label: PREVIEW
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/deleteGroupAnalyticsWorkspace
+            x-xgen-long-running-operation:
+                legacy: false
         get:
             description: |-
                 This API is in preview. Breaking changes might be introduced before it is released. Don't use preview APIs in production.
