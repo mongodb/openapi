@@ -103,8 +103,8 @@ const transform = () => {
   }
 
   if (collection.collection.auth && collection.collection.auth.oauth2) {
-    collection.collection.auth.oauth2.push[
-      ({
+    collection.collection.auth.oauth2.push(
+      {
         key: 'clientSecret',
         value: '{{vault:mongodb-private-clientsecret}}',
         type: 'string',
@@ -113,8 +113,8 @@ const transform = () => {
         key: 'clientId',
         value: '{{vault:mongodb-public-clientid}}',
         type: 'string',
-      })
-    ];
+      }
+    );
   } else {
     throw 'Failed to add required authentication variables';
   }
