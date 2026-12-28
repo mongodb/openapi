@@ -1,7 +1,8 @@
 // @ts-check
 // Conditions on a path item (ctx.pathItem) or an operation (ctx.operation) and its extensions.
 
-import { defineCondition } from './registry.js';
+import { anyOf, defineCondition } from './registry.js';
+import { isCustomMethod as isCustomMethodPath } from './path.js';
 import { hasGetMethod } from '../resourceEvaluation.js';
 import { hasCustomMethodOverride as hasCustomMethodOverrideExtension, hasMethodVerbOverride } from '../extensions.js';
 
@@ -97,5 +98,28 @@ export const hasRuleMethodVerbOverride = defineCondition({
       ),
     ],
     noMatch: [withOperation({}, 'no verb override, rule methodName `get`', { methodName: 'get' })],
+  },
+});
+
+export const isCustomMethod = defineCondition({
+  id: 'operation.isCustomMethod',
+  label: 'the operation is a custom method, by path or by `x-xgen-method-verb-override`',
+  subject: 'operation',
+  definition:
+    'The path is a custom method (contains `:`), or the operation declares itself a custom method with `x-xgen-method-verb-override` and `customMethod: true`.',
+  of: anyOf(isCustomMethodPath, hasCustomMethodOverride),
+  examples: {
+    match: [
+      {
+        path: ['paths', '/groups/{groupId}:migrate', 'post'],
+        paths: { '/groups/{groupId}:migrate': { post: {} } },
+        note: 'custom method path',
+      },
+      withOperation(
+        { 'x-xgen-method-verb-override': { verb: 'search', customMethod: true } },
+        'legacy custom method declared by verb override'
+      ),
+    ],
+    noMatch: [withOperation({}, 'standard method, no verb override')],
   },
 });

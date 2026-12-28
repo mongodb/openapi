@@ -7,6 +7,7 @@ import { isCollection, isInstance } from './path.js';
 import {
   anyPathHasException,
   getResponseIsAllReadOnly,
+  hasStandardCreateMethod as hasStandardCreateMethodOnResource,
   isSingleResourceIdentifier,
   isSingletonResource,
   stripCustomMethodName,
@@ -162,6 +163,37 @@ export const isReadOnly = defineCondition({
           },
         },
         'the same read-only Get response, but the path has an xgen-IPA-104-resource-has-GET exception'
+      ),
+    ],
+  },
+});
+
+export const hasStandardCreateMethod = defineCondition({
+  id: 'resource.hasStandardCreateMethod',
+  label: 'the resource has a standard Create method',
+  subject: 'resource',
+  definition:
+    'The resource is not a custom method and its collection path has a Create (POST) method. A resource that can be created is managed, so it is not treated as read-only for Delete.',
+  fn: (ctx) => hasStandardCreateMethodOnResource(ctx.resourcePath, ctx.oas.paths),
+  examples: {
+    match: [
+      example(
+        '/groups/{groupId}/clusters/{clusterName}',
+        {
+          '/groups/{groupId}/clusters': { get: {}, post: {} },
+          '/groups/{groupId}/clusters/{clusterName}': { get: {}, delete: {} },
+        },
+        'the collection path has a POST'
+      ),
+    ],
+    noMatch: [
+      example(
+        '/groups/{groupId}/clusters/{clusterName}',
+        {
+          '/groups/{groupId}/clusters': { get: {} },
+          '/groups/{groupId}/clusters/{clusterName}': { get: {}, delete: {} },
+        },
+        'the collection path has no POST'
       ),
     ],
   },
