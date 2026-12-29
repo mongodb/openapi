@@ -39281,13 +39281,8 @@
         "type": "object"
       },
       "MongosAutoScaling": {
-        "description": "Autoscaling configuration for the dedicated mongos tier. Default enabled.",
+        "description": "Autoscaling configuration for the dedicated mongos tier. Defaults to `AUTO`.",
         "properties": {
-          "enabled": {
-            "default": true,
-            "description": "Flag that indicates whether autoscaling is enabled for the tier.",
-            "type": "boolean"
-          },
           "maxInstanceSize": {
             "description": "Maximum instance size the tier may scale up to (for example, `M80`).",
             "type": "string"
@@ -39296,15 +39291,24 @@
             "description": "Minimum instance size the tier may scale down to (for example, `M40`).",
             "type": "string"
           },
-          "scaleInThreshold": {
-            "description": "Utilization, from 0 to 1, of CPU and connections below which the tier scales in. Defaults to `0.40`.",
+          "scaleDownThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU and connections below which the tier scales down. Defaults to `0.40`.",
             "format": "double",
             "type": "number"
           },
-          "scaleOutThreshold": {
-            "description": "Utilization, from 0 to 1, of CPU or connections above which the tier scales out. Defaults to `0.75`.",
+          "scaleUpThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU or connections above which the tier scales up. Defaults to `0.75`.",
             "format": "double",
             "type": "number"
+          },
+          "scalingMode": {
+            "default": "AUTO",
+            "description": "Controls both vertical and horizontal autoscaling. Accepted values are `AUTO` and `DISABLED`. Defaults to `AUTO`.",
+            "enum": [
+              "AUTO",
+              "DISABLED"
+            ],
+            "type": "string"
           }
         },
         "type": "object"
@@ -39312,11 +39316,6 @@
       "MongosEffectiveAutoScaling": {
         "description": "Autoscaling configuration in effect for the dedicated mongos tier. Resolves the defaults omitted from `autoScaling`.",
         "properties": {
-          "enabled": {
-            "default": true,
-            "description": "Flag that indicates whether autoscaling is enabled for the tier.",
-            "type": "boolean"
-          },
           "maxInstanceSize": {
             "description": "Maximum instance size the tier may scale up to (for example, `M80`).",
             "type": "string"
@@ -39325,21 +39324,30 @@
             "description": "Minimum instance size the tier may scale down to (for example, `M40`).",
             "type": "string"
           },
-          "scaleInThreshold": {
-            "description": "Utilization, from 0 to 1, of CPU and connections below which the tier scales in. Defaults to `0.40`.",
+          "scaleDownThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU and connections below which the tier scales down. Defaults to `0.40`.",
             "format": "double",
             "type": "number"
           },
-          "scaleOutThreshold": {
-            "description": "Utilization, from 0 to 1, of CPU or connections above which the tier scales out. Defaults to `0.75`.",
+          "scaleUpThreshold": {
+            "description": "Utilization, from 0 to 1, of CPU or connections above which the tier scales up. Defaults to `0.75`.",
             "format": "double",
             "type": "number"
+          },
+          "scalingMode": {
+            "default": "AUTO",
+            "description": "Controls both vertical and horizontal autoscaling. Accepted values are `AUTO` and `DISABLED`. Defaults to `AUTO`.",
+            "enum": [
+              "AUTO",
+              "DISABLED"
+            ],
+            "type": "string"
           }
         },
         "type": "object"
       },
-      "MongosRegionAutoScaling": {
-        "description": "Node-count bounds for dedicated mongos autoscaling in this region. Default enabled. To disable autoscaling for a certain region, you can set the `minNodeCount` and `maxNodeCount` to equal `nodeCount`.",
+      "MongosHorizontalScalingPolicy": {
+        "description": "Node-count bounds for dedicated mongos autoscaling in this region. To disable scaling for a certain region, you can set the `minNodeCount` and `maxNodeCount` to equal `nodeCount`.",
         "properties": {
           "maxNodeCount": {
             "description": "Maximum number of dedicated mongos the tier may scale out to in this region. Defaults to `10`.",
@@ -39357,8 +39365,8 @@
       "MongosRegionPlacement": {
         "description": "Dedicated mongos placement in one region.",
         "properties": {
-          "autoScaling": {
-            "$ref": "#/components/schemas/MongosRegionAutoScaling"
+          "horizontalScalingPolicy": {
+            "$ref": "#/components/schemas/MongosHorizontalScalingPolicy"
           },
           "nodeCount": {
             "description": "Number of dedicated mongos to run in this region.",
@@ -64814,7 +64822,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "7b2bbd0d56f2f544a9765f7962a28fba49cd2aa9"
+    "x-xgen-sha": "053e72db1b360262d9f9dc2b174330ab62d191cb"
   },
   "openapi": "3.0.1",
   "paths": {
