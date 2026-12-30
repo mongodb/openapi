@@ -2263,6 +2263,93 @@ components:
                 - value
             title: Matchers
             type: object
+        AlertSnoozeRequest:
+            description: Request body to snooze alerts for a project or an alert configuration.
+            properties:
+                alertConfigId:
+                    description: Unique 24-hexadecimal digit string that identifies the alert configuration. Required when scope is `ALERT_CONFIG` and disallowed when scope is `PROJECT`.
+                    example: 32b6e34b3d91647abb20e7b8
+                    nullable: true
+                    pattern: ^([a-f0-9]{24})$
+                    type: string
+                scope:
+                    description: Scope of the snooze.
+                    enum:
+                        - PROJECT
+                        - ALERT_CONFIG
+                    type: string
+                until:
+                    description: UTC timestamp in ISO 8601 format ending in Z until alerts are snoozed.
+                    example: "2026-12-31T23:59:59Z"
+                    format: date-time
+                    type: string
+            required:
+                - scope
+                - until
+            type: object
+        AlertSnoozeResponse:
+            description: Alert snooze configuration and current status.
+            properties:
+                alertConfigId:
+                    description: Unique 24-hexadecimal digit string that identifies the alert configuration. Present when scope is `ALERT_CONFIG`.
+                    example: 32b6e34b3d91647abb20e7b8
+                    nullable: true
+                    pattern: ^([a-f0-9]{24})$
+                    type: string
+                groupId:
+                    description: Unique 24-hexadecimal digit string that identifies the project.
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    readOnly: true
+                    type: string
+                id:
+                    description: Unique identifier of the alert snooze.
+                    example: project-32b6e34b3d91647abb20e7b8
+                    readOnly: true
+                    type: string
+                scope:
+                    description: Scope of the snooze.
+                    enum:
+                        - PROJECT
+                        - ALERT_CONFIG
+                    type: string
+                startedAt:
+                    description: UTC timestamp in ISO 8601 format when the snooze was created or last updated.
+                    example: "2026-12-31T23:59:59Z"
+                    format: date-time
+                    nullable: true
+                    readOnly: true
+                    type: string
+                status:
+                    description: Current status of the snooze.
+                    enum:
+                        - ACTIVE
+                        - EXPIRED
+                    readOnly: true
+                    type: string
+                until:
+                    description: UTC timestamp in ISO 8601 format ending in Z until alerts are snoozed.
+                    example: "2026-12-31T23:59:59Z"
+                    format: date-time
+                    type: string
+            required:
+                - groupId
+                - id
+                - scope
+                - status
+                - until
+            type: object
+        AlertSnoozeUpdateRequest:
+            description: Request body to update a snooze.
+            properties:
+                until:
+                    description: UTC timestamp in ISO 8601 format ending in Z until alerts are snoozed.
+                    example: "2026-12-31T23:59:59Z"
+                    format: date-time
+                    type: string
+            required:
+                - until
+            type: object
         AlertView:
             description: Alert represents a notice of warning, a threat or a problem in the system. It can reflect a certain event or condition in the system. An Alert can be acknowledged by the user, but stays open until alert condition is resolved in the system.
             properties:
@@ -38101,6 +38188,32 @@ components:
             required:
                 - results
             type: object
+        PaginatedAlertSnoozeResponse:
+            properties:
+                links:
+                    description: List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.
+                    externalDocs:
+                        description: Web Linking Specification (RFC 5988)
+                        url: https://datatracker.ietf.org/doc/html/rfc5988
+                    items:
+                        $ref: '#/components/schemas/Link'
+                    readOnly: true
+                    type: array
+                results:
+                    description: List of returned documents that MongoDB Cloud provides when completing this request.
+                    items:
+                        $ref: '#/components/schemas/AlertSnoozeResponse'
+                    readOnly: true
+                    type: array
+                totalCount:
+                    description: Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact.
+                    format: int32
+                    minimum: 0
+                    readOnly: true
+                    type: integer
+            required:
+                - results
+            type: object
         PaginatedAlertView:
             properties:
                 links:
@@ -53261,7 +53374,7 @@ info:
     termsOfService: https://www.mongodb.com/mongodb-management-service-terms-and-conditions
     title: MongoDB Atlas Administration API
     version: "2.0"
-    x-xgen-sha: 273fa0dd20732a8815a47e300a11b9ed91c61b79
+    x-xgen-sha: e6bd7f489d5f855f55bcc3479585ececd78ba78f
 openapi: 3.0.1
 paths:
     /api/atlas/v2:
@@ -55752,6 +55865,8 @@ paths:
                     $ref: '#/components/responses/forbidden'
                 "404":
                     $ref: '#/components/responses/notFound'
+                "409":
+                    $ref: '#/components/responses/conflict'
                 "429":
                     $ref: '#/components/responses/tooManyRequests'
                 "500":
@@ -56006,6 +56121,262 @@ paths:
             x-xgen-owner-team: cap
         x-xgen-IPA-exception:
             xgen-IPA-113-singleton-should-have-update-method: API predates IPA validation.
+    /api/atlas/v2/groups/{groupId}/alertSnoozes:
+        get:
+            description: Returns all alert snoozes configured for the specified project.
+            operationId: listGroupAlertSnoozes
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - $ref: '#/components/parameters/includeCount'
+                - $ref: '#/components/parameters/itemsPerPage'
+                - $ref: '#/components/parameters/pageNum'
+                - description: Optional snooze scope filter.
+                  in: query
+                  name: scope
+                  schema:
+                    enum:
+                        - PROJECT
+                        - ALERT_CONFIG
+                    type: string
+                - description: Optional alert configuration ID filter.
+                  in: query
+                  name: alertConfigId
+                  schema:
+                    example: 32b6e34b3d91647abb20e7b8
+                    pattern: ^([a-f0-9]{24})$
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/PaginatedAlertSnoozeResponse'
+                            x-xgen-version: "2026-12-09"
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return All Alert Snoozes for One Project
+            tags:
+                - Alert Configurations
+            x-rolesRequirements:
+                - Project Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Alert-Configurations/operation/listGroupAlertSnoozes
+            x-xgen-hidden-env:
+                envs: dev,qa,stage,prod
+            x-xgen-owner-team: cap
+        post:
+            description: Creates an alert snooze for the project or an alert configuration.
+            operationId: createGroupAlertSnooze
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+            requestBody:
+                content:
+                    application/vnd.atlas.2026-12-09+json:
+                        schema:
+                            $ref: '#/components/schemas/AlertSnoozeRequest'
+                description: Creates one alert snooze for the specified project.
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/AlertSnoozeResponse'
+                            x-xgen-version: "2026-12-09"
+                    description: Created
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "409":
+                    $ref: '#/components/responses/conflict'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Create One Alert Snooze in One Project
+            tags:
+                - Alert Configurations
+            x-rolesRequirements:
+                - Project Alerts Manager
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Alert-Configurations/operation/createGroupAlertSnooze
+            x-xgen-hidden-env:
+                envs: dev,qa,stage,prod
+            x-xgen-owner-team: cap
+    /api/atlas/v2/groups/{groupId}/alertSnoozes/{alertSnoozeId}:
+        delete:
+            description: Removes the specified alert snooze from the project.
+            operationId: deleteGroupAlertSnooze
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Unique identifier of the alert snooze.
+                  in: path
+                  name: alertSnoozeId
+                  required: true
+                  schema:
+                    example: project-32b6e34b3d91647abb20e7b8
+                    type: string
+            responses:
+                "204":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            x-xgen-version: "2026-12-09"
+                    description: No Content
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Remove One Alert Snooze from One Project
+            tags:
+                - Alert Configurations
+            x-rolesRequirements:
+                - Project Alerts Manager
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Alert-Configurations/operation/deleteGroupAlertSnooze
+            x-xgen-hidden-env:
+                envs: dev,qa,stage,prod
+            x-xgen-owner-team: cap
+        get:
+            description: Returns the specified alert snooze for the project.
+            operationId: getGroupAlertSnooze
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Unique identifier of the alert snooze.
+                  in: path
+                  name: alertSnoozeId
+                  required: true
+                  schema:
+                    example: project-32b6e34b3d91647abb20e7b8
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/AlertSnoozeResponse'
+                            x-xgen-version: "2026-12-09"
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Return One Alert Snooze from One Project
+            tags:
+                - Alert Configurations
+            x-rolesRequirements:
+                - Project Read Only
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Alert-Configurations/operation/getGroupAlertSnooze
+            x-xgen-hidden-env:
+                envs: dev,qa,stage,prod
+            x-xgen-owner-team: cap
+        patch:
+            description: Updates the expiration timestamp (`until`) of an existing alert snooze and resets `startedAt` to the current UTC time.
+            operationId: updateGroupAlertSnooze
+            parameters:
+                - $ref: '#/components/parameters/envelope'
+                - $ref: '#/components/parameters/groupId'
+                - $ref: '#/components/parameters/pretty'
+                - description: Unique identifier of the alert snooze.
+                  in: path
+                  name: alertSnoozeId
+                  required: true
+                  schema:
+                    example: project-32b6e34b3d91647abb20e7b8
+                    type: string
+            requestBody:
+                content:
+                    application/vnd.atlas.2026-12-09+json:
+                        schema:
+                            $ref: '#/components/schemas/AlertSnoozeUpdateRequest'
+                description: Updates the expiration timestamp of an existing alert snooze.
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/vnd.atlas.2026-12-09+json:
+                            schema:
+                                $ref: '#/components/schemas/AlertSnoozeResponse'
+                            x-xgen-version: "2026-12-09"
+                    description: OK
+                    headers:
+                        RateLimit-Limit:
+                            $ref: '#/components/headers/HeaderRateLimitLimit'
+                        RateLimit-Remaining:
+                            $ref: '#/components/headers/HeaderRateLimitRemaining'
+                "400":
+                    $ref: '#/components/responses/badRequest'
+                "401":
+                    $ref: '#/components/responses/unauthorized'
+                "403":
+                    $ref: '#/components/responses/forbidden'
+                "404":
+                    $ref: '#/components/responses/notFound'
+                "429":
+                    $ref: '#/components/responses/tooManyRequests'
+                "500":
+                    $ref: '#/components/responses/internalServerError'
+            summary: Update One Alert Snooze in One Project
+            tags:
+                - Alert Configurations
+            x-rolesRequirements:
+                - Project Alerts Manager
+            x-xgen-docs-url: https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Alert-Configurations/operation/updateGroupAlertSnooze
+            x-xgen-hidden-env:
+                envs: dev,qa,stage,prod
+            x-xgen-owner-team: cap
     /api/atlas/v2/groups/{groupId}/alerts:
         get:
             description: |-
