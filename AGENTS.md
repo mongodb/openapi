@@ -13,6 +13,19 @@ Changing a file in `.github/workflows/`? CI lints workflow files with actionlint
 
 For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Public repository
+
+This repository is public: code, commits, branch names, issues, pull requests and their comments, and workflow run logs are visible to anyone. Do not mention:
+
+- Slack channels, threads or messages.
+- Private repositories, or their paths, pull requests or commits.
+- Internal hostnames or URLs, such as wiki, Google Docs or internal docs site links. Use a go link (`go/<name>`) instead, with a name that reveals nothing the repository does not already show.
+- Internal configuration names or customer data.
+
+Jira keys and `jira.mongodb.org` links are fine: the host is public, though not every project is.
+
+Outside readers cannot open go links or private Jira tickets, so a link adds to a plain-words explanation and never replaces it.
+
 ## Setup
 
 Node comes from the root `.tool-versions`. Before any `npm` or `node` command, use whichever of `asdf` or `mise` is installed (`asdf install` or `mise install`) and check `node -v`. If neither is installed, ask the user how to install one; do not install a Node version manually. If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. See [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites).
@@ -39,7 +52,7 @@ A pre-commit hook (husky) formats and lints staged files and runs their tests. L
 
 ## Pull request titles
 
-PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$`. Put a Jira key, when there is one, in the description, not in the scope:
+PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$`. Put a Jira key, when there is one, in the title after the colon, not in the scope:
 
 ```text
 feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations
