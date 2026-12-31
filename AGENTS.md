@@ -13,6 +13,17 @@ Changing a file in `.github/workflows/`? CI lints workflow files with actionlint
 
 For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Public repository
+
+This repository is public. Anyone can read its code, comments, commit messages, pull request titles and descriptions, and review replies. Do not reference internal-only material in any of them:
+
+- Slack channels, threads or messages.
+- Internal docs, such as wiki or Confluence pages, Google Docs or go links.
+- Private repositories, their file paths, pull requests or commits.
+- Internal configuration names, hostnames or customer data.
+
+Jira ticket keys, for example `CLOUDP-123`, are allowed. Describe the context in plain words instead of linking to it.
+
 ## Setup
 
 Node comes from the root `.tool-versions`. Before any `npm` or `node` command, use whichever of `asdf` or `mise` is installed (`asdf install` or `mise install`) and check `node -v`. If neither is installed, ask the user how to install one; do not install a Node version manually. If a command fails with "No version is set for nodejs", install the pinned version. Do not work around it with `ASDF_NODEJS_VERSION` or another Node. See [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites).
