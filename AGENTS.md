@@ -22,7 +22,7 @@ This repository is public. Anyone can read everything in it: code, comments, com
 - Internal hostnames or full internal URLs, such as wiki, Confluence, Google Docs or internal docs site addresses.
 - Internal configuration names or customer data.
 
-Jira ticket keys, for example `CLOUDP-123`, are allowed, but do not link to Jira: outside readers cannot open those links. Describe the context in plain words instead.
+Jira ticket keys and links, for example `CLOUDP-123` or `https://jira.mongodb.org/browse/CLOUDP-123`, are allowed: `jira.mongodb.org` is a public host, though not every project is public. Still describe the context in plain words, so readers do not need the ticket.
 
 When MongoDB engineers need a pointer to an internal page, use a go link (`http://go/<name>`) instead of the page's URL. It reveals no internal host and keeps working when the page moves. Choose a name that reveals nothing the repository does not already show. Outside readers cannot open go links, so in docs put them in a note for MongoDB engineers, not in place of an explanation. Do not hide a link in a repository variable instead: only secrets are masked in run logs.
 
