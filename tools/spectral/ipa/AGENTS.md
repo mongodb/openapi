@@ -26,7 +26,7 @@ Run all of these from the **repository root**, not from `tools/spectral/ipa/` (J
 5. **Adoption, violation and exception are collected at the same component level**, from the same JSON path. `defineRule` does this for you. See [exceptions-and-metrics.md](docs/exceptions-and-metrics.md).
 6. **Every rule has a test** using `__tests__/__helpers__/testRule.js`, and every condition has `match` and `noMatch` examples that run as tests. See [testing.md](docs/testing.md).
 7. **Match neighbouring rules** for `severity` and message format in the same `IPA-XXX.yaml`; do not assume a severity.
-8. **PR titles use the `ipa` scope** and a Jira key goes in the description, not the scope, for example `feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations`. A title such as `feat(spectral): ...` fails the `IPA Commit Check` workflow. See [Pull request titles](../../../AGENTS.md#pull-request-titles).
+8. **PR titles use the `ipa` scope** and a Jira key goes in the title after the colon, not in the scope, for example `feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations`. A title such as `feat(spectral): ...` fails the `IPA Commit Check` workflow. See [Pull request titles](../../../AGENTS.md#pull-request-titles).
 
 ## Guides
 

@@ -15,16 +15,16 @@ For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTR
 
 ## Public repository
 
-This repository is public. Anyone can read everything in it: code, comments, commit messages, branch names, issues and pull requests with all their comments and reviews, and workflow run logs and summaries. Do not reference internal-only material in any of them:
+This repository is public: code, commits, branch names, issues, pull requests and their comments, and workflow run logs are visible to anyone. Do not mention:
 
 - Slack channels, threads or messages.
-- Private repositories, their file paths, pull requests or commits.
-- Internal hostnames or full internal URLs, such as wiki, Confluence, Google Docs or internal docs site addresses.
+- Private repositories, or their paths, pull requests or commits.
+- Internal hostnames or URLs, such as wiki, Google Docs or internal docs site links. Use a go link (`go/<name>`) instead, with a name that reveals nothing the repository does not already show.
 - Internal configuration names or customer data.
 
-Jira ticket keys and links, for example `CLOUDP-123` or `https://jira.mongodb.org/browse/CLOUDP-123`, are allowed: `jira.mongodb.org` is a public host, though not every project is public. Still describe the context in plain words, so readers do not need the ticket.
+Jira keys and `jira.mongodb.org` links are fine: the host is public, though not every project is.
 
-When MongoDB engineers need a pointer to an internal page, use a go link (`http://go/<name>`) instead of the page's URL. It reveals no internal host and keeps working when the page moves. Choose a name that reveals nothing the repository does not already show. Outside readers cannot open go links, so in docs put them in a note for MongoDB engineers, not in place of an explanation. Do not hide a link in a repository variable instead: only secrets are masked in run logs.
+Outside readers cannot open go links or private Jira tickets, so a link adds to a plain-words explanation and never replaces it.
 
 ## Setup
 
@@ -52,7 +52,7 @@ A pre-commit hook (husky) formats and lints staged files and runs their tests. L
 
 ## Pull request titles
 
-PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$`. Put a Jira key, when there is one, in the description, not in the scope:
+PR titles use the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/) format, `<type>(<scope>): <description>`, and two CI checks enforce them: `Check Semantic PRs titles` (type and scope allowlists, below) and the `IPA Commit Check` workflow. A PR that changes `tools/spectral/ipa/**` must use the scope `ipa`, matching `^[a-z]+\(ipa\): .+$`. Put a Jira key, when there is one, in the title after the colon, not in the scope:
 
 ```text
 feat(ipa): CLOUDP-123 Skip IPA-106 for long-running operations
