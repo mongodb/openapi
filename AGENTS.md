@@ -15,14 +15,16 @@ For anything else, start from [README.md](README.md) and [CONTRIBUTING.md](CONTR
 
 ## Public repository
 
-This repository is public. Anyone can read its code, comments, commit messages, pull request titles and descriptions, and review replies. Do not reference internal-only material in any of them:
+This repository is public. Anyone can read its code, comments, commit messages, pull request titles and descriptions, review replies and workflow run logs. Do not reference internal-only material in any of them:
 
 - Slack channels, threads or messages.
 - Internal docs, such as wiki or Confluence pages, Google Docs or go links.
 - Private repositories, their file paths, pull requests or commits.
-- Internal configuration names, hostnames or customer data.
+- Internal hostnames, full internal URLs, internal configuration names or customer data.
 
 Jira ticket keys, for example `CLOUDP-123`, are allowed, but do not link to Jira: outside readers cannot open those links. Describe the context in plain words instead.
+
+One exception: text that a workflow sends only to internal systems, such as a Jira ticket or a Slack message, may point to an internal page with a go link (`http://go/<name>`), so a moved page needs no change here. Choose a go link whose name reveals nothing the repository does not already show. Do not move the link into a repository variable to hide it: only secrets are masked in run logs.
 
 ## Setup
 
