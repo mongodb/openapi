@@ -22,7 +22,7 @@ This repository is public. Anyone can read its code, comments, commit messages, 
 - Private repositories, their file paths, pull requests or commits.
 - Internal configuration names, hostnames or customer data.
 
-Jira ticket keys, for example `CLOUDP-123`, are allowed. Describe the context in plain words instead of linking to it.
+Jira ticket keys, for example `CLOUDP-123`, are allowed, but do not link to Jira: outside readers cannot open those links. Describe the context in plain words instead.
 
 ## Setup
 
