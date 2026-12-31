@@ -2887,6 +2887,223 @@
         "title": "Toggle Request",
         "type": "object"
       },
+      "AnalyticsClusterLocationResponse": {
+        "description": "An Atlas cluster in the project that a sync of the workspace reads. Atlas creates the location with the sync and removes it when the sync is deleted.",
+        "properties": {
+          "clusterName": {
+            "description": "Human-readable label that identifies the cluster the location reads.",
+            "example": "Cluster0",
+            "readOnly": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Date and time when Atlas created the location. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "failureReason": {
+            "description": "Why Atlas could not create the location. Present only when FAILED.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique 24-hexadecimal digit string that identifies the location.",
+            "example": "507f1f77bcf86cd799439012",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "name": {
+            "description": "Human-readable label that identifies the location, unique in the workspace. Atlas names the location after its cluster.",
+            "example": "Cluster0",
+            "readOnly": true,
+            "type": "string"
+          },
+          "state": {
+            "description": "Lifecycle state of the location.",
+            "enum": [
+              "CREATING",
+              "ACTIVE",
+              "FAILED",
+              "DELETING"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "type": {
+            "description": "Type of the location.",
+            "enum": [
+              "MONGODB_CLUSTER"
+            ],
+            "example": "MONGODB_CLUSTER",
+            "readOnly": true,
+            "type": "string"
+          },
+          "workspaceId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the workspace.",
+            "example": "507f1f77bcf86cd799439011",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clusterName",
+          "createdAt",
+          "id",
+          "name",
+          "state",
+          "type",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
+      "AnalyticsLocationResponse": {
+        "description": "Where an Analytics Workspace reads or writes data and how Atlas reaches it. A location's name is unique in its workspace.",
+        "discriminator": {
+          "mapping": {
+            "MONGODB_CLUSTER": "#/components/schemas/AnalyticsClusterLocationResponse",
+            "OBJECT_STORAGE": "#/components/schemas/AnalyticsObjectStorageLocationResponse"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AnalyticsClusterLocationResponse"
+          },
+          {
+            "$ref": "#/components/schemas/AnalyticsObjectStorageLocationResponse"
+          }
+        ],
+        "type": "object"
+      },
+      "AnalyticsObjectStorageLocationResponse": {
+        "description": "A bucket, or a folder in it, that the workspace reads, or reads and writes, in SQL through a cloud provider access role.",
+        "properties": {
+          "accessMode": {
+            "description": "Whether SQL can only read the location, or read and write it.",
+            "enum": [
+              "READ",
+              "READ_WRITE"
+            ],
+            "example": "READ_WRITE",
+            "readOnly": true,
+            "type": "string"
+          },
+          "bucketName": {
+            "description": "Name of the bucket that the location reads. On Azure, the name of the blob container.",
+            "example": "acme-app-logs",
+            "readOnly": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Date and time when Atlas created the location. This parameter expresses its value in the ISO 8601 timestamp format in UTC.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "deleteBlockedReason": {
+            "description": "Why Atlas kept the location when it was last asked to delete it, such as tables that still use it. Cleared by a new delete request.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "description": {
+            "description": "Free-text description of the location.",
+            "example": "Application event logs",
+            "readOnly": true,
+            "type": "string"
+          },
+          "failureReason": {
+            "description": "Why Atlas could not create the location. Present only when FAILED.",
+            "readOnly": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique 24-hexadecimal digit string that identifies the location.",
+            "example": "507f1f77bcf86cd799439012",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "name": {
+            "description": "Human-readable label that identifies the location, unique in the workspace. SQL refers to the location by this name.",
+            "example": "app_logs",
+            "readOnly": true,
+            "type": "string"
+          },
+          "path": {
+            "description": "Folder in the bucket that the location reads. Absent when the location reads the whole bucket.",
+            "example": "events",
+            "readOnly": true,
+            "type": "string"
+          },
+          "providerName": {
+            "description": "Cloud service provider that hosts the bucket.",
+            "enum": [
+              "AWS",
+              "AZURE",
+              "GCP"
+            ],
+            "example": "AWS",
+            "readOnly": true,
+            "type": "string"
+          },
+          "roleId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the cloud provider access role that Atlas uses to reach the bucket.",
+            "example": "5f4a1b2c3d4e5f6a7b8c9d0e",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          },
+          "state": {
+            "description": "Lifecycle state of the location.",
+            "enum": [
+              "CREATING",
+              "ACTIVE",
+              "FAILED",
+              "DELETING"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "storageAccountName": {
+            "description": "Name of the Azure storage account that holds the container. Azure only.",
+            "example": "acmelake",
+            "readOnly": true,
+            "type": "string"
+          },
+          "type": {
+            "description": "Type of the location.",
+            "enum": [
+              "OBJECT_STORAGE"
+            ],
+            "example": "OBJECT_STORAGE",
+            "readOnly": true,
+            "type": "string"
+          },
+          "workspaceId": {
+            "description": "Unique 24-hexadecimal digit string that identifies the workspace.",
+            "example": "507f1f77bcf86cd799439011",
+            "pattern": "^([a-f0-9]{24})$",
+            "readOnly": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessMode",
+          "bucketName",
+          "createdAt",
+          "id",
+          "name",
+          "providerName",
+          "roleId",
+          "state",
+          "type",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
       "AnalyticsProviderName": {
         "description": "Cloud service provider that hosts the Analytics Workspace.",
         "enum": [
@@ -45844,6 +46061,41 @@
         ],
         "type": "object"
       },
+      "PaginatedAnalyticsLocationResponse": {
+        "properties": {
+          "links": {
+            "description": "List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships.",
+            "externalDocs": {
+              "description": "Web Linking Specification (RFC 5988)",
+              "url": "https://datatracker.ietf.org/doc/html/rfc5988"
+            },
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "results": {
+            "description": "List of returned documents that MongoDB Cloud provides when completing this request.",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsLocationResponse"
+            },
+            "readOnly": true,
+            "type": "array"
+          },
+          "totalCount": {
+            "description": "Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact.",
+            "format": "int32",
+            "minimum": 0,
+            "readOnly": true,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
       "PaginatedAnalyticsWorkspaceResponse": {
         "properties": {
           "links": {
@@ -64841,7 +65093,7 @@
     "termsOfService": "https://www.mongodb.com/mongodb-management-service-terms-and-conditions",
     "title": "MongoDB Atlas Administration API",
     "version": "2.0",
-    "x-xgen-sha": "6afc7af6d6493ce2eff6116a86c903bc60d1334b"
+    "x-xgen-sha": "3f42bc604e5c72d87b629bc4e3d9c5061710d24b"
   },
   "openapi": "3.0.1",
   "paths": {
@@ -69634,6 +69886,161 @@
           "Project Owner"
         ],
         "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/updateGroupAnalyticsWorkspace"
+      }
+    },
+    "/api/atlas/v2/groups/{groupId}/analyticsWorkspaces/{workspaceId}/locations": {
+      "get": {
+        "description": "Returns the locations of the specified Analytics Workspace. The workspace's managed storage and deleted locations are not returned.",
+        "operationId": "listGroupAnalyticsWorkspaceLocations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "description": "Unique 24-hexadecimal digit string that identifies the workspace.",
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "pattern": "^([a-f0-9]{24})$",
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/includeCount"
+          },
+          {
+            "$ref": "#/components/parameters/itemsPerPage"
+          },
+          {
+            "$ref": "#/components/parameters/pageNum"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAnalyticsLocationResponse"
+                },
+                "x-xgen-preview": {
+                  "name": "analytics-workspaces",
+                  "public": "false"
+                },
+                "x-xgen-version": "preview"
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return All Locations in One Analytics Workspace",
+        "tags": [
+          "Analytics"
+        ],
+        "x-rolesRequirements": [
+          "Project Read Only"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/listGroupAnalyticsWorkspaceLocations",
+        "x-xgen-operation-id-override": "listWorkspaceLocations"
+      }
+    },
+    "/api/atlas/v2/groups/{groupId}/analyticsWorkspaces/{workspaceId}/locations/{locationId}": {
+      "get": {
+        "description": "Returns one location of the specified Analytics Workspace. The workspace's managed storage and deleted locations are not found.",
+        "operationId": "getGroupAnalyticsWorkspaceLocation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/groupId"
+          },
+          {
+            "description": "Unique 24-hexadecimal digit string that identifies the workspace.",
+            "in": "path",
+            "name": "workspaceId",
+            "required": true,
+            "schema": {
+              "pattern": "^([a-f0-9]{24})$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Unique 24-hexadecimal digit string that identifies the location.",
+            "in": "path",
+            "name": "locationId",
+            "required": true,
+            "schema": {
+              "pattern": "^([a-f0-9]{24})$",
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/envelope"
+          },
+          {
+            "$ref": "#/components/parameters/pretty"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.atlas.preview+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsLocationResponse"
+                },
+                "x-xgen-preview": {
+                  "name": "analytics-workspaces",
+                  "public": "false"
+                },
+                "x-xgen-version": "preview"
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/badRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/notFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/internalServerError"
+          }
+        },
+        "summary": "Return One Location of One Analytics Workspace",
+        "tags": [
+          "Analytics"
+        ],
+        "x-rolesRequirements": [
+          "Project Read Only"
+        ],
+        "x-xgen-docs-url": "https://mongodb.com/docs/atlas/reference/api-resources-spec/v2/#tag/Analytics/operation/getGroupAnalyticsWorkspaceLocation",
+        "x-xgen-operation-id-override": "getWorkspaceLocation"
       }
     },
     "/api/atlas/v2/groups/{groupId}/apiKeys": {
